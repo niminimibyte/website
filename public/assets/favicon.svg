@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Noisy Moves">
+  <rect width="64" height="64" rx="8" fill="#151719"/>
+  <path d="M13 45V19h7l11 15V19h8v26h-7L21 30v15h-8Z" fill="#fff"/>
+  <path d="M42 45V19h8v26h-8Z" fill="#c9ff19"/>
+  <path d="M50 19h4v26h-4z" fill="#115bff"/>
+</svg>
