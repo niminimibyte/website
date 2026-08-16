@@ -8,6 +8,9 @@
 # production
 /build
 
+# Cloudflare
+/.wrangler/
+
 # local environment files
 .env*
 

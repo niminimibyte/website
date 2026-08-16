@@ -35,3 +35,16 @@ Rename the project folder to `website` and publish the project as a public GitHu
 - Keep the repository public.
 - Exclude local system files, generated build output, dependencies, and environment files.
 - Preserve the public-facing work email while excluding private personal information and local filesystem paths.
+
+## 2026-08-17: Cloudflare Workers deployment fix
+
+### Request
+
+Fix the failed Cloudflare Workers deployment and push the correction.
+
+### Decision
+
+- Keep the Cloudflare Worker name aligned with the repository name: `website`.
+- Deploy the site as Workers Static Assets from Next.js's `out/` export.
+- Avoid OpenNext and Worker service bindings because the website is fully static.
+- Keep Cloudflare's existing `npm run build` build command and `npx wrangler deploy` deploy command compatible with the repository.

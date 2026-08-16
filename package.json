@@ -1,12 +1,12 @@
 {
-  "name": "noisymoves-nextjs",
+  "name": "website",
   "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "deploy": "wrangler deploy"
   },
   "dependencies": {
     "next": "16.3.1",
@@ -19,6 +19,7 @@
     "@types/react-dom": "^19.0.0",
     "eslint": "^9.0.0",
     "eslint-config-next": "16.3.1",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "wrangler": "4.123.0"
   }
 }

@@ -15,7 +15,18 @@ Then open `http://localhost:3000`.
 
 ```bash
 npm run build
-npm start
+```
+
+The static production site is generated in `out/`.
+
+## Cloudflare Workers
+
+The project deploys as Cloudflare Workers Static Assets, without a server-side
+Worker or OpenNext service bindings.
+
+```bash
+npm run build
+npm run deploy
 ```
 
 ## Project decisions
@@ -25,3 +36,4 @@ npm start
 - Preserve the original markup structure and CSS behavior instead of redesigning components.
 - Keep the hero and favicon under `public/assets` and retain their original public paths.
 - Keep all in-page anchors and both `mailto:nimisha@noisymoves.com` links unchanged.
+- Export the site as static files because it does not use server-side Next.js features.
