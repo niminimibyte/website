@@ -48,3 +48,19 @@ Fix the failed Cloudflare Workers deployment and push the correction.
 - Deploy the site as Workers Static Assets from Next.js's `out/` export.
 - Avoid OpenNext and Worker service bindings because the website is fully static.
 - Keep Cloudflare's existing `npm run build` build command and `npx wrangler deploy` deploy command compatible with the repository.
+
+## 2026-08-17: Editorial website redesign
+
+### Request
+
+Redesign the Noisy Moves website using `https://agency-woad-two.vercel.app/` as visual and motion inspiration while preserving the approved company information and contact details.
+
+### Preferences and decisions
+
+- Treat the reference as inspiration for pacing, editorial scale, full-screen navigation, and motion rather than copying its branding or content.
+- Present Noisy Moves as a credible game manufacturing company, not as a campaign for one specific party game.
+- Preserve the existing approved company copy and both `nimisha@noisymoves.com` contact links.
+- Use product-development and manufacturing imagery without people, hands, faces, crowds, logos, or readable game text.
+- Keep the palette restrained, with an ink-and-white foundation and controlled blue, lime, and coral accents.
+- Use a cinematic opening, oversized typography, full-width editorial sections, animated marquees, scroll reveals, and an accessible full-screen menu.
+- Keep this redesign in an isolated local working copy for review. Do not commit or push it until explicit approval is given.
