@@ -12,7 +12,8 @@ const friendly: Record<string, string> = {
   NUMBERS_MISMATCH: "Please pick a box number for each game.",
   NO_SUCH_BOX: "That box number doesn't exist.",
   EMPTY_CART: "Your cart is empty.",
-  TOO_MANY_ITEMS: "That's a lot of games! Please email help@noisymoves.com for bulk orders.",
+  TOO_MANY_ITEMS: "That's a lot of games! Please email help@noisymoves.com for orders over 20 boxes.",
+  SOLD_OUT: "Sorry, that game's launch edition has just sold out.",
 };
 
 function validCustomer(c: Record<string, string> | undefined): string | null {
@@ -54,10 +55,14 @@ Deno.serve(async (req) => {
   if (error) {
     const code = error.message.split(":")[0];
     const taken = code === "BOX_TAKEN" ? error.message.split(":").slice(1) : undefined;
-    return json(req, { error: friendly[code] ?? "Something went wrong. Please try again.", code, taken }, 409);
+    const soldOut = code === "SOLD_OUT" ? error.message.split(":")[1] : undefined;
+    return json(req, { error: friendly[code] ?? "Something went wrong. Please try again.", code, taken, soldOut }, 409);
   }
 
-  const order = data as { order_id: string; order_number: number; total_paise: number; hold_expires_at: string };
+  const order = data as {
+    order_id: string; order_number: number; total_paise: number; hold_expires_at: string;
+    assigned: { product: string; numbers: Record<string, number> }[];
+  };
   const gateway = getGateway();
   try {
     const g = await gateway.createOrder({
@@ -70,6 +75,7 @@ Deno.serve(async (req) => {
       orderNumber: order.order_number,
       amountPaise: order.total_paise,
       holdExpiresAt: order.hold_expires_at,
+      assigned: order.assigned,
       gateway: g.gateway,
       gatewayOrderId: g.gatewayOrderId,
       publicKey: g.publicKey,

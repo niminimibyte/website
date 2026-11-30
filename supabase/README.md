@@ -46,5 +46,9 @@ import { useTakenNumbers } from "@/lib/stock";      // live taken numbers + "lef
 import { checkout } from "@/lib/checkout";          // hold -> Razorpay -> confirm
 ```
 
+Each cart line is one copy, so several copies of a game are several lines. A
+number of `"any"` lets the server pick a random free box (no clashes), and
+`checkout()` returns the numbers actually given in `assigned`.
+
 `checkout()` returns `{ ok: false, taken: ["blurt", "12"] }` if a number went
 while the buyer was filling in the form, so the page can ask them to pick again.

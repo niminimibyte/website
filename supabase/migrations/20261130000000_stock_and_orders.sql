@@ -154,14 +154,18 @@ $$;
 -- ---------------------------------------------------------------------------
 -- Checkout step 1: hold the chosen numbers and create a pending order.
 -- p_items:    [{"product":"blurt","numbers":{"blurt":12}},
+--              {"product":"blurt","numbers":{"blurt":"any"}},       -- we pick one
 --              {"product":"both-games","numbers":{"blurt":7,"blue":44}}]
+-- One item = one copy. For several copies, send several items. A number of
+-- "any" (or null) gets a random free box, chosen here so it can't clash.
+-- Returns the numbers actually held in "assigned", one object per item.
 -- p_customer: {"name","email","phone","address_line1","address_line2",
 --              "city","state","pincode"}
 -- Called only by the checkout Edge Function (service role).
 -- ---------------------------------------------------------------------------
 create or replace function public.hold_boxes(
   p_items jsonb, p_customer jsonb, p_hold_minutes integer default 10, p_user_id uuid default null
-) returns table (order_id uuid, order_number bigint, total_paise integer, hold_expires_at timestamptz)
+) returns table (order_id uuid, order_number bigint, total_paise integer, hold_expires_at timestamptz, assigned jsonb)
 language plpgsql security definer set search_path = public as $$
 declare
   v_order_id uuid;
@@ -174,13 +178,21 @@ declare
   v_number integer;
   v_box public.boxes;
   v_seen text[] := '{}';
+  v_numbers jsonb;
+  v_assigned jsonb := '[]'::jsonb;
+  v_explicit text[];
 begin
   if p_items is null or jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 then
     raise exception 'EMPTY_CART';
   end if;
-  if jsonb_array_length(p_items) > 10 then
+  if jsonb_array_length(p_items) > 20 then
     raise exception 'TOO_MANY_ITEMS';
   end if;
+
+  -- numbers the buyer chose themselves, so a random pick never takes one
+  select coalesce(array_agg(kv.key || ':' || kv.value), '{}') into v_explicit
+    from jsonb_array_elements(p_items) it, jsonb_each_text(it->'numbers') kv
+   where kv.value is not null and kv.value <> 'any';
 
   insert into public.orders (customer_name, customer_email, customer_phone,
       address_line1, address_line2, city, state, pincode, total_paise, hold_expires_at, user_id)
@@ -198,20 +210,33 @@ begin
       raise exception 'NUMBERS_MISMATCH:%', v_product.id;
     end if;
 
+    v_numbers := '{}'::jsonb;
     foreach v_game in array v_product.games loop
-      v_number := (v_item->'numbers'->>v_game)::integer;
-      if v_number is null then raise exception 'NUMBERS_MISMATCH:%', v_product.id; end if;
-      if (v_game || ':' || v_number) = any (v_seen) then
-        raise exception 'DUPLICATE_NUMBER:%:%', v_game, v_number;
+      if not (v_item->'numbers' ? v_game) then raise exception 'NUMBERS_MISMATCH:%', v_product.id; end if;
+
+      if coalesce(v_item->'numbers'->>v_game, 'any') = 'any' then
+        -- random free box, skipping rows another checkout is busy with
+        select * into v_box from public.boxes b
+         where b.game = v_game and public.box_is_free(b)
+           and not ((v_game || ':' || b.number) = any (v_seen || v_explicit))
+         order by random() limit 1
+         for update skip locked;
+        if not found then raise exception 'SOLD_OUT:%', v_game; end if;
+        v_number := v_box.number;
+      else
+        v_number := (v_item->'numbers'->>v_game)::integer;
+        if (v_game || ':' || v_number) = any (v_seen) then
+          raise exception 'DUPLICATE_NUMBER:%:%', v_game, v_number;
+        end if;
+        select * into v_box from public.boxes
+         where game = v_game and number = v_number for update;
+        if not found then raise exception 'NO_SUCH_BOX:%:%', v_game, v_number; end if;
+        if not public.box_is_free(v_box) then
+          raise exception 'BOX_TAKEN:%:%', v_game, v_number;
+        end if;
       end if;
       v_seen := v_seen || (v_game || ':' || v_number);
-
-      select * into v_box from public.boxes
-       where game = v_game and number = v_number for update;
-      if not found then raise exception 'NO_SUCH_BOX:%:%', v_game, v_number; end if;
-      if not public.box_is_free(v_box) then
-        raise exception 'BOX_TAKEN:%:%', v_game, v_number;
-      end if;
+      v_numbers := v_numbers || jsonb_build_object(v_game, v_number);
 
       update public.boxes set status = 'held', held_until = v_expires, updated_at = now()
        where game = v_game and number = v_number;
@@ -222,12 +247,13 @@ begin
     end loop;
 
     insert into public.order_items (order_id, product_id, price_paise, box_numbers)
-    values (v_order_id, v_product.id, v_product.price_paise, v_item->'numbers');
+    values (v_order_id, v_product.id, v_product.price_paise, v_numbers);
+    v_assigned := v_assigned || jsonb_build_array(jsonb_build_object('product', v_product.id, 'numbers', v_numbers));
     v_total := v_total + v_product.price_paise;
   end loop;
 
   update public.orders set total_paise = v_total where id = v_order_id;
-  return query select v_order_id, v_order_number, v_total, v_expires;
+  return query select v_order_id, v_order_number, v_total, v_expires, v_assigned;
 end;
 $$;
 

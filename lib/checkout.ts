@@ -3,16 +3,20 @@
 import { functionsUrl, supabase } from "./supabase";
 import type { Game } from "./stock";
 
-/** product = the slug from app/products.ts */
-export type CartLine = { product: string; numbers: Partial<Record<Game, number>> };
+/**
+ * One line = one copy. product = the slug from app/products.ts.
+ * For several copies send several lines. Use "any" to let us pick a random free number.
+ */
+export type CartLine = { product: string; numbers: Partial<Record<Game, number | "any">> };
+export type Assigned = { product: string; numbers: Partial<Record<Game, number>> }[];
 export type Customer = {
   name: string; email: string; phone: string;
   address_line1: string; address_line2?: string; city: string; state: string; pincode: string;
 };
 
 export type CheckoutResult =
-  | { ok: true; status: "paid" | "already_paid" | "needs_refund"; orderNumber: number }
-  | { ok: false; error: string; taken?: string[]; cancelled?: boolean };
+  | { ok: true; status: "paid" | "already_paid" | "needs_refund"; orderNumber: number; assigned: Assigned }
+  | { ok: false; error: string; taken?: string[]; soldOut?: Game; cancelled?: boolean };
 
 type RazorpayResponse = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
 type RazorpayInstance = { open: () => void; on: (event: string, cb: (r: unknown) => void) => void };
@@ -46,10 +50,10 @@ async function post(name: string, body: unknown) {
 /** Holds the numbers, opens Razorpay, and confirms the payment. */
 export async function checkout(items: CartLine[], customer: Customer): Promise<CheckoutResult> {
   const start = await post("checkout", { items, customer });
-  if (!start.ok) return { ok: false, error: start.data.error ?? "Something went wrong.", taken: start.data.taken };
+  if (!start.ok) return { ok: false, error: start.data.error ?? "Something went wrong.", taken: start.data.taken, soldOut: start.data.soldOut };
 
   await loadRazorpay();
-  const { orderNumber, amountPaise, gatewayOrderId, publicKey } = start.data;
+  const { orderNumber, amountPaise, gatewayOrderId, publicKey, assigned } = start.data;
 
   return new Promise<CheckoutResult>((resolve) => {
     const rzp = new window.Razorpay!({
@@ -65,7 +69,7 @@ export async function checkout(items: CartLine[], customer: Customer): Promise<C
       handler: async (r: RazorpayResponse) => {
         const done = await post("confirm-payment", r);
         resolve(done.ok
-          ? { ok: true, status: done.data.status, orderNumber }
+          ? { ok: true, status: done.data.status, orderNumber, assigned }
           : { ok: false, error: done.data.error ?? "We couldn't confirm the payment. If money left your account, we'll email you." });
       },
       modal: {
