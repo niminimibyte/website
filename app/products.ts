@@ -14,6 +14,11 @@ export type Product = {
   facts: [label: string, value: string][];
   howItPlays: string[];
   theme: "blurt" | "blue" | "bundle";
+  /** Catalogue number in the Noisy Moves collection, and the kind of game. */
+  no: string;
+  kind: string;
+  /** Players, age, time in one short line. */
+  meta: string;
 };
 
 export const products: Product[] = [
@@ -24,10 +29,13 @@ export const products: Product[] = [
     price: 799,
     boxes: ["blurt"],
     theme: "blurt",
+    no: "01",
+    kind: "Word game",
+    meta: "2 to 8 players · 14+ · 10 minutes",
     images: [
-      { src: "/products/blurt-1.jpg", alt: "BLURT! box lid with a deck and four cards fanned out" },
-      { src: "/products/blurt-2.jpg", alt: "Eight BLURT! cards laid out: Rhyme, First Letter, Last Letter, Connect, Disconnect, Longer, Shorter and Achoo" },
-      { src: "/products/blurt-3.jpg", alt: "The orange BLURT! card back next to the black ACHOO! card" },
+      { src: "/products/blurt-1.jpg", alt: "The yellow BLURT! launch-edition box, numbered #1, with the card back and the Last Letter and ACHOO! cards beside it" },
+      { src: "/products/blurt-2.jpg", alt: "A deck of BLURT! cards with the Last Letter, Shorter and ACHOO! cards laid out around it" },
+      { src: "/products/blurt-3.jpg", alt: "The back of the BLURT! box, with the ACHOO! and Shorter cards" },
     ],
     facts: [
       ["Players", "2 to 8"],
@@ -48,10 +56,13 @@ export const products: Product[] = [
     price: 899,
     boxes: ["blue"],
     theme: "blue",
+    no: "02",
+    kind: "Colour game",
+    meta: "2 to 5 players · 14+ · 15 to 20 minutes",
     images: [
-      { src: "/products/fsb-1.jpg", alt: "A 50 Shades of Blue deck with eight shade cards fanned from light to dark" },
-      { src: "/products/fsb-2.jpg", alt: "All 25 shades of blue laid out in a grid" },
-      { src: "/products/fsb-3.jpg", alt: "The navy and gold card back next to a bright blue card front" },
+      { src: "/products/fsb-1.jpg", alt: "The navy 50 Shades of Blue launch-edition box with gold foil, numbered #1, with a gold-foiled card back and two shade cards" },
+      { src: "/products/fsb-2.jpg", alt: "Close-up of the gold-foiled Halo card back between two blue shade cards" },
+      { src: "/products/fsb-3.jpg", alt: "The back of the 50 Shades of Blue box with a run of shade cards from pale to deep blue" },
     ],
     facts: [
       ["Players", "2 to 5"],
@@ -72,10 +83,13 @@ export const products: Product[] = [
     price: 1299,
     boxes: ["blurt", "blue"],
     theme: "bundle",
+    no: "01 + 02",
+    kind: "Both games",
+    meta: "One numbered box of each",
     images: [
-      { src: "/products/bundle-1.jpg", alt: "BLURT! and 50 Shades of Blue decks together with a few cards from each" },
-      { src: "/products/blurt-1.jpg", alt: "BLURT! box lid with a deck and four cards fanned out" },
-      { src: "/products/fsb-1.jpg", alt: "A 50 Shades of Blue deck with eight shade cards fanned from light to dark" },
+      { src: "/products/bundle-1.jpg", alt: "The BLURT! and 50 Shades of Blue launch-edition boxes side by side with cards from both games" },
+      { src: "/products/blurt-1.jpg", alt: "The yellow BLURT! launch-edition box with three of its cards" },
+      { src: "/products/fsb-1.jpg", alt: "The navy and gold 50 Shades of Blue launch-edition box with three of its cards" },
     ],
     facts: [
       ["Players", "2 to 8 (BLURT!), 2 to 5 (50 Shades)"],

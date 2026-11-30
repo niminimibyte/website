@@ -9,7 +9,7 @@ export type Game = GameId;
 export type BoxStatus = "available" | "held" | "sold_online" | "sold_in_person";
 export type Box = { game: Game; number: number; status: BoxStatus; held_until: string | null };
 
-export const BOX_COUNT = 115;
+export { BOX_COUNT } from "./edition";
 
 export function isFree(box: Pick<Box, "status" | "held_until">): boolean {
   return box.status === "available" || (box.status === "held" && !!box.held_until && new Date(box.held_until) < new Date());

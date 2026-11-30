@@ -34,7 +34,8 @@ export default async function ProductPage({ params }: Props) {
       <div className="product-grid">
         <Gallery images={p.images} />
         <div className="product-info">
-          <h1 className={p.theme === "blurt" ? "blurt-logo dark" : undefined}>{p.name}</h1>
+          <p className="eyebrow"><span className="dot" /> No. {p.no} &middot; {p.kind}</p>
+          <h1>{p.name}</h1>
           <p className="product-tagline">{p.tagline}</p>
           <p className="price">
             {rupees(p.price)}

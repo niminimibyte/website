@@ -80,3 +80,10 @@ Make the site less generic and less "AI-made", add the two games and a teaser fo
 - Launch edition: each game's boxes are numbered 1 to 115 and buyers pick a number. `app/stock.ts` holds taken numbers as a placeholder until the live backend replaces it.
 - Prices: BLURT! Rs 799, 50 Shades of Blue Rs 899, both Rs 1,299. Checkout stays disabled until payments are wired up; the cart offers "email this order".
 - Player-facing quotes are unattributed summaries of what playtesters say, not invented named reviews.
+
+## 2026-11-30: Noisy Moves as the house brand, real box and card art (branch `rebrand-shop`)
+
+- Noisy Moves is the umbrella: warm paper, black ink, one vermilion accent, Young Serif headings with Schibsted Grotesk text. The games keep their own colours only inside their photos and small markers (a yellow dot for BLURT!, a navy-and-gold dot for 50 Shades), so neither game takes over the site.
+- The home page presents a numbered collection (No. 01 BLURT!, No. 02 50 Shades of Blue, No. 03 coming next), a launch-edition ticket, one feature section per game, then videos, game three, about and contact.
+- Product photos now use the final designs: the BLURT! box and cards from the Figma file "Blurt" (pages "Cards — Final" and "Box — Final (A3)"), and the 50 Shades of Blue Halo box and cards from the Figma file "50 Shades of Blue" and the Kolorkode Halo print PDFs. Gold foil is rendered as a metallic sheen on the foil areas. `scripts/product-photos.py` builds them; the box renders are the Figma closed-box previews.
+- `EDITION_SIZE` now comes from `lib/edition.ts` so server pages can read it (importing it from the client-only `lib/stock.ts` printed a function into the page).

@@ -1,141 +1,343 @@
-import re, math, random, glob, sys
-import numpy as np, cairosvg, io
-from PIL import Image, ImageDraw, ImageFilter, ImageChops
-random.seed(7)
-R='/home/user/work/r'; OUT='/home/user/work/shots'
-BL='/mnt/user-data/uploads/Word Modifiers/output/blurt-final-set-2026-11-23/svgs-equal-gaps'
-MM=9.0  # px per mm at 2000px canvas
-CW,CH=int(57*MM),int(90*MM)
-SS=2    # supersample
+"""Product photos v2: isometric studio scenes built around Nimisha's own Figma box renders.
+Everything shares the boxes' isometric projection so cards lie on the same floor as the boxes."""
+import math, sys, io, random
+import numpy as np, cairosvg
+from PIL import Image, ImageDraw, ImageFilter
 
-def face_blurt(name):
-    p=glob.glob(f'{BL}/*/{name}.svg')[0]
-    b=cairosvg.svg2png(url=p, output_width=CW*SS, output_height=CH*SS)
-    return Image.open(io.BytesIO(b)).convert('RGB')
+random.seed(11); np.random.seed(11)
+ART = '/home/user/work/art'; R = '/home/user/work/r'; OUT = '/home/user/work/shots2'
+K = 1.7                 # upscale of the Figma renders
+PXMM = 4.82 * K         # px per mm along an iso axis in the box renders
+SS = 2                  # supersample for cards
+GOLD_D, GOLD_M, GOLD_L, GOLD_W = (np.array(c, np.float32) for c in
+                                   ((112, 82, 30), (176, 138, 64), (228, 196, 120), (255, 244, 214)))
+C30, S30 = math.cos(math.radians(30)), math.sin(math.radians(30))
 
-SH=['BABY','MIST','SKY','FROST','AQUA','TOPAZ','BEACH','RAIN','CYAN','REEF','OCEAN','STORM','NAVY','FRESH','POOL','CALM','BERRY','JAY','ROYAL','FADED','DENIM','DEEP','COBALT','INK','NIGHT']
-def face_fsb(i, back=False):
-    im=Image.open(f'{R}/fsb-{(2*i+ (2 if back else 1)):02d}.png').convert('RGB')
-    w,h=im.size; bx=round(w*3/63); by=round(h*3/96)
-    return im.crop((bx,by,w-bx,h-by)).resize((CW*SS,CH*SS),Image.LANCZOS)
 
-def finish(face, radius_mm=3.2):
-    """rounded corners + gentle photographic light falloff + paper grain"""
-    w,h=face.size
-    a=np.asarray(face).astype(np.float32)
-    yy,xx=np.mgrid[0:h,0:w]
-    light=1.03-0.06*((xx/w)*0.4+(yy/h)*0.6)          # light from top-left
-    a*=light[...,None]
-    a+=np.random.normal(0,1.6,a.shape)               # grain
-    im=Image.fromarray(np.clip(a,0,255).astype(np.uint8))
-    m=Image.new('L',(w,h),0); r=int(radius_mm*MM*SS)
-    ImageDraw.Draw(m).rounded_rectangle((0,0,w-1,h-1),r,fill=255)
-    im.putalpha(m)
-    # faint edge line, like a cut paper edge catching light
-    e=Image.new('RGBA',(w,h),(0,0,0,0)); ImageDraw.Draw(e).rounded_rectangle((0,0,w-1,h-1),r,outline=(0,0,0,26),width=2)
-    return Image.alpha_composite(im,e)
+# ---------- foil ----------
+def foil(rgb, mask, angle=35, freq=1.0, seed=0):
+    """Replace flat gold with a metallic foil: broad diagonal sheen bands, fine brushed grain,
+    and a lit top-left edge on each foil stroke."""
+    a = np.asarray(rgb.convert('RGB')).astype(np.float32)
+    h, w = mask.shape
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    t = math.radians(angle)
+    p = (xx * math.cos(t) + yy * math.sin(t)) / max(w, h)
+    rng = np.random.default_rng(seed)
+    ph = rng.uniform(0, 6.28, 3)
+    s = (0.55 * np.sin(p * 9 * freq + ph[0]) + 0.3 * np.sin(p * 23 * freq + ph[1]) + 0.15 * np.sin(p * 51 * freq + ph[2]))
+    s = (s + 1) / 2                                     # 0..1
+    s = np.clip(s, 0, 1) ** 1.6
+    grain = rng.normal(0, 0.05, (h, w)).astype(np.float32)
+    grain = np.asarray(Image.fromarray(((grain + .5) * 255).clip(0, 255).astype(np.uint8)).filter(
+        ImageFilter.BoxBlur(1))).astype(np.float32) / 255 - .5
+    s = np.clip(s + grain * 0.6, 0, 1)
+    col = np.where(s[..., None] < .5,
+                   GOLD_D + (GOLD_M - GOLD_D) * (s[..., None] / .5),
+                   GOLD_M + (GOLD_L - GOLD_M) * ((s[..., None] - .5) / .5))
+    # emboss: light catches the top-left side of each stroke
+    m = Image.fromarray((mask * 255).astype(np.uint8))
+    sh = np.asarray(m.transform(m.size, Image.AFFINE, (1, 0, 1.2, 0, 1, 1.2))).astype(np.float32) / 255
+    rim = np.clip(mask - sh, 0, 1)
+    col = col + (GOLD_W - col) * (rim[..., None] * 0.85)
+    sparkle = (s > .93).astype(np.float32) * 0.5
+    col = col + (GOLD_W - col) * sparkle[..., None]
+    out = a * (1 - mask[..., None]) + col * mask[..., None]
+    return Image.fromarray(out.clip(0, 255).astype(np.uint8))
 
-class Scene:
-    def __init__(s,w=2000,h=2000):
-        s.w,s.h=w,h
-        s.base=Image.new('RGBA',(w*SS,h*SS),(255,255,255,255))
-    def put(s,obj,cx,cy,ang=0,lift=1.0):
-        o=obj.rotate(ang,resample=Image.BICUBIC,expand=True)
-        x=int(cx*SS-o.width/2); y=int(cy*SS-o.height/2)
-        al=o.split()[3]
-        # contact shadow (tight) + ambient shadow (wide, offset down-right)
-        for blur,off,op in ((3*SS,(1*SS,2*SS),0.35),(int(16*SS*lift),(int(6*SS*lift),int(14*SS*lift)),0.22)):
-            sh=Image.new('L',s.base.size,0); sh.paste(al,(x+off[0],y+off[1]))
-            sh=sh.filter(ImageFilter.GaussianBlur(blur)).point(lambda v:int(v*op))
-            dark=Image.new('RGBA',s.base.size,(20,24,30,0)); dark.putalpha(sh)
-            s.base=Image.alpha_composite(s.base,dark)
-        layer=Image.new('RGBA',s.base.size,(0,0,0,0)); layer.paste(o,(x,y),o)
-        s.base=Image.alpha_composite(s.base,layer)
-    def save(s,name,crop=None):
-        im=s.base.resize((s.w,s.h),Image.LANCZOS).convert('RGB')
-        if crop: im=im.crop(crop)
-        im.save(f'{OUT}/{name}.jpg',quality=88,optimize=True,progressive=True)
-        im.resize((im.width//2,im.height//2),Image.LANCZOS).save(f'{OUT}/{name}-sm.jpg',quality=84,optimize=True)
 
-def deck(face, n=14, dx=0.0, dy=1.1):
-    """stack of cards seen from above: edges peek out below"""
-    w,h=face.size; pad=int(n*dy*SS)+4
-    im=Image.new('RGBA',(w+int(n*abs(dx)*SS)+4,h+pad),(0,0,0,0))
-    edge=Image.new('RGBA',(w,h),(0,0,0,0)); r=int(3.2*MM*SS)
-    for k in range(n,0,-1):
-        shade=236-((k*7)%14)
-        ImageDraw.Draw(edge).rounded_rectangle((0,0,w-1,h-1),r,fill=(shade,shade,shade-4,255),outline=(200,200,196,255),width=1)
-        im.alpha_composite(edge,(int(k*dx*SS),int(k*dy*SS)))
-    im.alpha_composite(face,(0,0))
+def gold_mask(rgb):
+    a = np.asarray(rgb.convert('RGB')).astype(np.float32)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    m = np.clip(((r - b) - 30) / 50, 0, 1) * np.clip((r - 70) / 40, 0, 1)
+    return m
+
+
+# ---------- box renders ----------
+def box_cutout(name, gold=False):
+    im = Image.open(f'{ART}/{name}.png').convert('RGB')
+    im = im.crop((14, 14, 846, 712))                    # drop frame edge + caption
+    a = np.asarray(im).astype(np.float32)
+    bg = np.array([242, 242, 240], np.float32)
+    d = np.abs(a - bg).max(2)
+    sat = a.max(2) - a.min(2)
+    solid = (d > 28) & ((sat > 18) | (a.mean(2) < 120))
+    solid = np.asarray(Image.fromarray((solid * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3))
+                       .filter(ImageFilter.MinFilter(3))) > 127
+    lum = a.mean(2)
+    shadow = np.clip((bg.mean() - lum) / bg.mean() * 1.9, 0, 1)
+    alpha = np.where(solid, 1.0, shadow)
+    rgb = np.where(solid[..., None], a, np.array([24, 26, 32], np.float32))
+    out = Image.fromarray(rgb.astype(np.uint8))
+    out.putalpha(Image.fromarray((alpha * 255).astype(np.uint8)))
+    out = out.resize((int(out.width * K), int(out.height * K)), Image.LANCZOS)
+    if gold:
+        rgbi = out.convert('RGB')
+        m = gold_mask(rgbi) * (np.asarray(out.split()[3]) / 255.0)
+        out2 = foil(rgbi, m, angle=-25, freq=1.4, seed=3)
+        out2.putalpha(out.split()[3])
+        out = out2
+    # light sharpening after upscale
+    al = out.split()[3]
+    out = out.convert('RGB').filter(ImageFilter.UnsharpMask(1.2, 60, 2))
+    out.putalpha(al)
+    return out
+
+
+# ---------- card faces ----------
+def blurt_face(name, w_px):
+    b = cairosvg.svg2png(url=f'/home/user/work/blurt/{name}.svg', output_width=w_px)
+    return Image.open(io.BytesIO(b)).convert('RGBA')
+
+
+def fsb_face(i, back=False, w_px=600):
+    im = Image.open(f'{R}/fsb-{(2 * i + (2 if back else 1)):02d}.png').convert('RGB')
+    w, h = im.size
+    bx = round(w * 3 / 63); by = round(h * 3 / 96)
+    im = im.crop((bx, by, w - bx, h - by)).resize((w_px, int(w_px * 90 / 57)), Image.LANCZOS)
+    a = np.asarray(im).astype(np.float32)
+    if back:
+        m = gold_mask(im)
+    else:
+        field = a[a.shape[0] // 5, a.shape[1] // 6]
+        m = np.clip((np.abs(a - field).sum(2) - 25) / 40, 0, 1)
+    im = foil(im, m, angle=30 if back else 50, freq=1.0, seed=i + (50 if back else 0))
+    im = im.convert('RGBA')
+    mk = Image.new('L', im.size, 0)
+    ImageDraw.Draw(mk).rounded_rectangle((0, 0, im.width - 1, im.height - 1), int(im.width * 3.4 / 57), fill=255)
+    im.putalpha(mk)
     return im
 
-def blurt_lid():
-    s=open(f'{BL}/light/light--9-back.svg').read()
-    i=s.find('<g transform'); j=s.find('</g>',i)+4
-    g=s[i:j]
-    W,H=1001,671
-    svg=(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
-         f'<rect width="{W}" height="{H}" fill="#E95323"/>'
-         f'<g transform="translate({W/2} {H/2}) scale(1.55) translate(-285 -450)">{g}</g></svg>')
-    b=cairosvg.svg2png(bytestring=svg.encode(), output_width=int(100.1*MM*SS), output_height=int(67.1*MM*SS))
-    im=Image.open(io.BytesIO(b)).convert('RGB')
-    lid=finish(im,radius_mm=1.2)
-    # thin darker rim = wrapped board edge
-    w,h=lid.size; rim=Image.new('RGBA',(w,h),(0,0,0,0))
-    ImageDraw.Draw(rim).rounded_rectangle((0,0,w-1,h-1),int(1.2*MM*SS),outline=(150,45,15,90),width=int(0.6*MM*SS))
-    lid=Image.alpha_composite(lid,rim)
-    # box depth: the lid wall seen just below the top face, a little darker, with the thumb notch
-    d=int(5.5*MM*SS); w,h=lid.size
-    box=Image.new('RGBA',(w,h+d),(0,0,0,0))
-    wall=Image.new('RGBA',(w,h+d),(0,0,0,0)); dw=ImageDraw.Draw(wall)
-    dw.rounded_rectangle((0,d//2,w-1,h+d-1),int(1.2*MM*SS),fill=(196,62,22,255))
-    nr=int(13*MM*SS)
-    dw.ellipse((w//2-nr,h+d-nr//2,w//2+nr,h+d+nr*2),fill=(214,74,32,255))   # base peeking through the notch
-    box.alpha_composite(wall); box.alpha_composite(lid,(0,0))
-    return box
 
-def fan(scene, faces, cx, cy, radius, a0, a1, lift=1.0):
-    n=len(faces)
-    for k,f in enumerate(faces):
-        t=a0+(a1-a0)*(k/(n-1) if n>1 else .5)
-        rad=math.radians(t)
-        x=cx+radius*math.sin(rad); y=cy-radius*math.cos(rad)
-        scene.put(f,x,y,-t+random.uniform(-0.6,0.6),lift)
+def grain(im, amt=1.4):
+    a = np.asarray(im).astype(np.float32)
+    a[..., :3] += np.random.normal(0, amt, a[..., :3].shape)
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8))
 
-if __name__=='__main__':
-    which=sys.argv[1:] or ['blurt','fsb','bundle']
-    BF={n:finish(face_blurt(n)) for n in ['light--1-rhyme','light--2-first-letter','dark--3-last-letter','light--4-connect','dark--5-disconnect','light--6-longer','light--7-shorter','dark--8-achoo','light--9-back']}
-    FF=[finish(face_fsb(i)) for i in range(25)]
-    FB=finish(face_fsb(22,back=True))
-    lid=blurt_lid()
+
+# ---------- iso projection ----------
+def iso_flat(face, rot=0.0, scale=None):
+    """lay a card flat on the iso floor. rot spins it in the floor plane (degrees)."""
+    mm_w = 57
+    s = PXMM * mm_w / face.width if scale is None else scale
+    r = math.radians(rot)
+    # card axes in floor coords (mm-ish units) after in-plane rotation
+    ux, uy = math.cos(r), math.sin(r)
+    vx, vy = -math.sin(r), math.cos(r)
+    # floor -> screen: X -> (C30, S30), Y -> (-C30, S30)
+    def scr(fx, fy):
+        return ((fx - fy) * C30, (fx + fy) * S30)
+    ax = scr(ux, uy); ay = scr(vx, vy)
+    A = np.array([[ax[0], ay[0]], [ax[1], ay[1]]]) * s
+    w, h = face.size
+    corners = np.array([[0, 0], [w, 0], [0, h], [w, h]]).T
+    pts = A @ corners
+    minx, miny = pts.min(1); maxx, maxy = pts.max(1)
+    W, H = int(math.ceil(maxx - minx)) + 2, int(math.ceil(maxy - miny)) + 2
+    Ai = np.linalg.inv(A)
+    # output (X,Y) -> input: Ai @ ([X,Y] + [minx,miny])
+    c = Ai @ np.array([minx, miny])
+    data = (Ai[0, 0], Ai[0, 1], c[0], Ai[1, 0], Ai[1, 1], c[1])
+    big = face.resize((w * 2, h * 2), Image.LANCZOS)
+    data2 = tuple(v * 2 for v in data)
+    out = big.transform((W, H), Image.AFFINE, data2, resample=Image.BICUBIC)
+    return out
+
+
+def with_thickness(card, px=2.0, edge=(232, 230, 224)):
+    """paper edge below a flat card"""
+    al = card.split()[3]
+    e = Image.new('RGBA', (card.width, card.height + int(px) + 1), (0, 0, 0, 0))
+    ed = Image.new('RGBA', card.size, edge + (255,)); ed.putalpha(al)
+    for k in range(int(px), 0, -1):
+        e.alpha_composite(ed, (0, k))
+    e.alpha_composite(card, (0, 0))
+    return e
+
+
+def iso_stack(face, n, rot=0, per=0.42, edge=(236, 234, 228), line=(205, 202, 194)):
+    top = iso_flat(face, rot)
+    dz = per * PXMM
+    H = int(n * dz) + 2
+    out = Image.new('RGBA', (top.width, top.height + H), (0, 0, 0, 0))
+    al = top.split()[3]
+    for k in range(n, 0, -1):
+        col = edge if k % 2 else line
+        ed = Image.new('RGBA', top.size, col + (255,)); ed.putalpha(al)
+        out.alpha_composite(ed, (0, int(k * dz)))
+    out.alpha_composite(top, (0, 0))
+    return out
+
+
+def upright(face, lean=0.0, scale=None, side='right'):
+    """card standing, leaning back against something, seen in iso: face plane along an iso axis."""
+    s = PXMM * 57 / face.width if scale is None else scale
+    # card x -> along iso axis, card y -> mostly vertical with a lean
+    if side == 'right':   # face visible on the right-facing plane (like box right side)
+        ax = (C30, -S30)
+    else:
+        ax = (C30, S30)
+    lr = math.radians(lean)
+    ay = (math.sin(lr) * (-ax[1]) * 0 + 0.0, math.cos(lr))
+    # lean back: top moves along the floor normal direction (away) => screen up-left/right
+    away = (-C30, -S30) if side == 'right' else (C30, -S30)
+    ay = (away[0] * math.sin(lr), math.cos(lr) + away[1] * math.sin(lr))
+    A = np.array([[ax[0], ay[0]], [ax[1], ay[1]]]) * s
+    w, h = face.size
+    pts = A @ np.array([[0, 0], [w, 0], [0, h], [w, h]]).T
+    minx, miny = pts.min(1); maxx, maxy = pts.max(1)
+    W, H = int(maxx - minx) + 2, int(maxy - miny) + 2
+    Ai = np.linalg.inv(A); c = Ai @ np.array([minx, miny])
+    big = face.resize((w * 2, h * 2), Image.LANCZOS)
+    data = tuple(v * 2 for v in (Ai[0, 0], Ai[0, 1], c[0], Ai[1, 0], Ai[1, 1], c[1]))
+    return big.transform((W, H), Image.AFFINE, data, resample=Image.BICUBIC)
+
+
+# ---------- scene ----------
+class Scene:
+    def __init__(s, w, h, bg=(255, 255, 255)):
+        s.im = Image.new('RGBA', (w, h), bg + (255,))
+
+    def shadow(s, obj, x, y, spread=1.0, op=0.28):
+        al = obj.split()[3]
+        lay = Image.new('L', s.im.size, 0)
+        lay.paste(al, (int(x + 4 * spread), int(y + 9 * spread)))
+        lay = lay.filter(ImageFilter.GaussianBlur(10 * spread)).point(lambda v: int(v * op))
+        tight = Image.new('L', s.im.size, 0); tight.paste(al, (int(x + 1), int(y + 2)))
+        tight = tight.filter(ImageFilter.GaussianBlur(2)).point(lambda v: int(v * 0.35))
+        for L in (lay, tight):
+            d = Image.new('RGBA', s.im.size, (22, 26, 34, 0)); d.putalpha(L)
+            s.im = Image.alpha_composite(s.im, d)
+
+    def put(s, obj, cx, cy, shadow=True, spread=1.0, op=0.28, anchor='c'):
+        x = cx - obj.width / 2 if anchor == 'c' else cx
+        y = cy - obj.height / 2 if anchor == 'c' else cy
+        if shadow:
+            s.shadow(obj, x, y, spread, op)
+        s.im.alpha_composite(obj, (int(x), int(y)))
+
+    def save(s, name, crop=None, out_w=1600, aspect=4/3, margin=0.05):
+        im = s.im.convert('RGB')
+        a = np.asarray(im).min(2)
+        ys, xs = np.where(a < 246)
+        x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
+        w, h = x1 - x0, y1 - y0
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        W = max(w * (1 + 2 * margin), h * (1 + 2 * margin) * aspect)
+        H = W / aspect
+        box = (int(cx - W / 2), int(cy - H / 2), int(cx + W / 2), int(cy + H / 2))
+        canvas = Image.new('RGB', (box[2] - box[0], box[3] - box[1]), (255, 255, 255))
+        canvas.paste(im.crop((max(box[0], 0), max(box[1], 0), min(box[2], im.width), min(box[3], im.height))),
+                     (max(-box[0], 0), max(-box[1], 0)))
+        im = grain(canvas.convert('RGBA'), 1.2).convert('RGB')
+        im = im.resize((out_w, int(out_w / aspect)), Image.LANCZOS)
+        im.save(f'{OUT}/{name}.jpg', quality=88, optimize=True, progressive=True)
+        im.resize((im.width // 2, im.height // 2), Image.LANCZOS).save(f'{OUT}/{name}-sm.jpg', quality=84, optimize=True)
+
+
+def floor_to_screen(fx, fy):
+    return ((fx - fy) * C30 * PXMM, (fx + fy) * S30 * PXMM)
+
+
+def place_flat(S, face, ox, oy, fx, fy, rot, thick=True, op=0.24):
+    c = iso_flat(face, rot)
+    if thick:
+        c = with_thickness(c, 2.2)
+    sx, sy = floor_to_screen(fx, fy)
+    S.put(c, ox + sx, oy + sy, spread=0.7, op=op)
+
+
+def fan_flat(S, faces, ox, oy, pfx, pfy, radius, a0, a1, base_rot=0):
+    n = len(faces)
+    items = []
+    for k, f in enumerate(faces):
+        a = a0 + (a1 - a0) * (k / (n - 1) if n > 1 else .5)
+        r = math.radians(a + base_rot)
+        fx = pfx + radius * math.sin(r); fy = pfy - radius * math.cos(r)
+        items.append((k, f, fx, fy, a + base_rot))
+    for k, f, fx, fy, a in items:          # draw in order: later cards on top
+        place_flat(S, f, ox, oy, fx, fy, a + random.uniform(-.5, .5), op=0.16)
+
+
+def box_put(S, box, cx, cy):
+    # ground shadow from the box silhouette, long and soft to the lower right
+    al = box.split()[3].point(lambda v: 255 if v > 200 else 0)
+    sh = Image.new('L', S.im.size, 0)
+    x = int(cx - box.width / 2); y = int(cy - box.height / 2)
+    sh.paste(al, (x + 26, y + 30))
+    sh = sh.filter(ImageFilter.GaussianBlur(28)).point(lambda v: int(v * .26))
+    d = Image.new('RGBA', S.im.size, (22, 26, 34, 0)); d.putalpha(sh); S.im = Image.alpha_composite(S.im, d)
+    sh2 = Image.new('L', S.im.size, 0); sh2.paste(al, (x + 4, y + 6))
+    sh2 = sh2.filter(ImageFilter.GaussianBlur(6)).point(lambda v: int(v * .3))
+    d = Image.new('RGBA', S.im.size, (22, 26, 34, 0)); d.putalpha(sh2); S.im = Image.alpha_composite(S.im, d)
+    S.im.alpha_composite(box, (x, y))
+
+
+def stack_put(S, face, n, ox, oy, fx, fy, rot=0):
+    st = iso_stack(face, n, rot=rot)
+    top_h = iso_flat(face, rot).height
+    sx, sy = floor_to_screen(fx, fy)
+    S.put(st, ox + sx, oy + sy + (st.height - top_h) / 2, spread=1.0, op=.22)
+
+
+def layout(S, ox, oy, items, sort=True):
+    """items: (kind, obj, fx, fy, rot[, n]) drawn back-to-front by floor depth"""
+    for it in (sorted(items, key=lambda t: t[2] + t[3]) if sort else items):
+        kind, obj, fx, fy, rot = it[:5]
+        if kind == 'card':
+            place_flat(S, obj, ox, oy, fx, fy, rot)
+        elif kind == 'stack':
+            stack_put(S, obj, it[5], ox, oy, fx, fy, rot)
+        elif kind == 'box':
+            sx, sy = floor_to_screen(fx, fy)
+            box_put(S, obj, ox + sx + 3, oy + sy - 207)
+
+
+def run(which):
+    BW = 700
+    B = {n: blurt_face(n, BW) for n in ('back', 'last', 'achoo', 'shorter')}
+    bfront = box_cutout('blurt-box-front'); bback = box_cutout('blurt-box-back')
+    ffront = box_cutout('fsb-box-front', gold=True); fback = box_cutout('fsb-box-back', gold=True)
+    FW = 760
+    O = (1700, 1100)
     if 'blurt' in which:
-        s=Scene(); s.put(deck(BF['light--9-back'],12),540,1330,7)
-        fan(s,[BF[k] for k in ['light--4-connect','light--1-rhyme','dark--8-achoo','light--2-first-letter']],1330,2050,760,-17,19)
-        s.put(lid,800,640,-5,1.5); s.save('blurt-1')
-        s=Scene(); keys=['light--1-rhyme','light--2-first-letter','dark--3-last-letter','light--4-connect','dark--5-disconnect','light--6-longer','light--7-shorter','dark--8-achoo']
-        for k,key in enumerate(keys):
-            col=k%4; row=k//4
-            s.put(BF[key],330+col*450+random.uniform(-12,12),560+row*900+random.uniform(-12,12),random.uniform(-3,3))
-        s.save('blurt-2')
-        s=Scene(); big=lambda f: f.resize((int(f.width*1.45),int(f.height*1.45)),Image.LANCZOS)
-        s.put(big(BF['light--9-back']),760,1000,-7); s.put(big(BF['dark--8-achoo']),1260,1040,6,1.3); s.save('blurt-3')
+        S = Scene(3400, 2600)
+        layout(S, *O, [('box', bfront, 0, 0, 0), ('card', B['back'], 78, -18, -9),
+                       ('card', B['last'], 102, 52, 7), ('card', B['achoo'], 38, 104, -13)])
+        S.save('blurt-1')
+        S = Scene(3400, 2600)
+        layout(S, *O, [('stack', B['back'], 0, 0, -4, 36), ('card', B['last'], 78, -28, 9),
+                       ('card', B['shorter'], 96, 66, -7), ('card', B['achoo'], 6, 104, 12)])
+        S.save('blurt-2')
+        S = Scene(3400, 2600)
+        layout(S, *O, [('box', bback, 0, 0, 0), ('card', B['achoo'], 92, 30, 11), ('card', B['shorter'], 58, 98, -10)])
+        S.save('blurt-3')
     if 'fsb' in which:
-        s=Scene(); s.put(deck(FB,16),560,1000,-6)
-        picks=[0,4,8,10,16,18,22,24]
-        fan(s,[FF[i] for i in picks],1310,2000,900,-15,15)
-        s.save('fsb-1')
-        s=Scene()
-        for k in range(25):
-            col=k%5; row=k//5
-            s.put(FF[k].resize((int(CW*SS*0.4),int(CH*SS*0.4)),Image.LANCZOS),340+col*330+random.uniform(-8,8),280+row*360+random.uniform(-8,8),random.uniform(-2.5,2.5),0.5)
-        s.save('fsb-2')
-        s=Scene(); big=lambda f: f.resize((int(f.width*1.45),int(f.height*1.45)),Image.LANCZOS)
-        s.put(big(FB),760,1000,-6); s.put(big(FF[13]),1260,1040,7,1.3); s.save('fsb-3')
+        FB = fsb_face(11, back=True, w_px=FW)
+        F = {i: fsb_face(i, w_px=FW) for i in (0, 4, 8, 12, 16, 20, 24)}
+        S = Scene(3400, 2600)
+        layout(S, *O, [('box', ffront, 0, 0, 0), ('card', FB, 80, -16, -9),
+                       ('card', F[4], 104, 54, 7), ('card', F[16], 40, 104, -13)])
+        S.save('fsb-1')
+        global PXMM
+        keep = PXMM; PXMM = keep * 2.2
+        big = fsb_face(4, back=True, w_px=1500)
+        fr = fsb_face(20, w_px=1500); fr2 = fsb_face(8, w_px=1500)
+        S = Scene(5600, 4000)
+        layout(S, 2800, 1900, [('card', fr2, -30, 30, -26), ('card', fr, 34, -30, 22), ('card', big, 0, 0, -4)], sort=False)
+        PXMM = keep
+        S.save('fsb-2', margin=0.04)
+        S = Scene(3400, 2600)
+        row = [('card', fsb_face(i, w_px=FW), 70 + k * 7, -60 + k * 22, 0) for k, i in enumerate(range(0, 25, 4))]
+        layout(S, *O, [('box', fback, 0, 0, 0)] + row)
+        S.save('fsb-3')
     if 'bundle' in which:
-        s=Scene()
-        s.put(deck(FB,14),1400,720,9)
-        s.put(deck(BF['light--9-back'],12),560,1380,-7)
-        s.put(FF[10],1170,1420,-14); s.put(FF[2],1340,1460,-3); s.put(FF[22],1500,1440,10)
-        s.put(BF['dark--8-achoo'],830,1430,12,1.2)
-        s.put(lid,640,560,4,1.4)
-        s.save('bundle-1')
+        S = Scene(3800, 2800)
+        layout(S, 1900, 1200, [('box', ffront, -10, -95, 0), ('box', bfront, 0, 40, 0),
+                               ('card', B['achoo'], 90, 105, -8), ('card', fsb_face(11, back=True, w_px=FW), 105, -40, 9),
+                               ('card', fsb_face(2, w_px=FW), 120, 30, -4)])
+        S.save('bundle-1')
+
+
+if __name__ == '__main__':
+    run(sys.argv[1:] or ['blurt', 'fsb', 'bundle'])

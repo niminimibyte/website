@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     template: "%s | Noisy Moves",
   },
   description:
-    "Noisy Moves makes small card games in Bengaluru: BLURT!, a fast word game, and 50 Shades of Blue, a matching game that tests your eyes.",
+    "Noisy Moves makes card games in Mumbai: BLURT!, a fast word game, and 50 Shades of Blue, a matching game that tests your eyes.",
   openGraph: {
     title: "Noisy Moves",
     description: "Small card games for loud tables. BLURT! and 50 Shades of Blue.",

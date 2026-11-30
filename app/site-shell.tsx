@@ -8,7 +8,7 @@ import Wordmark from "./wordmark";
 
 const navigation = [
   ["Shop", "/shop"],
-  ["The games", "/#games"],
+  ["The games", "/#collection"],
   ["Coming next", "/#next"],
   ["About", "/#about"],
 ] as const;
@@ -61,7 +61,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
       <footer className="site-footer">
         <div className="footer-brand">
           <Wordmark />
-          <p>Card games made in Bengaluru by Nimisha Modi.</p>
+          <p>Card games for loud tables. Made in Mumbai by Nimisha Modi.</p>
         </div>
         <div className="footer-links">
           <Link href="/shop">Shop</Link>

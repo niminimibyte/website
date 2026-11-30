@@ -13,8 +13,9 @@ export default function Shop() {
   return (
     <main className="shop">
       <header className="shop-head">
+        <p className="eyebrow">Noisy Moves shop</p>
         <h1>Shop</h1>
-        <p>Two games, or both at once for {rupees(bundleSaving())} less.</p>
+        <p>Two games, or both at once for {rupees(bundleSaving())} less. Free delivery anywhere in India.</p>
       </header>
       <p className="edition-note">
         <strong>Launch edition.</strong> Every box is numbered, 1 to {EDITION_SIZE}, and you choose yours.
@@ -23,12 +24,14 @@ export default function Shop() {
       <ul className="shop-list">
         {products.map((p) => (
           <li key={p.slug} className={`shop-item theme-${p.theme}`}>
-            <Link href={`/shop/${p.slug}`} className="shop-photo">
-              <Image src={p.images[0].src.replace(".jpg", "-sm.jpg")} alt={p.images[0].alt} width={1000} height={1000} sizes="(max-width: 860px) 100vw, 40vw" />
+            <Link href={`/shop/${p.slug}`} className="shop-photo plate">
+              <Image src={p.images[0].src.replace(".jpg", "-sm.jpg")} alt={p.images[0].alt} width={800} height={600} sizes="(max-width: 860px) 100vw, 50vw" />
             </Link>
             <div className="shop-info">
+              <p className="eyebrow"><span className="dot" /> No. {p.no} &middot; {p.kind}</p>
               <h2><Link href={`/shop/${p.slug}`}>{p.name}</Link></h2>
               <p>{p.tagline}</p>
+              <p className="shop-meta">{p.meta}</p>
               <p className="price">
                 {rupees(p.price)}
                 {p.theme === "bundle" && <span className="saving">You save {rupees(bundleSaving())}</span>}
