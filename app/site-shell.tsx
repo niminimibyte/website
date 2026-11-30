@@ -9,7 +9,6 @@ import Wordmark from "./wordmark";
 const navigation = [
   ["Shop", "/shop"],
   ["The games", "/#collection"],
-  ["Coming next", "/#next"],
   ["About", "/#about"],
 ] as const;
 

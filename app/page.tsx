@@ -54,7 +54,7 @@ export default function Home() {
       <section id="collection" className="collection" aria-labelledby="collection-title">
         <header className="section-head">
           <p className="eyebrow">The collection</p>
-          <h2 id="collection-title">Two games out. One on the way.</h2>
+          <h2 id="collection-title">The games</h2>
           <p className="section-lede">
             Noisy Moves makes games that get a table talking over each other. Two are printed and ready to play,
             and the first boxes of each are numbered, one to {EDITION_SIZE}.
@@ -78,20 +78,12 @@ export default function Home() {
               </Link>
             </li>
           ))}
-          <li className="tile tile-next">
-            <Link href="#next" className="tile-link">
-              <span className="tile-photo tile-mystery" aria-hidden="true">
-                <span className="mc mc1" />
-                <span className="mc mc2" />
-                <span className="mc mc3">?</span>
-              </span>
-              <span className="tile-no">No. 03 <i aria-hidden="true" /> In playtesting</span>
-              <span className="tile-name">Untitled</span>
-              <span className="tile-line">Another card game. Louder than it looks.</span>
-              <span className="tile-foot"><span>Coming later</span><strong>Soon</strong></span>
-            </Link>
-          </li>
         </ol>
+        <p className="next-note">
+          A third game is in playtesting.{" "}
+          <a href="mailto:nimisha@noisymoves.com?subject=Tell%20me%20about%20game%20three">Email me</a> if you&apos;d like to
+          hear when it&apos;s ready.
+        </p>
       </section>
 
       {/* ---------- launch edition ---------- */}
@@ -194,26 +186,6 @@ export default function Home() {
             <span>Video coming soon</span>
             <figcaption>Someone very sure two blues match</figcaption>
           </figure>
-        </div>
-      </section>
-
-      {/* ---------- next ---------- */}
-      <section id="next" className="next" aria-labelledby="next-title">
-        <div className="mystery" aria-hidden="true">
-          <span className="mc mc1" />
-          <span className="mc mc2" />
-          <span className="mc mc3">?</span>
-        </div>
-        <div className="next-copy">
-          <p className="eyebrow">No. 03</p>
-          <h2 id="next-title">Game three is on the table.</h2>
-          <p>
-            It doesn&apos;t have a name yet, and I&apos;m not showing the cards until it plays the way I want.
-            It&apos;s another card game, and it&apos;s louder than it looks.
-          </p>
-          <a className="text-link" href="mailto:nimisha@noisymoves.com?subject=Tell%20me%20about%20game%20three">
-            Email me and I&apos;ll tell you when it&apos;s ready
-          </a>
         </div>
       </section>
 
