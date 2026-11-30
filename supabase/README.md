@@ -1,0 +1,50 @@
+# Orders and numbered boxes (Supabase)
+
+The website stays a static site on Cloudflare. Everything that needs a server
+lives in Supabase:
+
+- **Database** (`migrations/`): 115 numbered boxes per game, orders, and the
+  rules for holding, selling and releasing numbers. All changes go through
+  database functions that lock the box first, so two buyers can never get the
+  same number.
+- **Edge Functions** (`functions/`):
+  - `checkout`: holds the chosen numbers for 10 minutes and creates the
+    Razorpay order. Prices come from the database, never from the browser.
+  - `confirm-payment`: checks Razorpay's signature after a payment, then
+    marks the boxes sold.
+  - `payment-webhook`: Razorpay's server-to-server notice that does the
+    same thing, in case the buyer closes the tab before the confirm call runs.
+- **Admin page**: `/admin` on the website. Sign in with an email listed in
+  the `admins` table. It shows live number grids and orders.
+
+## One-time setup
+
+1. Create a Supabase project (region: Mumbai).
+2. SQL editor: run `migrations/20261130000000_stock_and_orders.sql`, then
+   `insert into public.admins (email) values ('<admin email>');`
+3. Authentication > Users: invite the admin email (so the magic link works;
+   sign-ups by strangers are refused by the admin page).
+4. Authentication > URL configuration: add `https://noisymoves.com/admin/`
+   (and `http://localhost:3000/admin/` for testing) to the redirect URLs.
+5. Deploy the functions: `supabase functions deploy checkout confirm-payment payment-webhook`
+6. Function secrets (Supabase dashboard > Edge Functions > Secrets, entered by the owner):
+   `PAYMENT_GATEWAY=razorpay`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`,
+   `RAZORPAY_WEBHOOK_SECRET`, `ALLOWED_ORIGINS=https://noisymoves.com`
+7. Razorpay dashboard > Webhooks: URL
+   `https://<project>.supabase.co/functions/v1/payment-webhook`, events
+   `order.paid` and `payment.captured`, same webhook secret as above.
+8. Cloudflare build settings (these two are public by design):
+   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+
+Use Razorpay **test** keys first and place a few fake orders before switching
+to live keys.
+
+## For the shop pages
+
+```ts
+import { useTakenNumbers } from "@/lib/stock";      // live taken numbers + "left" count
+import { checkout } from "@/lib/checkout";          // hold -> Razorpay -> confirm
+```
+
+`checkout()` returns `{ ok: false, taken: ["blurt", "12"] }` if a number went
+while the buyer was filling in the form, so the page can ask them to pick again.

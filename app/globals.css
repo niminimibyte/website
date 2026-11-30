@@ -467,3 +467,12 @@ p { margin: 0 0 1em; }
 .footer-legal { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; border-top: 1px solid #3a3e3c; padding-top: 16px; }
 .footer-legal a { color: #b9bdb9; }
 .footer-legal a:hover { color: var(--paper); }
+
+/* ---------- checkout ---------- */
+.checkout-form { display: grid; gap: 14px; margin-top: 20px; padding-top: 20px; border-top: 2px solid var(--ink); }
+.checkout-form h2 { font-size: 28px; text-transform: uppercase; }
+.checkout-form label { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
+.checkout-form input, .checkout-form select { font: 400 17px/1.3 var(--body); padding: 12px; border: 2px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); }
+.checkout-form input:focus, .checkout-form select:focus { outline: 3px solid var(--orange); outline-offset: 0; }
+.checkout-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; }
+.checkout-error { margin: 0; padding: 12px; border: 2px solid var(--orange-deep); color: var(--orange-deep); font-weight: 600; }

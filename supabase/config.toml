@@ -1,0 +1,10 @@
+# Edge Functions are called by anonymous shoppers and by the gateway, so they
+# don't require a Supabase login. Each one checks its own inputs/signatures.
+[functions.checkout]
+verify_jwt = false
+
+[functions.confirm-payment]
+verify_jwt = false
+
+[functions.payment-webhook]
+verify_jwt = false

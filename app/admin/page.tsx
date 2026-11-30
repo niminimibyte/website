@@ -1,0 +1,324 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { Session } from "@supabase/supabase-js";
+import { isBackendConfigured, supabase } from "@/lib/supabase";
+import { BOX_COUNT, isFree, useBoxes, type Box, type Game } from "@/lib/stock";
+import styles from "./admin.module.css";
+
+const GAMES: { id: Game; name: string }[] = [
+  { id: "blurt", name: "BLURT!" },
+  { id: "blue", name: "50 Shades of Blue" },
+];
+
+type Order = {
+  id: string; order_number: number; created_at: string; status: string;
+  customer_name: string; customer_email: string; customer_phone: string;
+  address_line1: string; address_line2: string | null; city: string; state: string; pincode: string;
+  total_paise: number; tracking_url: string | null; admin_note: string | null;
+  order_items: { product_id: string; box_numbers: Record<string, number> }[];
+};
+type Claim = { game: Game; number: number; order_id: string | null; note: string | null };
+
+const rupees = (p: number) => `₹${(p / 100).toLocaleString("en-IN")}`;
+
+function boxState(b: Box): "free" | "held" | "online" | "person" {
+  if (isFree(b)) return "free";
+  if (b.status === "held") return "held";
+  return b.status === "sold_online" ? "online" : "person";
+}
+
+export default function AdminPage() {
+  const [session, setSession] = useState<Session | null>(null);
+  const [ready, setReady] = useState(() => !isBackendConfigured());
+
+  useEffect(() => {
+    if (!isBackendConfigured()) return;
+    const db = supabase();
+    db.auth.getSession().then(({ data }) => { setSession(data.session); setReady(true); });
+    const { data } = db.auth.onAuthStateChange((_e, s) => setSession(s));
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  if (!ready) return <main className={styles.page}><p>Loading…</p></main>;
+  if (!isBackendConfigured()) {
+    return <main className={styles.page}><h1>Admin</h1><p>The database isn&apos;t connected yet.</p></main>;
+  }
+  if (!session) return <SignIn />;
+  return <Dashboard email={session.user.email ?? ""} />;
+}
+
+function SignIn() {
+  const [email, setEmail] = useState("");
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    const { error } = await supabase().auth.signInWithOtp({
+      email, options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/admin/` },
+    });
+    if (error) setError("That email can't sign in here."); else setSent(true);
+  };
+
+  return (
+    <main className={styles.page}>
+      <h1>Noisy Moves admin</h1>
+      {sent ? (
+        <p>Check your inbox for a sign-in link.</p>
+      ) : (
+        <form onSubmit={send} className={styles.signin}>
+          <label htmlFor="email">Your email</label>
+          <input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <button type="submit">Send sign-in link</button>
+          {error && <p className={styles.error}>{error}</p>}
+        </form>
+      )}
+    </main>
+  );
+}
+
+function Dashboard({ email }: { email: string }) {
+  const { boxes, error } = useBoxes();
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [claims, setClaims] = useState<Claim[]>([]);
+  const [selected, setSelected] = useState<Box | null>(null);
+  const [tab, setTab] = useState<"boxes" | "orders">("boxes");
+  const [notAdmin, setNotAdmin] = useState(false);
+
+  const loadPrivate = useCallback(async () => {
+    const db = supabase();
+    const [{ data: admin }, { data: o }, { data: c }] = await Promise.all([
+      db.from("admins").select("email").limit(1),
+      db.from("orders").select("*, order_items(product_id, box_numbers)")
+        .not("status", "in", "(expired)").order("created_at", { ascending: false }).limit(200),
+      db.from("box_claims").select("game, number, order_id, note"),
+    ]);
+    setNotAdmin(!admin || admin.length === 0);
+    setOrders((o as Order[]) ?? []);
+    setClaims((c as Claim[]) ?? []);
+  }, []);
+
+  useEffect(() => {
+    const db = supabase();
+    const ch = db.channel("admin-orders")
+      .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, () => loadPrivate())
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "boxes" }, () => loadPrivate())
+      .subscribe((status) => { if (status === "SUBSCRIBED") loadPrivate(); });
+    return () => { db.removeChannel(ch); };
+  }, [loadPrivate]);
+
+  const toShip = orders.filter((o) => ["paid", "packed", "needs_refund"].includes(o.status)).length;
+
+  if (notAdmin) {
+    return (
+      <main className={styles.page}>
+        <p>{email} isn&apos;t set up as an admin.</p>
+        <button onClick={() => supabase().auth.signOut()}>Sign out</button>
+      </main>
+    );
+  }
+
+  return (
+    <main className={styles.page}>
+      <header className={styles.header}>
+        <h1>Noisy Moves admin</h1>
+        <button className={styles.link} onClick={() => supabase().auth.signOut()}>Sign out</button>
+      </header>
+
+      <nav className={styles.tabs}>
+        <button aria-pressed={tab === "boxes"} onClick={() => setTab("boxes")}>Box numbers</button>
+        <button aria-pressed={tab === "orders"} onClick={() => setTab("orders")}>
+          Orders{toShip > 0 && <span className={styles.badge}>{toShip}</span>}
+        </button>
+      </nav>
+
+      {error && <p className={styles.error}>Couldn&apos;t load boxes: {error}</p>}
+
+      {tab === "boxes" && (
+        <>
+          <ul className={styles.legend}>
+            <li><i className={styles.free} /> Available</li>
+            <li><i className={styles.held} /> Someone is paying</li>
+            <li><i className={styles.online} /> Sold online</li>
+            <li><i className={styles.person} /> Sold in person</li>
+          </ul>
+          {GAMES.map((g) => (
+            <GameGrid key={g.id} game={g} boxes={boxes?.filter((b) => b.game === g.id) ?? []} onPick={setSelected} />
+          ))}
+        </>
+      )}
+
+      {tab === "orders" && <Orders orders={orders} onChange={loadPrivate} />}
+
+      {selected && (
+        <BoxSheet
+          box={boxes?.find((b) => b.game === selected.game && b.number === selected.number) ?? selected}
+          claim={claims.find((c) => c.game === selected.game && c.number === selected.number)}
+          order={orders.find((o) => o.id === claims.find((c) => c.game === selected.game && c.number === selected.number)?.order_id)}
+          onClose={() => setSelected(null)}
+          onDone={() => { setSelected(null); loadPrivate(); }}
+        />
+      )}
+    </main>
+  );
+}
+
+function GameGrid({ game, boxes, onPick }: { game: { id: Game; name: string }; boxes: Box[]; onPick: (b: Box) => void }) {
+  const counts = useMemo(() => {
+    const c = { free: 0, held: 0, online: 0, person: 0 };
+    boxes.forEach((b) => c[boxState(b)]++);
+    return c;
+  }, [boxes]);
+
+  return (
+    <section className={styles.game}>
+      <h2>
+        {game.name} <span>{counts.free} of {BOX_COUNT} left</span>
+      </h2>
+      <p className={styles.sub}>
+        {counts.online} sold online · {counts.person} sold in person{counts.held > 0 && ` · ${counts.held} being paid for`}
+      </p>
+      <div className={styles.grid}>
+        {boxes.map((b) => (
+          <button key={b.number} className={styles[boxState(b)]} onClick={() => onPick(b)}
+            aria-label={`${game.name} box ${b.number}, ${boxState(b)}`}>
+            {b.number}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function BoxSheet({ box, claim, order, onClose, onDone }: {
+  box: Box; claim?: Claim; order?: Order; onClose: () => void; onDone: () => void;
+}) {
+  const [note, setNote] = useState("");
+  const [warnHeld, setWarnHeld] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const state = boxState(box);
+  const name = box.game === "blurt" ? "BLURT!" : "50 Shades of Blue";
+
+  const markSold = async (force = false) => {
+    setBusy(true);
+    const { data, error } = await supabase().rpc("admin_mark_sold_in_person", {
+      p_game: box.game, p_number: box.number, p_note: note || null, p_force: force,
+    });
+    setBusy(false);
+    if (error) return setMsg(error.message);
+    if (data === "held") return setWarnHeld(true);
+    if (data === "sold_online") return setMsg("This one was just sold online.");
+    onDone();
+  };
+
+  const undo = async () => {
+    setBusy(true);
+    const { data, error } = await supabase().rpc("admin_make_available", { p_game: box.game, p_number: box.number });
+    setBusy(false);
+    if (error) return setMsg(error.message);
+    if (data === "sold_online") return setMsg("Sold online: cancel or refund the order instead.");
+    onDone();
+  };
+
+  return (
+    <div className={styles.backdrop} onClick={onClose}>
+      <div className={styles.sheet} role="dialog" aria-modal="true" aria-label={`${name} box ${box.number}`} onClick={(e) => e.stopPropagation()}>
+        <h3>{name} · Box #{box.number}</h3>
+
+        {state === "free" && !warnHeld && (
+          <>
+            <p>Available on the website.</p>
+            <label htmlFor="note">Note (optional)</label>
+            <input id="note" placeholder="e.g. Priya, game night, paid UPI" value={note} onChange={(e) => setNote(e.target.value)} />
+            <button className={styles.primary} disabled={busy} onClick={() => markSold()}>Mark sold in person</button>
+          </>
+        )}
+
+        {(state === "held" || warnHeld) && (
+          <>
+            <p className={styles.warn}>Someone is paying for this number right now. If you take it, their payment will be flagged for a refund.</p>
+            <input placeholder="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
+            <button className={styles.danger} disabled={busy} onClick={() => markSold(true)}>Take it anyway</button>
+          </>
+        )}
+
+        {state === "person" && (
+          <>
+            <p>Sold in person{claim?.note ? `: ${claim.note}` : "."}</p>
+            <button disabled={busy} onClick={undo}>Undo, put it back on sale</button>
+          </>
+        )}
+
+        {state === "online" && (
+          <>
+            <p>Sold online{order ? ` in order #${order.order_number} to ${order.customer_name}` : ""}.</p>
+            {order && <p className={styles.sub}>{order.city}, {order.state} · {order.status}</p>}
+          </>
+        )}
+
+        {msg && <p className={styles.error}>{msg}</p>}
+        <button className={styles.link} onClick={onClose}>Close</button>
+      </div>
+    </div>
+  );
+}
+
+const NEXT_STATUS: Record<string, { label: string; to: string } | undefined> = {
+  paid: { label: "Mark packed", to: "packed" },
+  packed: { label: "Mark shipped", to: "shipped" },
+  shipped: { label: "Mark delivered", to: "delivered" },
+  needs_refund: { label: "Mark refunded", to: "refunded" },
+};
+
+function Orders({ orders, onChange }: { orders: Order[]; onChange: () => void }) {
+  const [filter, setFilter] = useState<"todo" | "all">("todo");
+  const shown = orders.filter((o) => filter === "all" || ["paid", "packed", "needs_refund"].includes(o.status));
+
+  const advance = async (o: Order) => {
+    const next = NEXT_STATUS[o.status];
+    if (!next) return;
+    let tracking: string | null = null;
+    if (next.to === "shipped") tracking = window.prompt("Tracking link (optional)") || null;
+    await supabase().rpc("admin_set_order_status", { p_order_id: o.id, p_status: next.to, p_tracking_url: tracking });
+    onChange();
+  };
+
+  return (
+    <section>
+      <div className={styles.tabs}>
+        <button aria-pressed={filter === "todo"} onClick={() => setFilter("todo")}>To pack and ship</button>
+        <button aria-pressed={filter === "all"} onClick={() => setFilter("all")}>All orders</button>
+      </div>
+      {shown.length === 0 && <p className={styles.sub}>Nothing here yet.</p>}
+      <ul className={styles.orders}>
+        {shown.map((o) => (
+          <li key={o.id} className={o.status === "needs_refund" ? styles.flag : undefined}>
+            <div className={styles.orderTop}>
+              <strong>#{o.order_number}</strong>
+              <span className={styles.status}>{o.status.replace("_", " ")}</span>
+              <span>{rupees(o.total_paise)}</span>
+            </div>
+            <p>
+              {o.order_items.map((i) =>
+                Object.entries(i.box_numbers).map(([g, n]) => `${g === "blurt" ? "BLURT!" : "50 Shades"} #${n}`).join(" + "),
+              ).join(", ")}
+            </p>
+            <p className={styles.sub}>
+              {o.customer_name} · {o.customer_phone} · {o.customer_email}<br />
+              {o.address_line1}{o.address_line2 ? `, ${o.address_line2}` : ""}, {o.city}, {o.state} {o.pincode}<br />
+              {new Date(o.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
+            </p>
+            {o.admin_note && <p className={styles.warn}>{o.admin_note}</p>}
+            {o.tracking_url && <p><a href={o.tracking_url} target="_blank" rel="noreferrer">Tracking</a></p>}
+            {NEXT_STATUS[o.status] && (
+              <button className={styles.primary} onClick={() => advance(o)}>{NEXT_STATUS[o.status]!.label}</button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

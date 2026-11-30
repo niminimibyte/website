@@ -1,0 +1,84 @@
+// POST { items: [{product, numbers}], customer: {...} }
+// Holds the chosen box numbers for 10 minutes, creates the gateway order,
+// and returns what the browser needs to open the payment window.
+import { adminClient, cors, json } from "../_shared/common.ts";
+import { getGateway } from "../_shared/gateway.ts";
+
+const HOLD_MINUTES = 10;
+
+const friendly: Record<string, string> = {
+  BOX_TAKEN: "Sorry, someone just took that number. Please pick another.",
+  DUPLICATE_NUMBER: "You picked the same number twice.",
+  NUMBERS_MISMATCH: "Please pick a box number for each game.",
+  NO_SUCH_BOX: "That box number doesn't exist.",
+  EMPTY_CART: "Your cart is empty.",
+  TOO_MANY_ITEMS: "That's a lot of games! Please email help@noisymoves.com for bulk orders.",
+};
+
+function validCustomer(c: Record<string, string> | undefined): string | null {
+  if (!c) return "Please fill in your details.";
+  for (const f of ["name", "email", "phone", "address_line1", "city", "state", "pincode"]) {
+    if (!c[f] || String(c[f]).trim() === "") return "Please fill in every required field.";
+    if (String(c[f]).length > 200) return "One of the fields is too long.";
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)) return "Please check your email address.";
+  if (!/^(\+91[\s-]?)?[6-9]\d{9}$/.test(c.phone.replace(/\s/g, ""))) return "Please enter a 10-digit Indian mobile number.";
+  if (!/^[1-9]\d{5}$/.test(c.pincode)) return "Please enter a valid 6-digit PIN code.";
+  return null;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
+  if (req.method !== "POST") return json(req, { error: "Method not allowed" }, 405);
+
+  let body: { items?: unknown; customer?: Record<string, string> };
+  try { body = await req.json(); } catch { return json(req, { error: "Bad request" }, 400); }
+
+  const problem = validCustomer(body.customer);
+  if (problem) return json(req, { error: problem }, 400);
+
+  const db = adminClient();
+
+  // Link the order to a signed-in customer if there is one (optional).
+  let userId: string | null = null;
+  const auth = req.headers.get("authorization")?.replace("Bearer ", "");
+  if (auth) {
+    const { data } = await db.auth.getUser(auth);
+    userId = data.user?.id ?? null;
+  }
+
+  const { data, error } = await db.rpc("hold_boxes", {
+    p_items: body.items, p_customer: body.customer, p_hold_minutes: HOLD_MINUTES, p_user_id: userId,
+  }).single();
+
+  if (error) {
+    const code = error.message.split(":")[0];
+    const taken = code === "BOX_TAKEN" ? error.message.split(":").slice(1) : undefined;
+    return json(req, { error: friendly[code] ?? "Something went wrong. Please try again.", code, taken }, 409);
+  }
+
+  const order = data as { order_id: string; order_number: number; total_paise: number; hold_expires_at: string };
+  const gateway = getGateway();
+  try {
+    const g = await gateway.createOrder({
+      amountPaise: order.total_paise,
+      receipt: `NM-${order.order_number}`,
+      notes: { order_id: order.order_id },
+    });
+    await db.rpc("attach_gateway_order", { p_order_id: order.order_id, p_gateway: g.gateway, p_gateway_order_id: g.gatewayOrderId });
+    return json(req, {
+      orderNumber: order.order_number,
+      amountPaise: order.total_paise,
+      holdExpiresAt: order.hold_expires_at,
+      gateway: g.gateway,
+      gatewayOrderId: g.gatewayOrderId,
+      publicKey: g.publicKey,
+    });
+  } catch (e) {
+    console.error(e);
+    // Let the numbers go straight away if we couldn't start the payment.
+    await db.from("orders").update({ hold_expires_at: new Date(0).toISOString() }).eq("id", order.order_id);
+    await db.rpc("release_expired_holds");
+    return json(req, { error: "Payment couldn't start. Please try again in a minute." }, 502);
+  }
+});

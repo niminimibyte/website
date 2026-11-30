@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "../cart-context";
 import { gameNames, getProduct, type GameId } from "../products";
-import { EDITION_SIZE, isTaken } from "../stock";
+import { EDITION_SIZE } from "../stock";
+import { useTakenNumbers } from "@/lib/stock";
 
 const all = Array.from({ length: EDITION_SIZE }, (_, i) => i + 1);
 
@@ -14,7 +15,9 @@ export default function BoxPicker({ slug }: { slug: string }) {
   const { add, inCart } = useCart();
   const [picked, setPicked] = useState<Partial<Record<GameId, number>>>({});
   const [added, setAdded] = useState<string | null>(null);
-  const done = product.boxes.every((g) => picked[g]);
+  const { taken } = useTakenNumbers(product.boxes);
+  const isTaken = (game: GameId, n: number) => taken[game].has(n);
+  const done = product.boxes.every((g) => picked[g] && !isTaken(g, picked[g]!));
 
   return (
     <div className="picker">
