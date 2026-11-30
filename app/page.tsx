@@ -1,3 +1,4 @@
+import EditionDial from "./edition-dial";
 import Image from "next/image";
 import Link from "next/link";
 import { getProduct, rupees } from "./products";
@@ -107,10 +108,10 @@ export default function Home() {
             </p>
             <Link className="btn btn-paper" href="/shop">Pick your number</Link>
           </div>
-          <div className="ticket-stub" aria-hidden="true">
-            <span>No.</span>
-            <strong>001</strong>
-            <span>of {EDITION_SIZE}</span>
+          <div className="ticket-stub">
+            <span aria-hidden="true">No.</span>
+            <EditionDial to={EDITION_SIZE} />
+            <span aria-hidden="true">of {EDITION_SIZE}</span>
           </div>
         </div>
       </section>

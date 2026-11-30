@@ -295,29 +295,37 @@ def layout(S, ox, oy, items, sort=True):
 
 def run(which):
     BW = 700
-    B = {n: blurt_face(n, BW) for n in ('back', 'last', 'achoo', 'shorter')}
+    B = {n: blurt_face(n, BW) for n in ('back', 'last', 'achoo', 'shorter', 'first')}
     bfront = box_cutout('blurt-box-front'); bback = box_cutout('blurt-box-back')
     ffront = box_cutout('fsb-box-front', gold=True); fback = box_cutout('fsb-box-back', gold=True)
     FW = 760
-    O = (1700, 1100)
+    O = (1900, 1100)
     if 'blurt' in which:
-        S = Scene(3400, 2600)
-        layout(S, *O, [('box', bfront, 0, 0, 0), ('card', B['back'], 78, -18, -9),
-                       ('card', B['last'], 102, 52, 7), ('card', B['achoo'], 38, 104, -13)])
+        S = Scene(4000, 3000)
+        layout(S, *O, [('box', bfront, 0, 0, 0), ('stack', B['back'], 96, -70, -6, 28),
+                       ('card', B['last'], 128, 12, 9), ('card', B['first'], 72, 92, -11),
+                       ('card', B['achoo'], 150, 98, 17), ('card', B['shorter'], 12, 140, -4),
+                       ('card', B['back'], -46, 112, 22), ('card', B['last'], 104, 176, -19)])
         S.save('blurt-1')
-        S = Scene(3400, 2600)
-        layout(S, *O, [('stack', B['back'], 0, 0, -4, 36), ('card', B['last'], 78, -28, 9),
-                       ('card', B['shorter'], 96, 66, -7), ('card', B['achoo'], 6, 104, 12)])
+        S = Scene(4000, 3000)
+        layout(S, *O, [('stack', B['back'], 0, 0, -4, 36), ('stack', B['first'], -20, 96, 6, 8),
+                       ('card', B['last'], 80, -30, 9), ('card', B['shorter'], 104, 58, -7),
+                       ('card', B['achoo'], 60, 128, 12), ('card', B['first'], 150, 4, -16),
+                       ('card', B['back'], 136, 128, 24)])
         S.save('blurt-2')
-        S = Scene(3400, 2600)
-        layout(S, *O, [('box', bback, 0, 0, 0), ('card', B['achoo'], 92, 30, 11), ('card', B['shorter'], 58, 98, -10)])
+        S = Scene(4000, 3000)
+        layout(S, *O, [('box', bback, 0, 0, 0), ('stack', B['back'], 92, -54, 4, 20),
+                       ('card', B['achoo'], 120, 36, 11), ('card', B['shorter'], 64, 104, -10),
+                       ('card', B['first'], 150, 120, 18), ('card', B['last'], -10, 148, -21)])
         S.save('blurt-3')
     if 'fsb' in which:
         FB = fsb_face(11, back=True, w_px=FW)
-        F = {i: fsb_face(i, w_px=FW) for i in (0, 4, 8, 12, 16, 20, 24)}
-        S = Scene(3400, 2600)
-        layout(S, *O, [('box', ffront, 0, 0, 0), ('card', FB, 80, -16, -9),
-                       ('card', F[4], 104, 54, 7), ('card', F[16], 40, 104, -13)])
+        F = {i: fsb_face(i, w_px=FW) for i in (0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24)}
+        S = Scene(4000, 3000)
+        layout(S, *O, [('box', ffront, 0, 0, 0), ('stack', FB, 96, -70, -6, 26),
+                       ('card', F[4], 128, 12, 9), ('card', F[16], 72, 92, -11),
+                       ('card', F[8], 150, 98, 17), ('card', F[22], 12, 140, -4),
+                       ('card', FB, -46, 112, 22), ('card', F[12], 104, 176, -19)])
         S.save('fsb-1')
         global PXMM
         keep = PXMM; PXMM = keep * 2.2
@@ -327,15 +335,18 @@ def run(which):
         layout(S, 2800, 1900, [('card', fr2, -30, 30, -26), ('card', fr, 34, -30, 22), ('card', big, 0, 0, -4)], sort=False)
         PXMM = keep
         S.save('fsb-2', margin=0.04)
-        S = Scene(3400, 2600)
-        row = [('card', fsb_face(i, w_px=FW), 70 + k * 7, -60 + k * 22, 0) for k, i in enumerate(range(0, 25, 4))]
-        layout(S, *O, [('box', fback, 0, 0, 0)] + row)
+        S = Scene(4400, 3200)
+        row = [('card', F[i], 70 + k * 6, -80 + k * 20, 0) for k, i in enumerate(range(0, 25, 2))]
+        layout(S, 2100, 1150, [('box', fback, 0, 0, 0), ('stack', FB, -10, 110, 8, 22)] + row, sort=False)
         S.save('fsb-3')
     if 'bundle' in which:
-        S = Scene(3800, 2800)
-        layout(S, 1900, 1200, [('box', ffront, -10, -95, 0), ('box', bfront, 0, 40, 0),
-                               ('card', B['achoo'], 90, 105, -8), ('card', fsb_face(11, back=True, w_px=FW), 105, -40, 9),
-                               ('card', fsb_face(2, w_px=FW), 120, 30, -4)])
+        S = Scene(4400, 3200)
+        FB = fsb_face(11, back=True, w_px=FW)
+        layout(S, 2200, 1250, [('box', ffront, -10, -95, 0), ('box', bfront, 0, 40, 0),
+                               ('stack', FB, 92, -128, -5, 20), ('stack', B['back'], 100, -30, 6, 20),
+                               ('card', B['achoo'], 96, 112, -8), ('card', fsb_face(2, w_px=FW), 140, 46, 12),
+                               ('card', B['first'], 40, 158, 14), ('card', fsb_face(18, w_px=FW), 150, 150, -15),
+                               ('card', B['last'], -38, 150, -20)])
         S.save('bundle-1')
 
 
