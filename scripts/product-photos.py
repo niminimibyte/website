@@ -199,15 +199,24 @@ class Scene:
         s.im = Image.new('RGBA', (w, h), bg + (255,))
 
     def shadow(s, obj, x, y, spread=1.0, op=0.28):
+        # work on a local patch around the object so big scenes stay quick
+        pad = int(40 * spread) + 20
+        X0, Y0 = max(int(x) - pad, 0), max(int(y) - pad, 0)
+        X1, Y1 = min(int(x) + obj.width + pad + 20, s.im.width), min(int(y) + obj.height + pad + 20, s.im.height)
+        if X1 <= X0 or Y1 <= Y0:
+            return
+        size = (X1 - X0, Y1 - Y0)
         al = obj.split()[3]
-        lay = Image.new('L', s.im.size, 0)
-        lay.paste(al, (int(x + 4 * spread), int(y + 9 * spread)))
+        lay = Image.new('L', size, 0)
+        lay.paste(al, (int(x + 4 * spread) - X0, int(y + 9 * spread) - Y0))
         lay = lay.filter(ImageFilter.GaussianBlur(10 * spread)).point(lambda v: int(v * op))
-        tight = Image.new('L', s.im.size, 0); tight.paste(al, (int(x + 1), int(y + 2)))
+        tight = Image.new('L', size, 0); tight.paste(al, (int(x + 1) - X0, int(y + 2) - Y0))
         tight = tight.filter(ImageFilter.GaussianBlur(2)).point(lambda v: int(v * 0.35))
+        patch = s.im.crop((X0, Y0, X1, Y1))
         for L in (lay, tight):
-            d = Image.new('RGBA', s.im.size, (22, 26, 34, 0)); d.putalpha(L)
-            s.im = Image.alpha_composite(s.im, d)
+            d = Image.new('RGBA', size, (22, 26, 34, 0)); d.putalpha(L)
+            patch = Image.alpha_composite(patch, d)
+        s.im.paste(patch, (X0, Y0))
 
     def put(s, obj, cx, cy, shadow=True, spread=1.0, op=0.28, anchor='c'):
         x = cx - obj.width / 2 if anchor == 'c' else cx
@@ -216,7 +225,7 @@ class Scene:
             s.shadow(obj, x, y, spread, op)
         s.im.alpha_composite(obj, (int(x), int(y)))
 
-    def save(s, name, crop=None, out_w=1600, aspect=4/3, margin=0.05):
+    def save(s, name, crop=None, out_w=1600, aspect=4/3, margin=0.05, fill=None):
         im = s.im.convert('RGB')
         a = np.asarray(im).min(2)
         ys, xs = np.where(a < 246)
@@ -225,6 +234,8 @@ class Scene:
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         W = max(w * (1 + 2 * margin), h * (1 + 2 * margin) * aspect)
         H = W / aspect
+        if fill:   # fill=(cx, cy, width): an explicit frame, inside the card carpet
+            cx, cy, W = fill; H = W / aspect
         box = (int(cx - W / 2), int(cy - H / 2), int(cx + W / 2), int(cy + H / 2))
         canvas = Image.new('RGB', (box[2] - box[0], box[3] - box[1]), (255, 255, 255))
         canvas.paste(im.crop((max(box[0], 0), max(box[1], 0), min(box[2], im.width), min(box[3], im.height))),
@@ -293,61 +304,90 @@ def layout(S, ox, oy, items, sort=True):
             box_put(S, obj, ox + sx + 3, oy + sy - 207)
 
 
+def carpet(faces, weights, seed, fx_rng, fy_rng, step=46, keep_out=None):
+    """A floor covered in cards dropped any old way: jittered grid, random spin, random order."""
+    rnd = random.Random(seed)
+    items = []
+    fx = fx_rng[0]
+    while fx <= fx_rng[1]:
+        fy = fy_rng[0]
+        while fy <= fy_rng[1]:
+            x, y = fx + rnd.uniform(-18, 18), fy + rnd.uniform(-18, 18)
+            if not (keep_out and keep_out[0] < x < keep_out[1] and keep_out[2] < y < keep_out[3]):
+                items.append(('card', rnd.choices(faces, weights)[0], x, y, rnd.uniform(-90, 90)))
+            fy += step
+        fx += step
+    rnd.shuffle(items)
+    return items
+
+
+def pile(faces, weights, seed, fx, fy, n=12, spread=10, base=None):
+    """A half-hearted pile: a short stack underneath and cards slid on top at odd angles."""
+    rnd = random.Random(seed)
+    out = []
+    if base is not None:
+        out.append(('stack', base, fx, fy, rnd.uniform(-30, 30), rnd.randint(10, 18)))
+    for _ in range(n):
+        out.append(('card', rnd.choices(faces, weights)[0], fx + rnd.uniform(-spread, spread),
+                    fy + rnd.uniform(-spread, spread), rnd.uniform(-70, 70)))
+    return out
+
+
 def run(which):
-    BW = 700
+    BW = 560
     B = {n: blurt_face(n, BW) for n in ('back', 'last', 'achoo', 'shorter', 'first')}
+    bf = [B[k] for k in ('back', 'last', 'achoo', 'shorter', 'first')]; bw = [5, 2, 1.4, 2, 2]
     bfront = box_cutout('blurt-box-front'); bback = box_cutout('blurt-box-back')
     ffront = box_cutout('fsb-box-front', gold=True); fback = box_cutout('fsb-box-back', gold=True)
-    FW = 760
-    O = (1900, 1100)
+    FW = 600
+    BOX_OUT = (-40, 40, -54, 54)
+    big = (4800, 3800); O = (2400, 1700)
+    # frame: centred a little below the box, tight enough that cards run off every edge
+    frame = lambda ox, oy, w=3000: (ox + 60, oy + 90, w)
     if 'blurt' in which:
-        S = Scene(4000, 3000)
-        layout(S, *O, [('box', bfront, 0, 0, 0), ('stack', B['back'], 96, -70, -6, 28),
-                       ('card', B['last'], 128, 12, 9), ('card', B['first'], 72, 92, -11),
-                       ('card', B['achoo'], 150, 98, 17), ('card', B['shorter'], 12, 140, -4),
-                       ('card', B['back'], -46, 112, 22), ('card', B['last'], 104, 176, -19)])
-        S.save('blurt-1')
-        S = Scene(4000, 3000)
-        layout(S, *O, [('stack', B['back'], 0, 0, -4, 36), ('stack', B['first'], -20, 96, 6, 8),
-                       ('card', B['last'], 80, -30, 9), ('card', B['shorter'], 104, 58, -7),
-                       ('card', B['achoo'], 60, 128, 12), ('card', B['first'], 150, 4, -16),
-                       ('card', B['back'], 136, 128, 24)])
-        S.save('blurt-2')
-        S = Scene(4000, 3000)
-        layout(S, *O, [('box', bback, 0, 0, 0), ('stack', B['back'], 92, -54, 4, 20),
-                       ('card', B['achoo'], 120, 36, 11), ('card', B['shorter'], 64, 104, -10),
-                       ('card', B['first'], 150, 120, 18), ('card', B['last'], -10, 148, -21)])
-        S.save('blurt-3')
+        for name, box, seed in (('blurt-1', bfront, 1), ('blurt-3', bback, 3)):
+            S = Scene(*big)
+            layout(S, *O, carpet(bf, bw, seed, (-190, 260), (-220, 250), keep_out=BOX_OUT), sort=False)
+            layout(S, *O, pile(bf, bw, seed + 10, 104, -40, 11, base=B['back']) +
+                   pile(bf, bw, seed + 20, 30, 120, 9, base=None), sort=False)
+            layout(S, *O, [('box', box, 0, 0, 0)])
+            layout(S, *O, pile(bf, bw, seed + 30, 140, 92, 7), sort=False)
+            S.save(name, fill=frame(*O))
+        S = Scene(*big)
+        layout(S, *O, carpet(bf, bw, 2, (-190, 260), (-220, 250)), sort=False)
+        layout(S, *O, [('stack', B['back'], 0, 0, -4, 36)])
+        layout(S, *O, pile(bf, bw, 12, 70, 70, 14, base=B['back']) + pile(bf, bw, 13, -60, 90, 8), sort=False)
+        S.save('blurt-2', fill=frame(*O))
     if 'fsb' in which:
         FB = fsb_face(11, back=True, w_px=FW)
-        F = {i: fsb_face(i, w_px=FW) for i in (0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24)}
-        S = Scene(4000, 3000)
-        layout(S, *O, [('box', ffront, 0, 0, 0), ('stack', FB, 96, -70, -6, 26),
-                       ('card', F[4], 128, 12, 9), ('card', F[16], 72, 92, -11),
-                       ('card', F[8], 150, 98, 17), ('card', F[22], 12, 140, -4),
-                       ('card', FB, -46, 112, 22), ('card', F[12], 104, 176, -19)])
-        S.save('fsb-1')
+        F = [fsb_face(i, w_px=FW) for i in range(0, 25, 2)]
+        ff = [FB] + F; fw = [1.5] + [1] * len(F)
+        for name, box, seed in (('fsb-1', ffront, 4), ('fsb-3', fback, 6)):
+            S = Scene(*big)
+            layout(S, *O, carpet(ff, fw, seed, (-190, 260), (-220, 250), keep_out=BOX_OUT), sort=False)
+            layout(S, *O, pile(ff, fw, seed + 10, 104, -40, 11, base=FB) + pile(ff, fw, seed + 20, 30, 120, 9), sort=False)
+            layout(S, *O, [('box', box, 0, 0, 0)])
+            layout(S, *O, pile(ff, fw, seed + 30, 140, 92, 7), sort=False)
+            S.save(name, fill=frame(*O))
         global PXMM
         keep = PXMM; PXMM = keep * 2.2
-        big = fsb_face(4, back=True, w_px=1500)
+        bigc = fsb_face(4, back=True, w_px=1500)
         fr = fsb_face(20, w_px=1500); fr2 = fsb_face(8, w_px=1500)
         S = Scene(5600, 4000)
-        layout(S, 2800, 1900, [('card', fr2, -30, 30, -26), ('card', fr, 34, -30, 22), ('card', big, 0, 0, -4)], sort=False)
+        layout(S, 2800, 1900, [('card', fr2, -30, 30, -26), ('card', fr, 34, -30, 22), ('card', bigc, 0, 0, -4)], sort=False)
         PXMM = keep
         S.save('fsb-2', margin=0.04)
-        S = Scene(4400, 3200)
-        row = [('card', F[i], 70 + k * 6, -80 + k * 20, 0) for k, i in enumerate(range(0, 25, 2))]
-        layout(S, 2100, 1150, [('box', fback, 0, 0, 0), ('stack', FB, -10, 110, 8, 22)] + row, sort=False)
-        S.save('fsb-3')
     if 'bundle' in which:
-        S = Scene(4400, 3200)
         FB = fsb_face(11, back=True, w_px=FW)
-        layout(S, 2200, 1250, [('box', ffront, -10, -95, 0), ('box', bfront, 0, 40, 0),
-                               ('stack', FB, 92, -128, -5, 20), ('stack', B['back'], 100, -30, 6, 20),
-                               ('card', B['achoo'], 96, 112, -8), ('card', fsb_face(2, w_px=FW), 140, 46, 12),
-                               ('card', B['first'], 40, 158, 14), ('card', fsb_face(18, w_px=FW), 150, 150, -15),
-                               ('card', B['last'], -38, 150, -20)])
-        S.save('bundle-1')
+        mix = bf + [FB] + [fsb_face(i, w_px=FW) for i in (2, 8, 14, 18, 22)]
+        mw = bw + [5] + [1] * 5
+        S = Scene(5200, 4000)
+        o = (2600, 1800)
+        layout(S, *o, carpet(mix, mw, 9, (-230, 280), (-260, 270), keep_out=(-40, 40, -150, 94)), sort=False)
+        layout(S, *o, pile(mix, mw, 19, 110, -110, 10, base=FB) + pile(mix, mw, 29, 110, 20, 10, base=B['back']), sort=False)
+        layout(S, *o, [('box', ffront, -10, -95, 0), ('box', bfront, 0, 40, 0)])
+        layout(S, *o, pile(mix, mw, 39, 60, 150, 8), sort=False)
+        S.save("bundle-1", fill=(o[0] + 40, o[1] + 40, 3400))
 
 
 if __name__ == '__main__':
