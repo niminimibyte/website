@@ -33,9 +33,9 @@ export const products: Product[] = [
     kind: "Word game",
     meta: "2 to 8 players · 14+ · 10 minutes",
     images: [
-      { src: "/products/blurt-1.jpg", alt: "The yellow BLURT! launch-edition box, numbered #1, with the card back and the Last Letter and ACHOO! cards beside it" },
-      { src: "/products/blurt-2.jpg", alt: "A deck of BLURT! cards with the Last Letter, Shorter and ACHOO! cards laid out around it" },
-      { src: "/products/blurt-3.jpg", alt: "The back of the BLURT! box, with the ACHOO! and Shorter cards" },
+      { src: "/products/blurt-3.jpg", alt: "The back of the yellow BLURT! box on a floor covered in scattered BLURT! cards" },
+      { src: "/products/blurt-1.jpg", alt: "The BLURT! launch-edition box, numbered #1, among messy piles of BLURT! cards" },
+      { src: "/products/blurt-2.jpg", alt: "A deck of BLURT! cards on a floor strewn with Last Letter, First Letter, Shorter and ACHOO! cards" },
     ],
     facts: [
       ["Players", "2 to 8"],
@@ -60,9 +60,9 @@ export const products: Product[] = [
     kind: "Colour game",
     meta: "2 to 5 players · 14+ · 15 to 20 minutes",
     images: [
-      { src: "/products/fsb-1.jpg", alt: "The navy 50 Shades of Blue launch-edition box with gold foil, numbered #1, with a gold-foiled card back and two shade cards" },
+      { src: "/products/fsb-3.jpg", alt: "The back of the navy and gold 50 Shades of Blue box on a floor covered in blue shade cards" },
+      { src: "/products/fsb-1.jpg", alt: "The 50 Shades of Blue launch-edition box with gold foil, numbered #1, among piles of shade cards and gold-foiled backs" },
       { src: "/products/fsb-2.jpg", alt: "Close-up of the gold-foiled Halo card back between two blue shade cards" },
-      { src: "/products/fsb-3.jpg", alt: "The back of the 50 Shades of Blue box with a run of shade cards from pale to deep blue" },
     ],
     facts: [
       ["Players", "2 to 5"],
@@ -87,9 +87,9 @@ export const products: Product[] = [
     kind: "Both games",
     meta: "One numbered box of each",
     images: [
-      { src: "/products/bundle-1.jpg", alt: "The BLURT! and 50 Shades of Blue launch-edition boxes side by side with cards from both games" },
-      { src: "/products/blurt-1.jpg", alt: "The yellow BLURT! launch-edition box with three of its cards" },
-      { src: "/products/fsb-1.jpg", alt: "The navy and gold 50 Shades of Blue launch-edition box with three of its cards" },
+      { src: "/products/bundle-1.jpg", alt: "The BLURT! and 50 Shades of Blue boxes, each on its own spread of cards, split by a clean line" },
+      { src: "/products/blurt-3.jpg", alt: "The back of the BLURT! box on scattered BLURT! cards" },
+      { src: "/products/fsb-3.jpg", alt: "The back of the 50 Shades of Blue box on scattered shade cards" },
     ],
     facts: [
       ["Players", "2 to 8 (BLURT!), 2 to 5 (50 Shades)"],
