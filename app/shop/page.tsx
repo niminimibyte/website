@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { bundleSaving, products, rupees } from "../products";
 import { EDITION_SIZE } from "../stock";
+import NumbersLeft from "./numbers-left";
+import { business } from "@/lib/business";
 
 export const metadata: Metadata = {
   title: "Shop",
@@ -45,6 +47,53 @@ export default function Shop() {
           </li>
         ))}
       </ul>
+
+      <section className="shop-block" aria-labelledby="left-title">
+        <h2 id="left-title">Launch edition numbers left</h2>
+        <p>Every box is numbered 1 to {EDITION_SIZE}. When these run out, this edition is gone for good.</p>
+        <NumbersLeft />
+      </section>
+
+      <section className="shop-block" aria-labelledby="compare-title">
+        <h2 id="compare-title">Which one?</h2>
+        <div className="compare-wrap">
+          <table className="compare">
+            <thead>
+              <tr><th scope="col"><span className="sr-only">Detail</span></th><th scope="col">BLURT!</th><th scope="col">50 Shades of Blue</th><th scope="col">Both games</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Kind of game</th><td>Fast word game</td><td>Colour matching</td><td>One loud, one quiet</td></tr>
+              <tr><th scope="row">Players</th><td>2–8</td><td>2–5</td><td>2–8</td></tr>
+              <tr><th scope="row">Time</th><td>10 min</td><td>15–20 min</td><td>A whole evening</td></tr>
+              <tr><th scope="row">Ages</th><td>14+</td><td>14+</td><td>14+</td></tr>
+              <tr><th scope="row">Best for</th><td>Big, noisy groups</td><td>Sharp eyes and stubborn friends</td><td>Game nights and gifts</td></tr>
+              <tr><th scope="row">Price</th>{products.map((p) => <td key={p.slug}><strong>{rupees(p.price)}</strong></td>)}</tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="shop-block shop-box" aria-labelledby="box-title">
+        <div>
+          <h2 id="box-title">What&apos;s in the box</h2>
+          <ul>
+            <li><strong>BLURT!:</strong> the full deck of rule cards and dark cards, plus a one-page rule sheet.</li>
+            <li><strong>50 Shades of Blue:</strong> 50 cards (25 shades, two of each) with gold-foiled backs, plus a rule sheet.</li>
+            <li><strong>Launch edition:</strong> the number you chose, printed on the lid.</li>
+          </ul>
+          <p className="shop-small">Rules are also on the <Link href="/how-to-play">How to play</Link> page.</p>
+        </div>
+        <div className="shop-box-pic">
+          <Image src="/products/bundle-row-sm.jpg" alt="BLURT! cards above a row of 50 Shades of Blue cards" width={800} height={600} />
+        </div>
+      </section>
+
+      <section className="shop-block shop-info-grid" aria-label="Delivery, returns and bulk orders">
+        <div><h3>Delivery</h3><p>Free anywhere in India. Orders are packed and handed to the courier within {business.dispatchDays} of payment.</p></div>
+        <div><h3>Payment</h3><p>Pay online by card or UPI. No cash on delivery.</p></div>
+        <div><h3>Returns</h3><p>Numbered boxes can&apos;t be returned. If something arrives damaged, email <a href="mailto:help@noisymoves.com">help@noisymoves.com</a>.</p></div>
+        <div><h3>Cafes, offices and events</h3><p>Buying five or more? Email <a href="mailto:nimisha@noisymoves.com?subject=Bulk%20order">nimisha@noisymoves.com</a> and I&apos;ll sort it out.</p></div>
+      </section>
     </main>
   );
 }

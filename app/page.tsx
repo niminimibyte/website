@@ -1,18 +1,12 @@
 import EditionDial from "./edition-dial";
 import HeroAlbum from "./hero-album";
+import BlurtMini from "./play/blurt-mini";
+import ShadePair from "./play/shade-pair";
 import Image from "next/image";
 import Link from "next/link";
 import { getProduct, rupees } from "./products";
-import { shades } from "./shades";
 import { EDITION_SIZE } from "./stock";
 import { Noise, Squiggle, Stamp } from "./marks";
-
-const chain = [
-  ["SMART", "rhyme"],
-  ["FART", "connect"],
-  ["GAS", "longer"],
-  ["UNICORN", ""],
-] as const;
 
 export default function Home() {
   const blurt = getProduct("blurt")!;
@@ -47,6 +41,26 @@ export default function Home() {
         <div className="hero-visual">
           <HeroAlbum />
           <Stamp className="hero-stamp" big={`1–${EDITION_SIZE}`} text={`Launch edition · Numbered 1 to ${EDITION_SIZE} · Never reprinted · `} />
+        </div>
+      </section>
+
+      {/* ---------- play a round ---------- */}
+      <section id="play" className="play" aria-labelledby="play-title">
+        <header className="section-head">
+          <p className="eyebrow">Play a round</p>
+          <h2 id="play-title">Try them before they&apos;re on your table.</h2>
+        </header>
+        <div className="play-grid">
+          <article className="play-box play-blurt">
+            <h3>BLURT! in three seconds</h3>
+            <p>A word, a card, three seconds. Say your answer out loud, then tap.</p>
+            <BlurtMini />
+          </article>
+          <article className="play-box play-blue">
+            <h3>Find the <em>pair</em></h3>
+            <p>Six blues, almost the same. Exactly two match. Your eyes will lie to you.</p>
+            <ShadePair />
+          </article>
         </div>
       </section>
 
@@ -107,121 +121,19 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ---------- BLURT! ---------- */}
-      <section id="games" className="feature feature-blurt" aria-labelledby="blurt-title">
-        <Link className="feature-photo photo-soft" href="/shop/blurt" tabIndex={-1} aria-hidden="true">
-          <Image src="/products/blurt-fan-sm.jpg" alt="" width={800} height={600} sizes="(max-width: 860px) 100vw, 50vw" />
-        </Link>
-        <div className="feature-copy">
-          <p className="eyebrow"><span className="dot" /> No. 01 &middot; Word game</p>
-          <h2 id="blurt-title">BLURT!</h2>
-          <p className="feature-lead">Say the next word before you&apos;ve thought about it.</p>
-          <p>
-            Each card changes the rule for the next word: rhyme with it, start with its last letter, go longer, go
-            shorter, go somewhere completely unrelated. Dark cards hit the whole table at once.
-          </p>
-          <ol className="chain" aria-label="An example round">
-            {chain.map(([word, rule]) => (
-              <li key={word}>
-                <span className="chain-word">{word}</span>
-                {rule && <span className="chain-rule">{rule}</span>}
-              </li>
-            ))}
-          </ol>
-          <div className="said">
-            <p className="said-label">What players say</p>
-            <p>That it&apos;s the simplest party game they own, and the one that gets the biggest laughs.</p>
-          </div>
-          <div className="feature-foot">
-            <span>{blurt.meta}</span>
-            <Link className="btn" href="/shop/blurt">Get BLURT! &middot; {rupees(blurt.price)}</Link>
-          </div>
+      {/* ---------- journey teaser ---------- */}
+      <section className="teaser" aria-labelledby="teaser-title">
+        <div className="teaser-cards" aria-hidden="true">
+          <span className="teaser-sketch" />
+          <span className="teaser-proto">LAST<br />LETTER</span>
+          <Image src="/cards/blurt-last.png" alt="" width={210} height={332} />
         </div>
-      </section>
-
-      {/* ---------- 50 Shades ---------- */}
-      <section className="feature feature-blue" aria-labelledby="blue-title">
-        <div className="feature-copy">
-          <p className="eyebrow"><span className="dot" /> No. 02 &middot; Colour game</p>
-          <h2 id="blue-title">50 Shades of Blue</h2>
-          <p className="feature-lead">Twenty-five blues. Two of each. Good luck.</p>
-          <p>
-            Collect the pairs you think match, then flip them over. The gold-foiled backs carry each shade&apos;s
-            name, and tell you whether your eyes were right. Get one wrong and you pick up more cards.
-          </p>
-          <ul className="swatches" aria-label="The 25 shades in the deck">
-            {shades.map(([name, hex]) => (
-              <li key={name} style={{ background: hex }} title={name}>
-                <span>{name}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="said">
-            <p className="said-label">What players say</p>
-            <p>That they hadn&apos;t played anything like it. Not a new twist on a game they knew, a new kind of game.</p>
-          </div>
-          <div className="feature-foot">
-            <span>{blue.meta}</span>
-            <Link className="btn" href="/shop/fifty-shades-of-blue">Get 50 Shades &middot; {rupees(blue.price)}</Link>
-          </div>
+        <div>
+          <p className="eyebrow">The journey</p>
+          <h2 id="teaser-title">From a napkin doodle to 230 printed boxes.</h2>
+          <p>How two games went from a notebook in Bangalore to your table, with every wrong turn on the way.</p>
+          <Link className="text-link" href="/journey">Read the journey</Link>
         </div>
-        <Link className="feature-photo photo-soft" href="/shop/fifty-shades-of-blue" tabIndex={-1} aria-hidden="true">
-          <Image src="/products/fsb-fan-sm.jpg" alt="" width={800} height={600} sizes="(max-width: 860px) 100vw, 50vw" />
-        </Link>
-      </section>
-
-      {/* ---------- watch ---------- */}
-      <section className="watch" aria-labelledby="watch-title">
-        <header className="section-head">
-          <p className="eyebrow">At the table</p>
-          <h2 id="watch-title">Watch a round</h2>
-        </header>
-        <div className="watch-grid">
-          {/* PLACEHOLDER: swap these for Nimisha's real game-night videos */}
-          <figure className="placeholder placeholder-video">
-            <span>Video coming soon</span>
-            <figcaption>A table playing BLURT!</figcaption>
-          </figure>
-          <figure className="placeholder placeholder-video">
-            <span>Video coming soon</span>
-            <figcaption>Someone very sure two blues match</figcaption>
-          </figure>
-        </div>
-      </section>
-
-      {/* ---------- about ---------- */}
-      <section id="about" className="about" aria-labelledby="about-title">
-        {/* PLACEHOLDER: swap for Nimisha's photo */}
-        <figure className="placeholder placeholder-photo"><span>Photo of Nimisha coming soon</span></figure>
-        <div className="about-body">
-          <p className="eyebrow">Who makes these</p>
-          <h2 id="about-title">Hi, I&apos;m Nimisha.</h2>
-          <p>
-            I&apos;ve played games for as long as I can remember. Somewhere along the way I noticed the part I liked
-            most wasn&apos;t winning. It was the table: people leaning in, shouting, laughing at each other, strangers
-            ending the night as friends.
-          </p>
-          <p>
-            Noisy Moves is me trying to cause that on purpose. I design the games, test them on anyone who&apos;ll sit
-            down, and get them printed. If one of my games gives you a night like that, I&apos;ve done my job.
-          </p>
-          <p className="about-sign">Nimisha</p>
-        </div>
-      </section>
-
-      {/* ---------- contact ---------- */}
-      <section id="contact" className="contact" aria-labelledby="contact-title">
-        <h2 id="contact-title">Say hello</h2>
-        <dl>
-          <div>
-            <dt>Orders and questions</dt>
-            <dd><a href="mailto:help@noisymoves.com">help@noisymoves.com</a></dd>
-          </div>
-          <div>
-            <dt>Shops, events and everything else</dt>
-            <dd><a href="mailto:nimisha@noisymoves.com">nimisha@noisymoves.com</a></dd>
-          </div>
-        </dl>
       </section>
     </main>
   );

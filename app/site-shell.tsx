@@ -7,9 +7,10 @@ import { useCart } from "./cart-context";
 import Wordmark from "./wordmark";
 
 const navigation = [
+  ["Home", "/"],
+  ["How to play", "/how-to-play"],
+  ["Journey", "/journey"],
   ["Shop", "/shop"],
-  ["The games", "/#collection"],
-  ["About", "/#about"],
 ] as const;
 
 export default function SiteShell({ children }: { children: ReactNode }) {
@@ -36,7 +37,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
         </Link>
         <nav id="site-nav" className="nav" aria-label="Main">
           {navigation.map(([label, href]) => (
-            <Link key={href} href={href} onClick={() => setMenuOpen(false)} aria-current={pathname === href ? "page" : undefined}>
+            <Link key={href} href={href} onClick={() => setMenuOpen(false)} aria-current={pathname === href || (href !== "/" && pathname.startsWith(href)) ? "page" : undefined}>
               {label}
             </Link>
           ))}
@@ -63,6 +64,8 @@ export default function SiteShell({ children }: { children: ReactNode }) {
           <p>Made for the nights you&apos;ll still be talking about. By Nimisha Modi, in Bangalore.</p>
         </div>
         <div className="footer-links">
+          <Link href="/how-to-play">How to play</Link>
+          <Link href="/journey">Journey</Link>
           <Link href="/shop">Shop</Link>
           <Link href="/cart">Cart</Link>
           <a href="mailto:nimisha@noisymoves.com">nimisha@noisymoves.com</a>
