@@ -1,145 +1,74 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+import { useCart } from "./cart-context";
+import Wordmark from "./wordmark";
 
 const navigation = [
-  ["Focus", "#focus"],
-  ["Capabilities", "#capabilities"],
-  ["About", "#about"],
-  ["Contact", "#contact"],
+  ["Shop", "/shop"],
+  ["The games", "/#games"],
+  ["Coming next", "/#next"],
+  ["About", "/#about"],
 ] as const;
 
 export default function SiteShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const firstMenuLinkRef = useRef<HTMLAnchorElement>(null);
+  const { count, ready } = useCart();
+  const pathname = usePathname();
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- close the menu after navigating
+  useEffect(() => setMenuOpen(false), [pathname]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 32);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    document.body.classList.toggle("menu-open", menuOpen);
-    if (menuOpen) firstMenuLinkRef.current?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && menuOpen) {
-        setMenuOpen(false);
-        menuButtonRef.current?.focus();
-      }
-
-      if (event.key === "Tab" && menuOpen) {
-        const menuLinks = Array.from(
-          document.querySelectorAll<HTMLAnchorElement>("#menu-overlay a[href]"),
-        );
-        const focusable = menuButtonRef.current
-          ? [...menuLinks, menuButtonRef.current]
-          : menuLinks;
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last?.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first?.focus();
-        }
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.classList.remove("menu-open");
-      window.removeEventListener("keydown", onKeyDown);
-    };
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
-
-  useEffect(() => {
-    const elements = document.querySelectorAll<HTMLElement>(".reveal");
-    if (!("IntersectionObserver" in window)) {
-      elements.forEach((element) => element.classList.add("is-visible"));
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.14, rootMargin: "0px 0px -7%" },
-    );
-    elements.forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
-  }, []);
-
-  const closeMenu = () => setMenuOpen(false);
 
   return (
     <>
-      <header className={`site-header${scrolled ? " is-scrolled" : ""}${menuOpen ? " has-menu" : ""}`}>
-        <a className="brand" href="#top" onClick={closeMenu} aria-label="Noisy Moves home">
-          <span className="brand-mark" aria-hidden="true">NM</span>
-          <span>Noisy Moves</span>
-        </a>
-        <nav className="nav" aria-label="Primary navigation" aria-hidden={menuOpen}>
+      <a className="skip" href="#content">Skip to content</a>
+      <header className={`site-header${menuOpen ? " open" : ""}`}>
+        <Link className="brand" href="/" aria-label="Noisy Moves, home">
+          <Wordmark />
+        </Link>
+        <nav id="site-nav" className="nav" aria-label="Main">
           {navigation.map(([label, href]) => (
-            <a key={href} href={href} tabIndex={menuOpen ? -1 : undefined}>{label}</a>
+            <Link key={href} href={href} onClick={() => setMenuOpen(false)} aria-current={pathname === href ? "page" : undefined}>
+              {label}
+            </Link>
           ))}
         </nav>
+        <Link className="cart-link" href="/cart" aria-label={`Cart, ${ready ? count : 0} items`}>
+          Cart <span className="cart-count" data-empty={!ready || count === 0}>{ready ? count : 0}</span>
+        </Link>
         <button
-          ref={menuButtonRef}
           className="menu-toggle"
           type="button"
           aria-expanded={menuOpen}
-          aria-controls="menu-overlay"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          onClick={() => setMenuOpen((open) => !open)}
+          aria-controls="site-nav"
+          onClick={() => setMenuOpen((o) => !o)}
         >
-          <span aria-hidden="true" />
+          {menuOpen ? "Close" : "Menu"}
         </button>
       </header>
 
-      <div
-        id="menu-overlay"
-        className="menu-overlay"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Site menu"
-        aria-hidden={!menuOpen}
-      >
-        <div className="menu-meta">
-          <span>NOISY MOVES</span>
-          <span>Game manufacturing company</span>
-        </div>
-        <nav aria-label="Menu navigation">
-          {navigation.map(([label, href], index) => (
-            <a
-              key={href}
-              ref={index === 0 ? firstMenuLinkRef : undefined}
-              href={href}
-              onClick={closeMenu}
-              tabIndex={menuOpen ? 0 : -1}
-            >
-              <span>0{index + 1}</span>
-              {label}
-            </a>
-          ))}
-        </nav>
-        <span className="overlay-email">Original game products in development</span>
-      </div>
-
-      {children}
+      <div id="content">{children}</div>
 
       <footer className="site-footer">
-        <span>Noisy Moves</span>
-        <span>Game products in development</span>
+        <div className="footer-brand">
+          <Wordmark />
+          <p>Card games made in Bengaluru by Nimisha Modi.</p>
+        </div>
+        <div className="footer-links">
+          <Link href="/shop">Shop</Link>
+          <Link href="/cart">Cart</Link>
+          <a href="mailto:nimisha@noisymoves.com">nimisha@noisymoves.com</a>
+        </div>
+        <p className="footer-small">&copy; {new Date().getFullYear()} Noisy Moves</p>
       </footer>
     </>
   );
