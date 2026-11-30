@@ -24,7 +24,7 @@ export default function Shop() {
       <ul className="shop-list">
         {products.map((p) => (
           <li key={p.slug} className={`shop-item theme-${p.theme}`}>
-            <Link href={`/shop/${p.slug}`} className="shop-photo plate">
+            <Link href={`/shop/${p.slug}`} className="shop-photo photo-soft">
               <Image src={p.images[0].src.replace(".jpg", "-sm.jpg")} alt={p.images[0].alt} width={800} height={600} sizes="(max-width: 860px) 100vw, 50vw" />
             </Link>
             <div className="shop-info">
@@ -38,7 +38,7 @@ export default function Shop() {
               </p>
               <div className="shop-actions">
                 <Link className="btn" href={`/shop/${p.slug}`}>
-                  {p.boxes.length > 1 ? "Choose your two boxes" : "Choose your box number"}
+                  {p.boxes.length > 1 ? "See the bundle" : "See the game"}
                 </Link>
               </div>
             </div>

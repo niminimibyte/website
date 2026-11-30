@@ -61,7 +61,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
       <footer className="site-footer">
         <div className="footer-brand">
           <Wordmark />
-          <p>Card games for loud tables. Made in Mumbai by Nimisha Modi.</p>
+          <p>Made for the nights you&apos;ll still be talking about. By Nimisha Modi, in Bangalore.</p>
         </div>
         <div className="footer-links">
           <Link href="/shop">Shop</Link>

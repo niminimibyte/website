@@ -1,4 +1,5 @@
 import EditionDial from "./edition-dial";
+import HeroAlbum from "./hero-album";
 import Image from "next/image";
 import Link from "next/link";
 import { getProduct, rupees } from "./products";
@@ -24,36 +25,29 @@ export default function Home() {
       <section className="hero">
         <div className="hero-copy">
           <p className="kicker">
-            <Noise /> A small card game company from Mumbai
+            <Noise /> A small card game company from Bangalore
           </p>
           <h1>
-            Card games for{" "}
+            Made for the{" "}
             <span className="loud">
-              loud
+              nights
               <Squiggle />
             </span>{" "}
-            tables.
+            you&apos;ll still be talking about.
           </h1>
           <p className="lede">
-            Noisy Moves makes games that get a table talking over each other. Two are printed and ready to play,
-            and the first boxes of each are numbered, one to {EDITION_SIZE}.
+            I make these games for the evenings that run late: everyone leaning in, laughing too loudly, nobody
+            wanting to be the first to go home. I hope they find their way to your table.
           </p>
           <div className="hero-actions">
-            <Link className="btn" href="/shop">Shop the launch edition</Link>
+            <Link className="btn" href="/shop">Shop the games</Link>
             <Link className="text-link" href="#collection">Meet the games</Link>
           </div>
         </div>
-        <figure className="hero-photo plate">
-          <Image
-            src="/products/bundle-1.jpg"
-            alt="The BLURT! and 50 Shades of Blue launch-edition boxes side by side with cards from both games"
-            width={1600}
-            height={1200}
-            priority
-            sizes="(max-width: 860px) 100vw, 56vw"
-          />
+        <div className="hero-visual">
+          <HeroAlbum />
           <Stamp className="hero-stamp" big={`1–${EDITION_SIZE}`} text={`Launch edition · Numbered 1 to ${EDITION_SIZE} · Never reprinted · `} />
-        </figure>
+        </div>
       </section>
 
       {/* ---------- the collection ---------- */}
@@ -61,13 +55,18 @@ export default function Home() {
         <header className="section-head">
           <p className="eyebrow">The collection</p>
           <h2 id="collection-title">Two games out. One on the way.</h2>
+          <p className="section-lede">
+            Noisy Moves makes games that get a table talking over each other. Two are printed and ready to play,
+            and the first boxes of each are numbered, one to {EDITION_SIZE}.
+          </p>
         </header>
         <ol className="collection-list">
           {games.map((g) => (
             <li key={g.slug} className={`tile tile-${g.theme}`}>
               <Link href={`/shop/${g.slug}`} className="tile-link">
-                <span className="tile-photo plate">
+                <span className="tile-photo photo-soft">
                   <Image src={g.images[0].src.replace(".jpg", "-sm.jpg")} alt={g.images[0].alt} width={800} height={600} sizes="(max-width: 860px) 100vw, 33vw" />
+                  <Image className="tile-alt" src={g.images[1].src.replace(".jpg", "-sm.jpg")} alt="" width={800} height={600} sizes="(max-width: 860px) 100vw, 33vw" />
                 </span>
                 <span className="tile-no">No. {g.no} <i aria-hidden="true" /> {g.kind}</span>
                 <span className="tile-name">{g.name}</span>
@@ -106,7 +105,7 @@ export default function Home() {
               Your lucky number, your birthday, No. 1 if you&apos;re quick. Once a number is sold it&apos;s gone, and this
               edition will not be printed again.
             </p>
-            <Link className="btn btn-paper" href="/shop">Pick your number</Link>
+            <Link className="btn btn-paper" href="/shop">Shop the games</Link>
           </div>
           <div className="ticket-stub">
             <span aria-hidden="true">No.</span>
@@ -118,8 +117,8 @@ export default function Home() {
 
       {/* ---------- BLURT! ---------- */}
       <section id="games" className="feature feature-blurt" aria-labelledby="blurt-title">
-        <Link className="feature-photo plate" href="/shop/blurt" tabIndex={-1} aria-hidden="true">
-          <Image src="/products/blurt-3-sm.jpg" alt="" width={800} height={600} sizes="(max-width: 860px) 100vw, 50vw" />
+        <Link className="feature-photo photo-soft" href="/shop/blurt" tabIndex={-1} aria-hidden="true">
+          <Image src="/products/blurt-fan-sm.jpg" alt="" width={800} height={600} sizes="(max-width: 860px) 100vw, 50vw" />
         </Link>
         <div className="feature-copy">
           <p className="eyebrow"><span className="dot" /> No. 01 &middot; Word game</p>
@@ -174,8 +173,8 @@ export default function Home() {
             <Link className="btn" href="/shop/fifty-shades-of-blue">Get 50 Shades &middot; {rupees(blue.price)}</Link>
           </div>
         </div>
-        <Link className="feature-photo plate" href="/shop/fifty-shades-of-blue" tabIndex={-1} aria-hidden="true">
-          <Image src="/products/fsb-3-sm.jpg" alt="" width={800} height={600} sizes="(max-width: 860px) 100vw, 50vw" />
+        <Link className="feature-photo photo-soft" href="/shop/fifty-shades-of-blue" tabIndex={-1} aria-hidden="true">
+          <Image src="/products/fsb-fan-sm.jpg" alt="" width={800} height={600} sizes="(max-width: 860px) 100vw, 50vw" />
         </Link>
       </section>
 

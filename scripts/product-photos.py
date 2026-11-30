@@ -8,6 +8,8 @@ random.seed(11); np.random.seed(11)
 ART = '/home/user/work/art'; R = '/home/user/work/r'; OUT = '/home/user/work/shots2'
 K = 1.7                 # upscale of the Figma renders
 PXMM = 4.82 * K         # px per mm along an iso axis in the box renders
+SH = (78, 58, 40)          # warm shadow, to sit on the paper colour
+PAPER = (241, 236, 226)
 SS = 2                  # supersample for cards
 GOLD_D, GOLD_M, GOLD_L, GOLD_W = (np.array(c, np.float32) for c in
                                    ((112, 82, 30), (176, 138, 64), (228, 196, 120), (255, 244, 214)))
@@ -195,7 +197,8 @@ def upright(face, lean=0.0, scale=None, side='right'):
 
 # ---------- scene ----------
 class Scene:
-    def __init__(s, w, h, bg=(255, 255, 255)):
+    def __init__(s, w, h, bg=None):
+        bg = bg or PAPER
         s.im = Image.new('RGBA', (w, h), bg + (255,))
 
     def shadow(s, obj, x, y, spread=1.0, op=0.28):
@@ -214,7 +217,7 @@ class Scene:
         tight = tight.filter(ImageFilter.GaussianBlur(2)).point(lambda v: int(v * 0.35))
         patch = s.im.crop((X0, Y0, X1, Y1))
         for L in (lay, tight):
-            d = Image.new('RGBA', size, (22, 26, 34, 0)); d.putalpha(L)
+            d = Image.new('RGBA', size, SH + (0,)); d.putalpha(L)
             patch = Image.alpha_composite(patch, d)
         s.im.paste(patch, (X0, Y0))
 
@@ -227,8 +230,8 @@ class Scene:
 
     def save(s, name, crop=None, out_w=1600, aspect=4/3, margin=0.05, fill=None):
         im = s.im.convert('RGB')
-        a = np.asarray(im).min(2)
-        ys, xs = np.where(a < 246)
+        a = np.abs(np.asarray(im).astype(int) - np.array(PAPER)).max(2)
+        ys, xs = np.where(a > 14)
         x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
         w, h = x1 - x0, y1 - y0
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
@@ -237,7 +240,7 @@ class Scene:
         if fill:   # fill=(cx, cy, width): an explicit frame, inside the card carpet
             cx, cy, W = fill; H = W / aspect
         box = (int(cx - W / 2), int(cy - H / 2), int(cx + W / 2), int(cy + H / 2))
-        canvas = Image.new('RGB', (box[2] - box[0], box[3] - box[1]), (255, 255, 255))
+        canvas = Image.new('RGB', (box[2] - box[0], box[3] - box[1]), PAPER)
         canvas.paste(im.crop((max(box[0], 0), max(box[1], 0), min(box[2], im.width), min(box[3], im.height))),
                      (max(-box[0], 0), max(-box[1], 0)))
         im = grain(canvas.convert('RGBA'), 1.2).convert('RGB')
@@ -277,10 +280,10 @@ def box_put(S, box, cx, cy):
     x = int(cx - box.width / 2); y = int(cy - box.height / 2)
     sh.paste(al, (x + 26, y + 30))
     sh = sh.filter(ImageFilter.GaussianBlur(28)).point(lambda v: int(v * .26))
-    d = Image.new('RGBA', S.im.size, (22, 26, 34, 0)); d.putalpha(sh); S.im = Image.alpha_composite(S.im, d)
+    d = Image.new('RGBA', S.im.size, SH + (0,)); d.putalpha(sh); S.im = Image.alpha_composite(S.im, d)
     sh2 = Image.new('L', S.im.size, 0); sh2.paste(al, (x + 4, y + 6))
     sh2 = sh2.filter(ImageFilter.GaussianBlur(6)).point(lambda v: int(v * .3))
-    d = Image.new('RGBA', S.im.size, (22, 26, 34, 0)); d.putalpha(sh2); S.im = Image.alpha_composite(S.im, d)
+    d = Image.new('RGBA', S.im.size, SH + (0,)); d.putalpha(sh2); S.im = Image.alpha_composite(S.im, d)
     S.im.alpha_composite(box, (x, y))
 
 
@@ -400,6 +403,7 @@ def run(which):
         rule = Image.fromarray(((np.abs(fy - CUT) < 0.55) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))
         im = Image.composite(Image.new('RGBA', size, (29, 27, 24, 255)), im, rule)
         S = Scene(*size); S.im = im
+        S.save("bundle-scatter", fill=(o[0] + 40, o[1] + 40, 3400))
         layout(S, *o, [('box', ffront, 40, -110, 0), ('box', bfront, -10, 60, 0)])
         S.save("bundle-1", fill=(o[0] + 40, o[1] + 40, 3400))
 
