@@ -68,6 +68,13 @@ export default function SiteShell({ children }: { children: ReactNode }) {
           <Link href="/cart">Cart</Link>
           <a href="mailto:nimisha@noisymoves.com">nimisha@noisymoves.com</a>
         </div>
+        <nav className="footer-legal" aria-label="Policies">
+          <Link href="/contact">Contact</Link>
+          <Link href="/shipping">Shipping</Link>
+          <Link href="/refunds">Refunds</Link>
+          <Link href="/terms">Terms</Link>
+          <Link href="/privacy">Privacy</Link>
+        </nav>
         <p className="footer-small">&copy; {new Date().getFullYear()} Noisy Moves</p>
       </footer>
     </>

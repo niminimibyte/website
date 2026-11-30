@@ -125,6 +125,21 @@ export default function Home() {
         </section>
       </div>
 
+      <section className="watch" aria-labelledby="watch-title">
+        <h2 id="watch-title">Watch a round</h2>
+        <div className="watch-grid">
+          {/* PLACEHOLDER: swap these for Nimisha's real game-night videos */}
+          <figure className="placeholder placeholder-video">
+            <span>Video coming soon</span>
+            <figcaption>A table playing BLURT!</figcaption>
+          </figure>
+          <figure className="placeholder placeholder-video">
+            <span>Video coming soon</span>
+            <figcaption>Someone very sure two blues match</figcaption>
+          </figure>
+        </div>
+      </section>
+
       <section id="next" className="next" aria-labelledby="next-title">
         <div className="mystery" aria-hidden="true">
           <span className="mystery-card c1" />
@@ -147,7 +162,11 @@ export default function Home() {
       </section>
 
       <section id="about" className="about" aria-labelledby="about-title">
-        <h2 id="about-title">Who makes these</h2>
+        <div>
+          <h2 id="about-title">Who makes these</h2>
+          {/* PLACEHOLDER: swap for Nimisha's photo */}
+          <figure className="placeholder placeholder-photo"><span>Photo of Nimisha coming soon</span></figure>
+        </div>
         <div className="about-body">
           <p>
             I&apos;ve played games for as long as I can remember. Somewhere along the way I noticed the part I liked

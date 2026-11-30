@@ -454,3 +454,16 @@ p { margin: 0 0 1em; }
   .edition { grid-template-columns: 1fr; }
   .cart-lines li { grid-template-columns: 72px 1fr auto; }
 }
+
+/* ---------- photo and video placeholders (swap for real media) ---------- */
+.placeholder { margin: 0; border: 2px dashed var(--ink-2); display: grid; place-items: center; text-align: center; color: var(--ink-2); font-weight: 600; background: var(--white); position: relative; }
+.placeholder-video { aspect-ratio: 16 / 10; }
+.placeholder-video figcaption { position: absolute; left: 14px; bottom: 10px; font-weight: 500; font-size: 15px; }
+.placeholder-photo { aspect-ratio: 4 / 5; max-width: 320px; margin-top: 32px; }
+.watch { padding: clamp(48px, 7vw, 104px) var(--pad); border-top: 2px solid var(--ink); }
+.watch h2 { font-size: clamp(40px, 5vw, 68px); text-transform: uppercase; margin-bottom: 28px; }
+.watch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 3vw, 40px); }
+@media (max-width: 860px) { .watch-grid { grid-template-columns: 1fr; } }
+.footer-legal { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; border-top: 1px solid #3a3e3c; padding-top: 16px; }
+.footer-legal a { color: #b9bdb9; }
+.footer-legal a:hover { color: var(--paper); }
