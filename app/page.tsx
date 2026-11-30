@@ -119,7 +119,7 @@ export default function Home() {
       {/* ---------- BLURT! ---------- */}
       <section id="games" className="feature feature-blurt" aria-labelledby="blurt-title">
         <Link className="feature-photo plate" href="/shop/blurt" tabIndex={-1} aria-hidden="true">
-          <Image src="/products/blurt-2-sm.jpg" alt="" width={800} height={600} sizes="(max-width: 860px) 100vw, 50vw" />
+          <Image src="/products/blurt-3-sm.jpg" alt="" width={800} height={600} sizes="(max-width: 860px) 100vw, 50vw" />
         </Link>
         <div className="feature-copy">
           <p className="eyebrow"><span className="dot" /> No. 01 &middot; Word game</p>
@@ -175,7 +175,7 @@ export default function Home() {
           </div>
         </div>
         <Link className="feature-photo plate" href="/shop/fifty-shades-of-blue" tabIndex={-1} aria-hidden="true">
-          <Image src="/products/fsb-2-sm.jpg" alt="" width={800} height={600} sizes="(max-width: 860px) 100vw, 50vw" />
+          <Image src="/products/fsb-3-sm.jpg" alt="" width={800} height={600} sizes="(max-width: 860px) 100vw, 50vw" />
         </Link>
       </section>
 

@@ -379,14 +379,28 @@ def run(which):
         S.save('fsb-2', margin=0.04)
     if 'bundle' in which:
         FB = fsb_face(11, back=True, w_px=FW)
-        mix = bf + [FB] + [fsb_face(i, w_px=FW) for i in (2, 8, 14, 18, 22)]
-        mw = bw + [5] + [1] * 5
-        S = Scene(5200, 4000)
-        o = (2600, 1800)
-        layout(S, *o, carpet(mix, mw, 9, (-230, 280), (-260, 270), keep_out=(-40, 40, -150, 94)), sort=False)
-        layout(S, *o, pile(mix, mw, 19, 110, -110, 10, base=FB) + pile(mix, mw, 29, 110, 20, 10, base=B['back']), sort=False)
-        layout(S, *o, [('box', ffront, -10, -95, 0), ('box', bfront, 0, 40, 0)])
-        layout(S, *o, pile(mix, mw, 39, 60, 150, 8), sort=False)
+        F = [fsb_face(i, w_px=FW) for i in range(0, 25, 3)]
+        ff = [FB] + F; fw = [1.5] + [1] * len(F)
+        size = (5200, 4000); o = (2600, 1800)
+        CUT = -28          # floor line fy = CUT splits the two games
+        A = Scene(*size)   # BLURT side (towards the viewer, lower left)
+        layout(A, *o, carpet(bf, bw, 41, (-230, 280), (-260, 270)), sort=False)
+        layout(A, *o, pile(bf, bw, 42, 120, 60, 10, base=B['back']) + pile(bf, bw, 43, -40, 150, 8), sort=False)
+        Bs = Scene(*size)  # 50 Shades side (away, upper right)
+        layout(Bs, *o, carpet(ff, fw, 44, (-230, 280), (-260, 270)), sort=False)
+        layout(Bs, *o, pile(ff, fw, 45, 110, -130, 10, base=FB), sort=False)
+        yy, xx = np.mgrid[0:size[1], 0:size[0]].astype(np.float32)
+        sx, sy = xx - o[0], yy - o[1]
+        fy = (sy / (S30 * PXMM) - sx / (C30 * PXMM)) / 2
+        side = Image.fromarray(((fy > CUT) * 255).astype(np.uint8))
+        im = Image.composite(A.im, Bs.im, side)
+        # the divider: a clean paper gutter with a fine ink rule down the middle
+        gut = Image.fromarray(((np.abs(fy - CUT) < 5) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1))
+        im = Image.composite(Image.new('RGBA', size, (250, 247, 240, 255)), im, gut)
+        rule = Image.fromarray(((np.abs(fy - CUT) < 0.55) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))
+        im = Image.composite(Image.new('RGBA', size, (29, 27, 24, 255)), im, rule)
+        S = Scene(*size); S.im = im
+        layout(S, *o, [('box', ffront, 40, -110, 0), ('box', bfront, -10, 60, 0)])
         S.save("bundle-1", fill=(o[0] + 40, o[1] + 40, 3400))
 
 
