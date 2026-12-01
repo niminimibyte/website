@@ -1108,3 +1108,38 @@ p { margin: 0 0 1em; }
   .co-step { padding: 16px; }
   .co-summary { margin-left: 0; }
 }
+
+/* ---------- phones: fixes from a 375px audit ---------- */
+@media (max-width: 860px) {
+  .gallery-thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .gallery-thumbs button { width: auto; }
+  .gallery-thumbs img { width: 100%; height: auto; display: block; }
+  .product-info h1 { font-size: clamp(44px, 12vw, 64px); }
+  .added-panel { left: 12px; right: 12px; width: auto; top: calc(100% + 6px); grid-template-columns: 72px 1fr; padding: 12px; }
+  .added-what { font-size: 18px; }
+  .btn-add { min-width: 0; width: 100%; }
+  .picker { padding: 16px; }
+  .order-list a { grid-template-columns: 1fr; }
+  .order-date, .order-total, .order-open { text-align: left; }
+  .receipt-head { flex-direction: column; }
+  .receipt-table { font-size: 14px; }
+  .receipt-table th:nth-child(2), .receipt-table td:nth-child(2) { width: 40%; }
+  .order-actions .btn { flex: 1 1 100%; }
+  .checkout-top h1 { font-size: 40px; }
+  .checkout-row { grid-template-columns: 1fr 1fr; }
+  .cart-summary { margin-top: 8px; padding: 20px; }
+  .cart-subtotal strong { font-size: 32px; }
+  .cart-name a { font-size: 22px; }
+  .cart-lines li { gap: 12px; }
+}
+@media (max-width: 420px) {
+  .site-header { padding-left: 16px; padding-right: 16px; }
+  .wordmark { font-size: 21px; }
+  .cart-link { padding: 5px 6px 5px 10px; font-size: 14px; }
+  .menu-toggle { padding: 8px 12px; }
+  .checkout-row { grid-template-columns: 1fr; }
+  .lid-pair, .lid-one { grid-template-columns: 1fr; }
+  .co-items li { grid-template-columns: 52px 1fr auto; }
+}
+/* Keep taps comfortable: inputs at 16px+ stop iOS from zooming in. */
+input, select, textarea { font-size: max(16px, 1em); }
