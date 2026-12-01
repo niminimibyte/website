@@ -1,6 +1,6 @@
 "use client";
 
-import { functionsUrl, supabase } from "./supabase";
+import { anonKey, functionsUrl, supabase } from "./supabase";
 import type { Game } from "./stock";
 
 /**
@@ -39,7 +39,7 @@ async function post(name: string, body: unknown) {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
+      apikey: anonKey,
       ...(data.session ? { Authorization: `Bearer ${data.session.access_token}` } : {}),
     },
     body: JSON.stringify(body),

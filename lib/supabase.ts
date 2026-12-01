@@ -1,9 +1,10 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-// Both values are public by design (Row Level Security protects the data).
-// Set them in Cloudflare's build settings; never put the service-role key here.
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+// Both values are public by design (Row Level Security protects the data), so
+// the live project's values are the defaults. Build variables can override them.
+// Never put a secret or service-role key here.
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://xfnmdnmhucqnycvrafvs.supabase.co";
+export const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "sb_publishable_s0aK93A3xawWuJOqATEohw_GPyUmHNq";
 
 let client: SupabaseClient | null = null;
 
