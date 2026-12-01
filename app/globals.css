@@ -1152,3 +1152,6 @@ input, select, textarea { font-size: max(16px, 1em); }
   .lid-number input { font-size: 36px; }
   .lid-lucky { padding-left: 10px; padding-right: 10px; }
 }
+.co-totals { column-gap: 0; }
+.co-totals dt, .co-totals dd { padding-right: 0; }
+.co-totals dd { padding-left: 12px; }

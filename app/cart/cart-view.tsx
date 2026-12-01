@@ -51,7 +51,7 @@ export default function CartView() {
       </ul>
       <aside className="cart-summary" aria-label="Order summary">
         <p className="cart-subtotal">
-          <span>Total ({lines.length} {lines.length === 1 ? "box" : "boxes"})</span> <strong>{rupees(subtotal)}</strong>
+          <span>Total ({lines.length} {lines.length === 1 ? "item" : "items"})</span> <strong>{rupees(subtotal)}</strong>
         </p>
         <p className="cart-note">Free delivery anywhere in India. Numbered launch-edition boxes can&apos;t be returned.</p>
         {isBackendConfigured() ? (
