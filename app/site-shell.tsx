@@ -5,17 +5,19 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { useCart } from "./cart-context";
 import Wordmark from "./wordmark";
+import AddedPanel from "./added-panel";
 
 const navigation = [
   ["Home", "/"],
   ["How to play", "/how-to-play"],
   ["Journey", "/journey"],
   ["Shop", "/shop"],
+  ["My orders", "/account"],
 ] as const;
 
 export default function SiteShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const { count, ready } = useCart();
+  const { count, ready, lastAdded } = useCart();
   const pathname = usePathname();
 
   // eslint-disable-next-line react-hooks/set-state-in-effect -- close the menu after navigating
@@ -43,7 +45,10 @@ export default function SiteShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <Link className="cart-link" href="/cart" aria-label={`Cart, ${ready ? count : 0} items`}>
-          Cart <span className="cart-count" data-empty={!ready || count === 0}>{ready ? count : 0}</span>
+          Cart{" "}
+          <span className="cart-count" data-empty={!ready || count === 0} data-bump={lastAdded ? "true" : undefined} key={lastAdded?.key ?? 0}>
+            {ready ? count : 0}
+          </span>
         </Link>
         <button
           className="menu-toggle"
@@ -54,6 +59,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
         >
           {menuOpen ? "Close" : "Menu"}
         </button>
+        <AddedPanel />
       </header>
 
       <div id="content">{children}</div>
@@ -68,6 +74,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
           <Link href="/journey">Journey</Link>
           <Link href="/shop">Shop</Link>
           <Link href="/cart">Cart</Link>
+          <Link href="/account">My orders</Link>
           <a href="mailto:nimisha@noisymoves.com">nimisha@noisymoves.com</a>
         </div>
         <nav className="footer-legal" aria-label="Policies">
