@@ -52,8 +52,8 @@ export default function Home() {
         </header>
         <div className="play-grid">
           <article className="play-box play-blurt">
-            <h3>BLURT! in three seconds</h3>
-            <p>A word, a card, three seconds. Say your answer out loud, then tap.</p>
+            <h3>BLURT! against the clock</h3>
+            <p>Ten cards, one word at a time. Type a word that fits the card before the timer runs out. Pick 5 seconds, or 3 if you’re brave.</p>
             <BlurtMini />
           </article>
           <article className="play-box play-blue">

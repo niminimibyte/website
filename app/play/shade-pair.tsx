@@ -1,59 +1,67 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { shades } from "../shades";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 /**
- * Find the pair: six blues that are all very close, and exactly two are the same.
- * Pick two; the second card slides onto the first so you can see them side by side, then it tells you.
+ * Find the pair: six blues, exactly two identical. Pick two; the second card slides onto the first
+ * to compare. Wrong? One more try. Still wrong? The real pair slides together before the next six.
+ *
+ * Colours are made in OKLab (a space where equal distances look equally different), so every decoy is
+ * guaranteed to be at least MIN apart from the pair and from each other: close, but never a lookalike.
  */
 
-type Card = { id: number; hex: string; twin: boolean };
-type Phase = "pick" | "stack" | "reveal";
+type Card = { id: number; css: string; twin: boolean };
+type Phase = "pick" | "stack" | "retry" | "won" | "answer";
+type Lab = [number, number, number];
 
-const hexToHsl = (hex: string) => {
-  const n = parseInt(hex.slice(1), 16);
-  const r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
-  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
-  const d = max - min;
-  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
-  let h = 0;
-  if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return [(h * 60 + 360) % 360, s * 100, l * 100];
-};
-const hsl = (h: number, s: number, l: number) => `hsl(${h.toFixed(1)} ${Math.min(100, s).toFixed(1)}% ${Math.min(92, Math.max(14, l)).toFixed(1)}%)`;
+const TRIES = 2;
+
+const lch = (L: number, C: number, H: number): Lab => [L, C * Math.cos((H * Math.PI) / 180), C * Math.sin((H * Math.PI) / 180)];
+const dist = (a: Lab, b: Lab) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
-function makeRound(level: number): { cards: Card[]; name: string } {
-  const [name, hex] = shades[Math.floor(Math.random() * shades.length)];
-  const [h, s, l] = hexToHsl(hex);
-  const spread = Math.max(2.2, 8 - level * 0.9); // gets harder every round
-  const cards: Card[] = [
-    { id: 0, hex: hsl(h, s, l), twin: true },
-    { id: 1, hex: hsl(h, s, l), twin: true },
-  ];
-  const used = new Set<string>();
-  for (let i = 2; i < 6; i++) {
-    let c = "";
-    do {
-      const dl = rand(0.6, 1) * spread * (Math.random() < 0.5 ? -1 : 1);
-      const dh = rand(-1, 1) * spread * 0.9;
-      c = hsl(h + dh, s + rand(-4, 4), l + dl);
-    } while (used.has(c));
-    used.add(c);
-    cards.push({ id: i, hex: c, twin: false });
+function makeRound(level: number): Card[] {
+  // Gap between distinct cards shrinks a little each round, but never below an easy-to-see floor.
+  let MIN = Math.max(0.05, 0.08 - level * 0.005);
+  const base = { L: rand(0.5, 0.78), C: rand(0.1, 0.15), H: rand(232, 258) };
+  const baseLab = lch(base.L, base.C, base.H);
+  let chosen: { lab: Lab; css: string }[] = [];
+  for (let attempt = 0; chosen.length < 4 && attempt < 6; attempt++, MIN *= 0.92) {
+    const MAX = MIN * 2.2;
+    chosen = [];
+    for (let guard = 0; chosen.length < 4 && guard < 6000; guard++) {
+      const c = {
+        L: Math.min(0.88, Math.max(0.38, base.L + rand(-0.15, 0.15))),
+        C: Math.max(0.05, base.C + rand(-0.06, 0.06)),
+        H: base.H + rand(-12, 12),
+      };
+      const lab = lch(c.L, c.C, c.H);
+      const d = dist(lab, baseLab);
+      if (d < MIN || d > MAX) continue;
+      if (chosen.some((o) => dist(o.lab, lab) < MIN)) continue;
+      chosen.push({ lab, css: `oklch(${c.L.toFixed(3)} ${c.C.toFixed(3)} ${c.H.toFixed(1)})` });
+    }
   }
+  const baseCss = `oklch(${base.L.toFixed(3)} ${base.C.toFixed(3)} ${base.H.toFixed(1)})`;
+  const cards: Card[] = [
+    { id: 0, css: baseCss, twin: true },
+    { id: 1, css: baseCss, twin: true },
+    ...chosen.map((c, i) => ({ id: i + 2, css: c.css, twin: false })),
+  ];
   for (let i = cards.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [cards[i], cards[j]] = [cards[j], cards[i]];
   }
-  return { cards, name };
+  return cards;
 }
 
 export default function ShadePair() {
-  const [round, setRound] = useState<{ cards: Card[]; name: string } | null>(null);
+  const [cards, setCards] = useState<Card[] | null>(null);
+  const [deal, setDeal] = useState(0);
   const [picked, setPicked] = useState<number[]>([]);
+  const [stack, setStack] = useState<number[]>([]); // the two cards being slid together
   const [phase, setPhase] = useState<Phase>("pick");
+  const [triesLeft, setTriesLeft] = useState(TRIES);
   const [score, setScore] = useState({ right: 0, played: 0 });
   const [shift, setShift] = useState<{ x: number; y: number } | null>(null);
   const refs = useRef<Record<number, HTMLButtonElement | null>>({});
@@ -61,72 +69,132 @@ export default function ShadePair() {
   // Deal on the client only, so the server and browser agree on the first render.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- first deal happens after mount
-    setRound(makeRound(0));
+    setCards(makeRound(0));
   }, []);
+
+  const isPair = (ids: number[]) => !!cards && ids.length === 2 && ids.every((id) => cards.find((c) => c.id === id)?.twin);
 
   const choose = (id: number) => {
     if (phase !== "pick" || picked.includes(id)) return;
     const next = [...picked, id];
     setPicked(next);
-    if (next.length === 2) setPhase("stack");
+    if (next.length === 2) {
+      setStack(next);
+      setPhase("stack");
+    }
   };
 
-  // Work out how far the second card has to travel to sit on the first.
+  // Slide the second card of `stack` onto the first.
   useLayoutEffect(() => {
-    if (phase !== "stack" || picked.length < 2) return;
-    const a = refs.current[picked[0]]?.getBoundingClientRect();
-    const b = refs.current[picked[1]]?.getBoundingClientRect();
+    if (stack.length < 2) return;
+    const a = refs.current[stack[0]]?.getBoundingClientRect();
+    const b = refs.current[stack[1]]?.getBoundingClientRect();
     if (!a || !b) return;
     setShift({ x: a.left - b.left + a.width * 0.38, y: a.top - b.top + 10 });
-    const hit = !!round && picked.every((id) => round.cards.find((c) => c.id === id)?.twin);
+  }, [stack]);
+
+  // After the slide, decide what happens.
+  useEffect(() => {
+    if (phase !== "stack") return;
+    const hit = isPair(stack);
     const t = setTimeout(() => {
-      setPhase("reveal");
-      setScore((sc) => ({ right: sc.right + (hit ? 1 : 0), played: sc.played + 1 }));
-    }, 700);
+      if (hit) {
+        setPhase("won");
+        setScore((s) => ({ right: s.right + 1, played: s.played + 1 }));
+      } else if (triesLeft > 1) {
+        setTriesLeft((n) => n - 1);
+        setPhase("retry");
+      } else {
+        setTriesLeft(0);
+        setPhase("answer");
+        setScore((s) => ({ ...s, played: s.played + 1 }));
+      }
+    }, 750);
     return () => clearTimeout(t);
-  }, [phase, picked, round]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per slide
+  }, [phase, stack]);
 
-  const correct = !!round && picked.length === 2 && picked.every((id) => round.cards.find((c) => c.id === id)?.twin);
+  // Wrong guess with a try left: show "Not the same", then put the cards back.
+  useEffect(() => {
+    if (phase !== "retry") return;
+    const t = setTimeout(() => {
+      setStack([]);
+      setShift(null);
+      setPicked([]);
+      setPhase("pick");
+    }, 1300);
+    return () => clearTimeout(t);
+  }, [phase]);
 
-  const next = useCallback(() => {
-    setRound(makeRound(score.right));
+  // Out of tries: after a beat, slide the real pair together.
+  useEffect(() => {
+    if (phase !== "answer" || !cards) return;
+    const t = setTimeout(() => {
+      setShift(null);
+      setStack(cards.filter((c) => c.twin).map((c) => c.id));
+    }, 1100);
+    return () => clearTimeout(t);
+  }, [phase, cards]);
+
+  const next = () => {
+    setCards(makeRound(score.right));
+    setDeal((d) => d + 1);
     setPicked([]);
+    setStack([]);
     setShift(null);
+    setTriesLeft(TRIES);
     setPhase("pick");
-  }, [score.right]);
+  };
+
+  const answerShown = phase === "answer" && stack.length === 2 && isPair(stack);
+  const message =
+    phase === "pick"
+      ? picked.length === 0
+        ? triesLeft < TRIES ? "One more try. Which two match?" : "Two of these six are the same blue. Tap them."
+        : "Now tap its twin."
+      : phase === "stack"
+        ? "Let’s see…"
+        : phase === "won"
+          ? "Same shade. Good eyes."
+          : phase === "retry"
+            ? "Not the same. Have another go."
+            : answerShown
+              ? "These two were the pair."
+              : "Not the same either.";
 
   return (
     <div className={`sp sp-${phase}`}>
-      <p className="sp-ask">
-        {phase === "pick" && (picked.length === 0 ? "Two of these six are the same blue. Tap them." : "Now tap its twin.")}
-        {phase === "stack" && "Let’s see…"}
-        {phase === "reveal" && (correct ? `Same shade. That’s ${round?.name}. Good eyes.` : "Not the same. Look closely, then try the next one.")}
-      </p>
+      <p className="sp-ask" aria-live="polite">{message}</p>
       <div className="sp-grid">
-        {round?.cards.map((c) => {
-          const order = picked.indexOf(c.id);
-          const moving = order === 1 && shift && phase !== "pick";
-          const showTwin = phase === "reveal" && !correct && c.twin;
+        {cards?.map((c) => {
+          const moving = stack[1] === c.id && shift && phase !== "pick";
+          const inStack = stack.includes(c.id);
+          const faded = phase !== "pick" && !inStack;
           return (
             <button
-              key={`${round.name}-${c.id}`}
+              key={`${deal}-${c.id}`}
               ref={(el) => { refs.current[c.id] = el; }}
               type="button"
-              className={`sp-card${order >= 0 ? " sp-picked" : ""}${showTwin ? " sp-twin" : ""}${phase !== "pick" && order < 0 ? " sp-fade" : ""}`}
-              style={{ background: c.hex, transform: moving ? `translate(${shift!.x}px, ${shift!.y}px) rotate(4deg)` : undefined, zIndex: moving ? 3 : undefined }}
+              className={`sp-card${picked.includes(c.id) || inStack ? " sp-picked" : ""}${faded ? " sp-fade" : ""}`}
+              style={{ background: c.css, transform: moving ? `translate(${shift!.x}px, ${shift!.y}px) rotate(4deg)` : undefined, zIndex: moving ? 3 : undefined }}
               onClick={() => choose(c.id)}
-              aria-label={`Shade card ${c.id + 1}${order >= 0 ? ", picked" : ""}`}
-              aria-pressed={order >= 0}
+              aria-label={`Shade card ${c.id + 1}`}
+              aria-pressed={picked.includes(c.id)}
             >
               <span className="sp-ring" aria-hidden="true" />
             </button>
           );
         })}
-        {phase === "reveal" && <span className={`sp-verdict ${correct ? "yes" : "no"}`}>{correct ? "Same" : "Not the same"}</span>}
+        {(phase === "won" || phase === "retry" || answerShown) && (
+          <span className={`sp-verdict ${phase === "retry" ? "no" : "yes"}`}>{phase === "retry" ? "Not the same" : answerShown ? "The pair" : "Same"}</span>
+        )}
       </div>
       <div className="sp-foot">
-        <p className="bm-score">Pairs found <strong>{score.right}</strong> of <strong>{score.played}</strong></p>
-        {phase === "reveal" && <button type="button" className="btn" onClick={next}>Next round</button>}
+        <p className="bm-score">
+          Pairs found <strong>{score.right}</strong> of <strong>{score.played}</strong>
+          {phase === "pick" && <span> · {triesLeft} {triesLeft === 1 ? "try" : "tries"} left</span>}
+        </p>
+        {(phase === "won" || answerShown) && <button type="button" className="btn" onClick={next}>Next six</button>}
       </div>
     </div>
   );
