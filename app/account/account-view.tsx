@@ -51,8 +51,14 @@ export default function AccountView() {
                 <span className="order-items">
                   {o.order_items.map((i, k) => (
                     <span key={k}>
-                      {getProduct(i.product_id)?.name ?? i.product_id}:{" "}
-                      {(Object.entries(i.box_numbers) as [GameId, number][]).map(([g, n]) => `${gameNames[g]} No. ${n}`).join(", ")}
+                      {getProduct(i.product_id)?.name ?? i.product_id}
+                      {" · "}
+                      {(() => {
+                        const boxes = Object.entries(i.box_numbers) as [GameId, number][];
+                        return boxes.length === 1
+                          ? `Box No. ${boxes[0][1]}`
+                          : boxes.map(([g, n]) => `${gameNames[g]} No. ${n}`).join(" + ");
+                      })()}
                     </span>
                   ))}
                 </span>
