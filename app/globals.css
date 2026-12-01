@@ -945,3 +945,9 @@ p { margin: 0 0 1em; }
 }
 .bm-css-card b { font-size: clamp(14px, 1.3vw, 20px); padding: 0 8px; text-align: center; word-break: break-word; }
 .htp-shades span { box-shadow: inset 0 0 0 1px rgba(244, 239, 229, 0.35); }
+@media (max-width: 860px) {
+  .sb-spread { grid-template-columns: minmax(0, 1fr); }
+  .sb-page { min-width: 0; }
+  .sb-taped img { width: 120px; }
+  .sb-swatches { flex-wrap: wrap; }
+}
