@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { isBackendConfigured } from "@/lib/supabase";
 import { useCart } from "../cart-context";
-import CheckoutForm from "./checkout-form";
 import { gameNames, getProduct, rupees, type GameId } from "../products";
 
 const boxLabel = (numbers: Partial<Record<GameId, number>>) =>
@@ -52,11 +51,14 @@ export default function CartView() {
       </ul>
       <aside className="cart-summary" aria-label="Order summary">
         <p className="cart-subtotal">
-          <span>Total</span> <strong>{rupees(subtotal)}</strong>
+          <span>Total ({lines.length} {lines.length === 1 ? "box" : "boxes"})</span> <strong>{rupees(subtotal)}</strong>
         </p>
         <p className="cart-note">Free delivery anywhere in India. Numbered launch-edition boxes can&apos;t be returned.</p>
         {isBackendConfigured() ? (
-          <CheckoutForm total={subtotal} />
+          <>
+            <Link className="btn btn-wide btn-pay" href="/checkout">Proceed to checkout</Link>
+            <p className="cart-note secure-note"><span aria-hidden="true">🔒</span> Secure payment by Razorpay. You&apos;ll confirm your email and review everything before paying.</p>
+          </>
         ) : (
           <>
             <button type="button" className="btn btn-wide" disabled>

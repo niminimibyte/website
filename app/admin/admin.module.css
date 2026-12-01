@@ -37,3 +37,5 @@
 .orderTop { display: flex; gap: 10px; align-items: baseline; }
 .orderTop span:last-child { margin-left: auto; font-weight: 600; }
 .status { text-transform: capitalize; font-size: 13px; background: #eee; padding: 2px 8px; border-radius: 10px; }
+.statusRow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+.statusRow select { font: inherit; padding: 8px 10px; border: 1px solid #1d1b18; border-radius: 8px; background: #fff; }

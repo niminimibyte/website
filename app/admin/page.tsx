@@ -51,27 +51,45 @@ export default function AdminPage() {
 function SignIn() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const send = async (e: React.FormEvent) => {
+  const send = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    setError(null); setBusy(true);
+    // shouldCreateUser: false, so only accounts that already exist (you) get a code.
+    const { error } = await supabase().auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: false } });
+    setBusy(false);
+    if (error) setError("That email can't sign in here."); else { setSent(true); setCode(""); }
+  };
+
+  const verify = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
-    const { error } = await supabase().auth.signInWithOtp({
-      email, options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/admin/` },
-    });
-    if (error) setError("That email can't sign in here."); else setSent(true);
+    setError(null); setBusy(true);
+    const { error } = await supabase().auth.verifyOtp({ email: email.trim().toLowerCase(), token: code, type: "email" });
+    setBusy(false);
+    if (error) setError("That code didn't work. Use the newest email, or send a new code.");
   };
 
   return (
     <main className={styles.page}>
       <h1>Noisy Moves admin</h1>
       {sent ? (
-        <p>Check your inbox for a sign-in link.</p>
+        <form onSubmit={verify} className={styles.signin}>
+          <label htmlFor="code">Enter the 6-digit code we emailed to {email}</label>
+          <input id="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required autoFocus
+            value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} />
+          <button type="submit" disabled={busy || code.length !== 6}>{busy ? "Checking…" : "Sign in"}</button>
+          <button type="button" className={styles.link} onClick={() => send()} disabled={busy}>Send a new code</button>
+          {error && <p className={styles.error}>{error}</p>}
+          <p className={styles.sub}>You&apos;ll stay signed in on this device until you sign out.</p>
+        </form>
       ) : (
         <form onSubmit={send} className={styles.signin}>
           <label htmlFor="email">Your email</label>
           <input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-          <button type="submit">Send sign-in link</button>
+          <button type="submit" disabled={busy}>{busy ? "Sending…" : "Email me a sign-in code"}</button>
           {error && <p className={styles.error}>{error}</p>}
         </form>
       )}
@@ -266,23 +284,41 @@ function BoxSheet({ box, claim, order, onClose, onDone }: {
   );
 }
 
-const NEXT_STATUS: Record<string, { label: string; to: string } | undefined> = {
-  paid: { label: "Mark packed", to: "packed" },
-  packed: { label: "Mark shipped", to: "shipped" },
-  shipped: { label: "Mark delivered", to: "delivered" },
-  needs_refund: { label: "Mark refunded", to: "refunded" },
-};
+const STATUSES: { value: string; label: string }[] = [
+  { value: "paid", label: "Paid (to pack)" },
+  { value: "packed", label: "Packed" },
+  { value: "shipped", label: "Shipped" },
+  { value: "delivered", label: "Delivered" },
+  { value: "cancelled", label: "Cancelled" },
+  { value: "refunded", label: "Refunded" },
+];
 
 function Orders({ orders, onChange }: { orders: Order[]; onChange: () => void }) {
   const [filter, setFilter] = useState<"todo" | "all">("todo");
   const shown = orders.filter((o) => filter === "all" || ["paid", "packed", "needs_refund"].includes(o.status));
 
-  const advance = async (o: Order) => {
-    const next = NEXT_STATUS[o.status];
-    if (!next) return;
+  const [draft, setDraft] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const update = async (o: Order) => {
+    const to = draft[o.id];
+    if (!to || to === o.status) return;
+    const label = STATUSES.find((s) => s.value === to)?.label ?? to;
     let tracking: string | null = null;
-    if (next.to === "shipped") tracking = window.prompt("Tracking link (optional)") || null;
-    await supabase().rpc("admin_set_order_status", { p_order_id: o.id, p_status: next.to, p_tracking_url: tracking });
+    if (to === "shipped") {
+      tracking = window.prompt(`Order #${o.order_number} shipped. Paste the courier tracking link (optional):`) || null;
+    } else if (!window.confirm(`Change order #${o.order_number} to "${label}"?`)) return;
+    let release = false;
+    if (to === "cancelled" || to === "refunded") {
+      release = window.confirm("Put this order's box numbers back on sale?\n\nOK = yes, make them available again.\nCancel = no, keep them marked sold.");
+    }
+    setSaving(o.id); setMsg(null);
+    const { error } = await supabase().rpc("admin_set_order_status", { p_order_id: o.id, p_status: to, p_tracking_url: tracking });
+    if (!error && release) await supabase().rpc("admin_release_order_boxes", { p_order_id: o.id });
+    setSaving(null);
+    if (error) setMsg(`Couldn't update order #${o.order_number}. Please try again.`);
+    else { setMsg(`Order #${o.order_number} is now "${label}".${to === "refunded" ? " Remember to send the refund from the Razorpay dashboard." : ""}`); setDraft((d) => ({ ...d, [o.id]: "" })); }
     onChange();
   };
 
@@ -292,6 +328,7 @@ function Orders({ orders, onChange }: { orders: Order[]; onChange: () => void })
         <button aria-pressed={filter === "todo"} onClick={() => setFilter("todo")}>To pack and ship</button>
         <button aria-pressed={filter === "all"} onClick={() => setFilter("all")}>All orders</button>
       </div>
+      {msg && <p className={styles.sub} role="status">{msg}</p>}
       {shown.length === 0 && <p className={styles.sub}>Nothing here yet.</p>}
       <ul className={styles.orders}>
         {shown.map((o) => (
@@ -313,9 +350,18 @@ function Orders({ orders, onChange }: { orders: Order[]; onChange: () => void })
             </p>
             {o.admin_note && <p className={styles.warn}>{o.admin_note}</p>}
             {o.tracking_url && <p><a href={o.tracking_url} target="_blank" rel="noreferrer">Tracking</a></p>}
-            {NEXT_STATUS[o.status] && (
-              <button className={styles.primary} onClick={() => advance(o)}>{NEXT_STATUS[o.status]!.label}</button>
-            )}
+            <div className={styles.statusRow}>
+              <label>
+                Status{" "}
+                <select value={draft[o.id] || o.status} onChange={(e) => setDraft((d) => ({ ...d, [o.id]: e.target.value }))} disabled={saving === o.id}>
+                  {STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+                  {!STATUSES.some((s) => s.value === o.status) && <option value={o.status}>{o.status.replace("_", " ")}</option>}
+                </select>
+              </label>
+              <button className={styles.primary} onClick={() => update(o)} disabled={!draft[o.id] || draft[o.id] === o.status || saving === o.id}>
+                {saving === o.id ? "Saving…" : "Update"}
+              </button>
+            </div>
           </li>
         ))}
       </ul>
