@@ -2,10 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
 import { isBackendConfigured } from "@/lib/supabase";
 import { useCart } from "../cart-context";
-import CheckoutForm from "./checkout-form";
 import { gameNames, getProduct, rupees, type GameId } from "../products";
 
 const boxLabel = (numbers: Partial<Record<GameId, number>>) =>
@@ -13,26 +11,6 @@ const boxLabel = (numbers: Partial<Record<GameId, number>>) =>
 
 export default function CartView() {
   const { lines, ready, subtotal, remove } = useCart();
-  const [done, setDone] = useState<{ orderNumber: number; status: string } | null>(null);
-
-  if (done)
-    return (
-      <div className="cart-empty" role="status">
-        {done.status === "needs_refund" ? (
-          <p>
-            Payment received for order #{done.orderNumber}, but one of your numbers was taken a moment before your payment
-            finished. I&apos;ll email you within a day to offer another number or a full refund.
-          </p>
-        ) : (
-          <p>
-            Thank you! Order #{done.orderNumber} is confirmed. A confirmation is on its way to your email, and your boxes
-            ship within 2 working days.
-          </p>
-        )}
-        <Link className="btn" href="/shop">Back to the shop</Link>
-      </div>
-    );
-
   if (!ready) return <p className="cart-empty">Loading your cart&hellip;</p>;
   if (lines.length === 0)
     return (
@@ -73,11 +51,14 @@ export default function CartView() {
       </ul>
       <aside className="cart-summary" aria-label="Order summary">
         <p className="cart-subtotal">
-          <span>Total</span> <strong>{rupees(subtotal)}</strong>
+          <span>Total ({lines.length} {lines.length === 1 ? "item" : "items"})</span> <strong>{rupees(subtotal)}</strong>
         </p>
         <p className="cart-note">Free delivery anywhere in India. Numbered launch-edition boxes can&apos;t be returned.</p>
         {isBackendConfigured() ? (
-          <CheckoutForm total={subtotal} onDone={setDone} />
+          <>
+            <Link className="btn btn-wide btn-pay" href="/checkout">Proceed to checkout</Link>
+            <p className="cart-note secure-note"><span aria-hidden="true">🔒</span> Secure payment by Razorpay. You&apos;ll confirm your email and review everything before paying.</p>
+          </>
         ) : (
           <>
             <button type="button" className="btn btn-wide" disabled>

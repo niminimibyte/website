@@ -23,13 +23,20 @@ export default function BoxPicker({ slug }: { slug: string }) {
   const product = getProduct(slug)!;
   const games = product.boxes;
   const pair = games.length > 1;
-  const { add, inCart } = useCart();
+  const { addCopies, inCart } = useCart();
   const { taken, loading } = useTakenNumbers(games);
 
   const [copies, setCopies] = useState<Pick[]>([{}]);
   const [active, setActive] = useState<{ copy: number; game: GameId }>({ copy: 0, game: games[0] });
   const [match, setMatch] = useState(pair);
   const [added, setAdded] = useState<string | null>(null);
+  const [phase, setPhase] = useState<"idle" | "adding" | "added">("idle");
+
+  useEffect(() => {
+    if (phase !== "added") return;
+    const t = setTimeout(() => setPhase("idle"), 1800);
+    return () => clearTimeout(t);
+  }, [phase]);
 
   /** Is `n` free for `game`, ignoring the copy at `except` (so a copy can keep its own number)? */
   const isFree = (game: GameId, n: number, list: Pick[], except = -1) =>
@@ -212,16 +219,26 @@ export default function BoxPicker({ slug }: { slug: string }) {
       <div className="picker-foot">
         <button
           type="button"
-          className="btn"
-          disabled={!ready}
+          className={`btn btn-add${phase !== "idle" ? ` is-${phase}` : ""}`}
+          disabled={!ready || phase !== "idle"}
           onClick={() => {
-            copies.forEach((c) => add(slug, c));
-            setAdded(copies.length === 1 ? label(copies[0]) : `${copies.length} boxes`);
-            setCopies([{}]);
-            setActive({ copy: 0, game: games[0] });
+            const chosen = copies;
+            setPhase("adding");
+            // A short beat so adding feels like something happened, then the box drops into the cart.
+            setTimeout(() => {
+              addCopies(slug, chosen);
+              setAdded(chosen.length === 1 ? label(chosen[0]) : `${chosen.length} boxes`);
+              setCopies([{}]);
+              setActive({ copy: 0, game: games[0] });
+              setPhase("added");
+            }, 650);
           }}
         >
-          {loading
+          {phase === "adding" ? (
+            <><span className="btn-spinner" aria-hidden="true" /> Adding to your cart…</>
+          ) : phase === "added" ? (
+            <><span className="btn-tick" aria-hidden="true">✓</span> Added to cart</>
+          ) : loading
             ? "Checking which numbers are free…"
             : copies.length === 1
               ? `Add ${label(copies[0])} to cart · ${rupees(total)}`

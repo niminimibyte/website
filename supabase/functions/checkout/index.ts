@@ -35,18 +35,21 @@ Deno.serve(async (req) => {
   let body: { items?: unknown; customer?: Record<string, string> };
   try { body = await req.json(); } catch { return json(req, { error: "Bad request" }, 400); }
 
-  const problem = validCustomer(body.customer);
-  if (problem) return json(req, { error: problem }, 400);
-
   const db = adminClient();
 
-  // Link the order to a signed-in customer if there is one (optional).
-  let userId: string | null = null;
+  // Only buyers who have confirmed their email with a sign-in code can order.
+  // The order always uses that verified email, whatever the browser sent.
   const auth = req.headers.get("authorization")?.replace("Bearer ", "");
-  if (auth) {
-    const { data } = await db.auth.getUser(auth);
-    userId = data.user?.id ?? null;
+  const { data: who } = auth ? await db.auth.getUser(auth) : { data: { user: null } };
+  const user = who.user;
+  if (!user?.email || !user.email_confirmed_at) {
+    return json(req, { error: "Please confirm your email with the code we send you before placing an order.", code: "EMAIL_NOT_VERIFIED" }, 401);
   }
+  const userId = user.id;
+  body.customer = { ...(body.customer ?? {}), email: user.email };
+
+  const problem = validCustomer(body.customer);
+  if (problem) return json(req, { error: problem }, 400);
 
   const { data, error } = await db.rpc("hold_boxes", {
     p_items: body.items, p_customer: body.customer, p_hold_minutes: HOLD_MINUTES, p_user_id: userId,

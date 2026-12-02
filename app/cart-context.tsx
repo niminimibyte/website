@@ -14,6 +14,11 @@ type Cart = {
   /** Box numbers already in this cart, per game, so they can't be picked twice. */
   inCart: Record<GameId, number[]>;
   add: (slug: string, numbers: Partial<Record<GameId, number>>) => void;
+  /** Adds several copies at once and announces them (drives the "Added to cart" panel). */
+  addCopies: (slug: string, copies: Partial<Record<GameId, number>>[]) => void;
+  /** The most recent add, for the "Added to cart" panel. `key` changes on every add. */
+  lastAdded: { key: number; slug: string; copies: Partial<Record<GameId, number>>[] } | null;
+  dismissAdded: () => void;
   remove: (id: string) => void;
   clear: () => void;
 };
@@ -27,6 +32,7 @@ const lineId = (slug: string, numbers: Partial<Record<GameId, number>>) =>
 export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<Line[]>([]);
   const [ready, setReady] = useState(false);
+  const [lastAdded, setLastAdded] = useState<Cart["lastAdded"]>(null);
 
   useEffect(() => {
     try {
@@ -50,6 +56,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const addCopies = useCallback((slug: string, copies: Partial<Record<GameId, number>>[]) => {
+    copies.forEach((c) => add(slug, c));
+    setLastAdded({ key: Date.now(), slug, copies });
+  }, [add]);
+
+  const dismissAdded = useCallback(() => setLastAdded(null), []);
+
   const value = useMemo<Cart>(() => {
     const inCart: Record<GameId, number[]> = { blurt: [], blue: [] };
     lines.forEach((l) => {
@@ -63,10 +76,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
       count: lines.length,
       subtotal: lines.reduce((n, l) => n + (getProduct(l.slug)?.price ?? 0), 0),
       add,
+      addCopies,
+      lastAdded,
+      dismissAdded,
       remove: (id) => setLines((cur) => cur.filter((l) => l.id !== id)),
       clear: () => setLines([]),
     };
-  }, [lines, ready, add]);
+  }, [lines, ready, add, addCopies, lastAdded, dismissAdded]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

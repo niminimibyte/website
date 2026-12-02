@@ -1,6 +1,6 @@
 "use client";
 
-import { functionsUrl, supabase } from "./supabase";
+import { anonKey, functionsUrl, supabase } from "./supabase";
 import type { Game } from "./stock";
 
 /**
@@ -39,7 +39,7 @@ async function post(name: string, body: unknown) {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
+      apikey: anonKey,
       ...(data.session ? { Authorization: `Bearer ${data.session.access_token}` } : {}),
     },
     body: JSON.stringify(body),
@@ -48,7 +48,9 @@ async function post(name: string, body: unknown) {
 }
 
 /** Holds the numbers, opens Razorpay, and confirms the payment. */
-export async function checkout(items: CartLine[], customer: Customer): Promise<CheckoutResult> {
+export async function checkout(
+  items: CartLine[], customer: Customer, hooks: { onOpen?: () => void; onPaid?: () => void } = {},
+): Promise<CheckoutResult> {
   const start = await post("checkout", { items, customer });
   if (!start.ok) return { ok: false, error: start.data.error ?? "Something went wrong.", taken: start.data.taken, soldOut: start.data.soldOut };
 
@@ -62,11 +64,13 @@ export async function checkout(items: CartLine[], customer: Customer): Promise<C
       amount: amountPaise,
       currency: "INR",
       name: "Noisy Moves",
+      theme: { color: "#d9452b" },
       description: `Order #${orderNumber}`,
       prefill: { name: customer.name, email: customer.email, contact: customer.phone },
       notes: { order_number: String(orderNumber) },
       timeout: 9 * 60, // close before the 10-minute hold runs out
       handler: async (r: RazorpayResponse) => {
+        hooks.onPaid?.();
         const done = await post("confirm-payment", r);
         resolve(done.ok
           ? { ok: true, status: done.data.status, orderNumber, assigned }
@@ -78,5 +82,6 @@ export async function checkout(items: CartLine[], customer: Customer): Promise<C
     });
     rzp.on("payment.failed", () => { /* Razorpay shows its own retry screen */ });
     rzp.open();
+    hooks.onOpen?.();
   });
 }
