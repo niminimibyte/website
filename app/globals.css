@@ -1215,3 +1215,17 @@ input, select, textarea { font-size: max(16px, 1em); }
 .ev-now .ev-name { color: var(--orange-deep); }
 .ev-blue .ev-now .ev-name { color: #1c3a78; }
 .ev-note { margin: 0; font-size: 15px; max-width: 24ch; color: var(--ink-2); }
+.ev-line { grid-auto-columns: minmax(250px, 1fr); }
+.ev-cards > * { width: 112px; height: 176px; object-fit: cover; }
+.ev-cards > :nth-child(2) { margin-left: -40px; }
+.ev-many > * + * { margin-left: -70px !important; }
+.ev-many > :nth-child(1) { rotate: -7deg; }
+.ev-many > :nth-child(2) { rotate: -2deg; }
+.ev-many > :nth-child(3) { rotate: 3deg; }
+.ev-many > :nth-child(4) { rotate: 8deg; }
+.ev-cards > * { transition: translate 0.2s ease; }
+.ev-cards > *:hover { translate: 0 -10px; z-index: 2; position: relative; }
+.ev-cards > :nth-child(2) { margin-left: -16px; }
+.ev-many > * + * { margin-left: -56px !important; }
+@media (max-width: 600px) { .ev-line { grid-auto-columns: minmax(280px, 86%); } }
+.ev { grid-template-columns: minmax(0, 1fr); }

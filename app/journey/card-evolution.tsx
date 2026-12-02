@@ -2,8 +2,8 @@ import Image from "next/image";
 
 /**
  * "How the cards changed": one horizontal track per game, oldest design on the left.
- * BLURT! shows card fronts, 50 Shades of Blue shows the card back. A stage with no `src` yet
- * renders a labelled placeholder card until the artwork is exported from Figma.
+ * BLURT! shows card fronts, 50 Shades of Blue shows the card backs. Art is exported from her Figma files.
+ * A stage with no `src` renders a labelled placeholder card.
  */
 
 type Art = { src?: string; alt: string };
@@ -16,9 +16,10 @@ const TRACKS: Track[] = [
     kind: "Card fronts",
     tone: "blurt",
     stages: [
-      { name: "Lost for Words", when: "First draft", note: "The first name, and the first go at the card rules.", cards: [{ alt: "An early Lost for Words card" }, { alt: "An early Lost for Words card" }] },
-      { name: "Lost for Words", when: "Second pass", note: "Same name, a new look for the cards.", cards: [{ alt: "A second-pass Lost for Words card" }, { alt: "A second-pass Lost for Words card" }] },
-      { name: "BLURT!", when: "Now", note: "A new name, and every card got a face.", now: true, cards: [{ src: "/cards/blurt-first.png", alt: "The First Letter card today" }, { src: "/cards/blurt-achoo.png", alt: "The ACHOO! card today" }] },
+      { name: "Lost for Words", when: "First", note: "Where it started, under a different name.", cards: [{ src: "/journey/evo/lfw-back.png", alt: "Lost for Words card back" }, { src: "/journey/evo/lfw-rhyme.png", alt: "Lost for Words Rhyme Time card" }] },
+      { name: "BLURT!", when: "Then", note: "Renamed BLURT!, in loud orange.", cards: [{ src: "/journey/evo/orange-back.png", alt: "Orange BLURT! card back" }, { src: "/journey/evo/orange-rhyme.png", alt: "Orange-era RHYME card" }] },
+      { name: "BLURT!", when: "Then", note: "A busier try: a table full of faces.", cards: [{ src: "/journey/evo/crowd-back.png", alt: "Crowded BLURT! card back full of cartoon faces" }, { src: "/journey/evo/crowd-rhyme.png", alt: "Crowded RHYME card" }] },
+      { name: "BLURT!", when: "Now", note: "The final cards. Every card got a character.", now: true, cards: [{ src: "/cards/blurt-first.png", alt: "The First Letter card today" }, { src: "/cards/blurt-achoo.png", alt: "The ACHOO! card today" }] },
     ],
   },
   {
@@ -26,9 +27,19 @@ const TRACKS: Track[] = [
     kind: "Card backs",
     tone: "blue",
     stages: [
-      { name: "Fifty Shades of Blue", when: "The start", note: "Where it began.", cards: [{ alt: "The first Fifty Shades of Blue card back" }] },
-      { name: "Squint", when: "A detour", note: "Renamed for a while.", cards: [{ alt: "The Squint card back" }] },
-      { name: "50 Shades of Blue", when: "Now", note: "Back to the name it started with.", now: true, cards: [{ src: "/cards/fsb-back.png", alt: "The 50 Shades of Blue card back today" }] },
+      { name: "Fifty Shades of Blue", when: "First", note: "The first back, all flowers.", cards: [{ src: "/journey/evo/fsb-first.png", alt: "The first Fifty Shades of Blue card back, a flower pattern" }] },
+      { name: "Squint", when: "Renamed", note: "Renamed Squint, and the backs got eyes.", cards: [
+        { src: "/journey/evo/squint-bold.png", alt: "Squint card back with bold lettering" },
+        { src: "/journey/evo/squint-eyes.png", alt: "Squint card back with large centred eyes" },
+        { src: "/journey/evo/squint-eyelids.png", alt: "Squint card back with coloured eyelids" },
+        { src: "/journey/evo/squint-taper.png", alt: "Squint card back with a side colour edge" },
+      ] },
+      { name: "Fifty Shades of Blue", when: "Name back", note: "The old name came back. Waves, dots and foil were all tried.", cards: [
+        { src: "/journey/evo/fsb-waves.png", alt: "Fifty Shades of Blue waves card back" },
+        { src: "/journey/evo/fsb-dots.png", alt: "Fifty Shades of Blue dots card back" },
+        { src: "/journey/evo/fsb-quiet.png", alt: "Fifty Shades of Blue quiet foil card back" },
+      ] },
+      { name: "50 Shades of Blue", when: "Now", note: "The gold-foil Halo back.", now: true, cards: [{ src: "/cards/fsb-back.png", alt: "The 50 Shades of Blue card back today" }] },
     ],
   },
 ];
@@ -48,7 +59,7 @@ export default function CardEvolution() {
           <ol className="ev-line">
             {t.stages.map((s, i) => (
               <li key={i} className={s.now ? "ev-stage ev-now" : "ev-stage"}>
-                <div className="ev-cards">
+                <div className={s.cards.length > 2 ? "ev-cards ev-many" : "ev-cards"}>
                   {s.cards.map((c, j) =>
                     c.src ? (
                       <Image key={j} src={c.src} alt={c.alt} width={210} height={332} />
