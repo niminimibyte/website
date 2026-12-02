@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { JourneyEnd } from "./parts";
+import CardEvolution from "./card-evolution";
 
 export const metadata: Metadata = {
   title: "Journey",
@@ -23,7 +24,7 @@ export default function Journey() {
         <article className="sb-spread">
           <div className="sb-page">
             <p className="sb-date">12 March 2024</p>
-            <h2 className="sb-title">word game?? <s>WORDY</s> <s>SNAP</s> BLURT</h2>
+            <h2 className="sb-title">word game?? <s>LOST FOR WORDS</s> BLURT</h2>
             <p className="sb-note">rules: someone says a word. next person has to follow the card. too slow = keep the card</p>
             <p className="sb-note sb-small">ideas for cards: rhyme, last letter, longer, shorter, <s>opposite</s>, connect</p>
             <span className="sb-sticky">timer?? 5 sec too long. try 3</span>
@@ -67,6 +68,8 @@ export default function Journey() {
           </div>
         </article>
       </div>
+
+      <CardEvolution />
 
       <JourneyEnd />
     </main>
