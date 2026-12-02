@@ -1180,3 +1180,10 @@ input, select, textarea { font-size: max(16px, 1em); }
 .bm-final { display: grid; gap: 4px; }
 .bm-final-score { margin: 0; font: 400 22px/1 var(--display); }
 .bm-final-score strong { font-size: clamp(44px, 5vw, 60px); font-weight: 400; color: var(--ink); }
+.bm-cover { background: rgba(244, 239, 229, 0.94); padding-top: 54px; }
+@media (max-width: 600px) {
+  .bm-cover { padding: 52px 16px 18px; place-items: start center; }
+  .bm-cover-body { gap: 8px; font-size: 15px; }
+  .bm-cover-title { font-size: 22px; }
+  .bm-eg { font-size: 20px; }
+}

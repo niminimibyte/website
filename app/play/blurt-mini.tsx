@@ -5,10 +5,12 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 
 /**
  * A tiny BLURT! game: ten cards in a row. Each card shows a word and a rule; type a word that fits
- * before the timer runs out. A miss just says "Wrong!" and deals the next card; the score shows at the end.
+ * before the timer runs out. A miss just says "Wrong!" and deals the next card. Three misses in a row bring up
+ * a short "how to play" for the card that was missed. The score shows at the end.
  */
 
 const ROUND = 10;
+const HELP_STREAK = 3;
 const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)];
 
 const WORDS = [
@@ -67,7 +69,20 @@ function check(rule: Rule, w: string, raw: string): string | null {
 }
 
 
-type Phase = "idle" | "live" | "right" | "wrong" | "done";
+function howTo(rule: Rule, w: string) {
+  const ex = (f: (x: string) => boolean) => WORDS.find((x) => x !== w && f(x));
+  const last = w[w.length - 1];
+  switch (rule.id) {
+    case "first": return { how: "Your word starts with the same letter as the word on the table.", eg: `${w} → ${ex((x) => x[0] === w[0]) ?? w[0] + "…"}` };
+    case "last": return { how: "Your word ends with the same letter as the word on the table.", eg: `${w} → ${ex((x) => x[x.length - 1] === last) ?? "…" + last}` };
+    case "shorter": return { how: "Your word has fewer letters than the word on the table.", eg: `${w} (${w.length}) → ${ex((x) => x.length < w.length) ?? "CAT"}` };
+    case "longer": return { how: "Your word has more letters than the word on the table.", eg: `${w} (${w.length}) → ${ex((x) => x.length > w.length) ?? "UMBRELLA"}` };
+    case "rhyme": return { how: "Your word ends with the same sound as the word on the table.", eg: `${w} → any word ending in -${tail(w).toUpperCase()}` };
+    case "achoo": return { how: "ACHOO! is a dark card: everyone says “Bless you!” at once.", eg: "ACHOO! → BLESS YOU" };
+  }
+}
+
+type Phase = "idle" | "live" | "right" | "wrong" | "help" | "done";
 
 export default function BlurtMini() {
   const [seconds, setSeconds] = useState<3 | 5>(5);
@@ -79,6 +94,8 @@ export default function BlurtMini() {
   const [card, setCard] = useState(0);
   const [score, setScore] = useState(0);
   const [late, setLate] = useState(false);
+  const [streak, setStreak] = useState(0);
+  const [missedCard, setMissedCard] = useState<{ rule: Rule; word: string } | null>(null);
   const [best, setBest] = useState(0);
   const start = useRef(0);
   const raf = useRef(0);
@@ -110,8 +127,10 @@ export default function BlurtMini() {
   const missed = useCallback((timedOut: boolean) => {
     cancelAnimationFrame(raf.current);
     setLate(timedOut);
+    setMissedCard({ rule, word });
+    setStreak((n) => n + 1);
     setPhase("wrong");
-  }, []);
+  }, [rule, word]);
 
   // Countdown while a card is live.
   useEffect(() => {
@@ -134,9 +153,17 @@ export default function BlurtMini() {
   // After a right answer or a miss, move on by itself.
   useEffect(() => {
     if (phase !== "right" && phase !== "wrong") return;
-    const t = setTimeout(() => deal(card + 1), phase === "right" ? 700 : 1100);
+    const t = setTimeout(() => {
+      if (phase === "wrong" && streak >= HELP_STREAK && card + 1 < ROUND) setPhase("help");
+      else deal(card + 1);
+    }, phase === "right" ? 700 : 1100);
     return () => clearTimeout(t);
-  }, [phase, card, deal]);
+  }, [phase, card, deal, streak]);
+
+  const keepGoing = () => {
+    setStreak(0);
+    deal(card + 1);
+  };
 
   // Save the best score when a round ends.
   useEffect(() => {
@@ -152,11 +179,13 @@ export default function BlurtMini() {
     if (check(rule, word, answer)) return missed(false);
     cancelAnimationFrame(raf.current);
     setScore((s) => s + 1);
+    setStreak(0);
     setPhase("right");
   };
 
   const begin = () => {
     setScore(0);
+    setStreak(0);
     deal(0);
   };
 
@@ -232,6 +261,24 @@ export default function BlurtMini() {
           ) : null}
         </form>
 
+        {phase === "help" && missedCard && (() => {
+          const h = howTo(missedCard.rule, missedCard.word);
+          return (
+            <div className="bm-cover" role="dialog" aria-label="How to play">
+              <button type="button" className="bm-x" aria-label="Close and keep playing" onClick={keepGoing}>×</button>
+              <div className="bm-cover-body">
+                <p className="bm-cover-title">Tricky run. Here’s how it works.</p>
+                <p>A word is on the table. The card says how your word has to follow it. Type it before the {seconds}-second timer runs out.</p>
+                <p><strong>{missedCard.rule.title}:</strong> {h.how}</p>
+                <p className="bm-eg">{h.eg}</p>
+                <div className="bm-cover-actions">
+                  <button type="button" className="btn" onClick={keepGoing}>Keep playing</button>
+                  {seconds === 3 && <button type="button" className="text-link bm-link" onClick={() => { setSeconds(5); keepGoing(); }}>Switch to 5 seconds</button>}
+                </div>
+              </div>
+            </div>
+          );
+        })()}
       </div>
       <p className="bm-score">
         Card <strong>{Math.min(card + (phase === "idle" ? 0 : 1), ROUND)}</strong> of {ROUND} <span aria-hidden="true">·</span> Score <strong>{score}</strong> <span aria-hidden="true">·</span> Best <strong>{best}</strong>
