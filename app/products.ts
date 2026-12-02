@@ -45,7 +45,7 @@ export const products: Product[] = [
       ["In the box", "70 cards and the rule cards, in a numbered launch-edition box"],
     ],
     howItPlays: [
-      "Someone starts with a word. The next player blurts a word that fits the card in play: one that rhymes, one that starts with the last letter, one that's longer, one that has nothing to do with it.",
+      "Someone starts with a word. The next player blurts a word that fits the card in play: one that rhymes, one that ends on the same letter, one that's longer, one that has nothing to do with it.",
       "SMART becomes FART (rhyme), FART becomes GAS (connect), GAS becomes UNICORN (longer). It goes downhill quickly.",
       "Black cards hit the whole table at once. When ACHOO! lands, don't be the last one to say “Bless you.”",
     ],

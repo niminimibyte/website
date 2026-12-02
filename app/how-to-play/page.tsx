@@ -19,7 +19,7 @@ const chain = [
 
 const blurtCards: { name: string; art?: string; tone?: string; rule: string; eg: string }[] = [
   { name: "First Letter", art: "/cards/blurt-first.png", rule: "Your word starts with the same letter as the last word.", eg: "MANGO → MONKEY" },
-  { name: "Last Letter", art: "/cards/blurt-last.png", rule: "Your word starts with the last letter of the last word.", eg: "PIZZA → APPLE" },
+  { name: "Last Letter", art: "/cards/blurt-last.png", rule: "Your word ends with the same letter as the last word.", eg: "CRICKET → WICKET" },
   { name: "Shorter", art: "/cards/blurt-shorter.png", rule: "Your word has fewer letters than the last one.", eg: "UMBRELLA → RAIN" },
   { name: "Rhyme", tone: "#f2a7d0", rule: "Your word rhymes with the last word.", eg: "CHAI → PIE" },
   { name: "Connect", tone: "#7cc7f2", rule: "Your word goes with the last one. The table decides if it's a stretch.", eg: "MONSOON → PUDDLE" },

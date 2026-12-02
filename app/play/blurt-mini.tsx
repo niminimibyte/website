@@ -5,11 +5,10 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 
 /**
  * A tiny BLURT! game: ten cards in a row. Each card shows a word and a rule; type a word that fits
- * before the timer runs out. The first three misses offer a "How to play" that explains that exact mistake.
+ * before the timer runs out. A miss just says "Wrong!" and deals the next card; the score shows at the end.
  */
 
 const ROUND = 10;
-const HELP_MISSES = 3;
 const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)];
 
 const WORDS = [
@@ -39,7 +38,7 @@ const tail = (w: string) => w.toLowerCase().match(/[aeiouy]+[^aeiouy]*$/)?.[0] ?
 function ask(rule: Rule, w: string) {
   switch (rule.id) {
     case "first": return `A word starting with ${w[0]}`;
-    case "last": return `A word starting with ${w[w.length - 1]}`;
+    case "last": return `A word ending with ${w[w.length - 1]}`;
     case "shorter": return `A word shorter than ${w.length} letters`;
     case "longer": return `A word longer than ${w.length} letters`;
     case "rhyme": return `A word that rhymes with ${w}`;
@@ -57,7 +56,7 @@ function check(rule: Rule, w: string, raw: string): string | null {
   if (a === w) return `You said the same word back. ${w} doesn't count.`;
   switch (rule.id) {
     case "first": return a[0] === w[0] ? null : `${a} starts with ${a[0]}, but First Letter needed a word starting with ${w[0]}, the first letter of ${w}.`;
-    case "last": return a[0] === w[w.length - 1] ? null : `${a} starts with ${a[0]}, but Last Letter needed ${w[w.length - 1]}, the last letter of ${w}.`;
+    case "last": return a[a.length - 1] === w[w.length - 1] ? null : `${a} ends with ${a[a.length - 1]}, but Last Letter needed ${w[w.length - 1]}.`;
     case "shorter": return a.length < w.length ? null : `${a} has ${a.length} letters. Shorter needed fewer than ${w.length}, the length of ${w}.`;
     case "longer": return a.length > w.length ? null : `${a} has ${a.length} letters. Longer needed more than ${w.length}, the length of ${w}.`;
     case "rhyme": {
@@ -67,20 +66,8 @@ function check(rule: Rule, w: string, raw: string): string | null {
   }
 }
 
-function rules(rule: Rule, w: string) {
-  const ex = (f: (x: string) => boolean) => WORDS.find((x) => x !== w && f(x));
-  switch (rule.id) {
-    case "first": return { how: `First Letter: your word starts with the same letter as the word on the table.`, eg: `${w} → ${ex((x) => x[0] === w[0]) ?? w[0] + "…"}` };
-    case "last": return { how: `Last Letter: your word starts with the last letter of the word on the table.`, eg: `${w} → ${ex((x) => x[0] === w[w.length - 1]) ?? w[w.length - 1] + "…"}` };
-    case "shorter": return { how: `Shorter: your word has fewer letters than the word on the table.`, eg: `${w} (${w.length}) → ${ex((x) => x.length < w.length) ?? "CAT"}` };
-    case "longer": return { how: `Longer: your word has more letters than the word on the table.`, eg: `${w} (${w.length}) → ${ex((x) => x.length > w.length) ?? "UMBRELLA"}` };
-    case "rhyme": return { how: `Rhyme: your word ends with the same sound as the word on the table.`, eg: `${w} → any word ending in -${tail(w).toUpperCase()}` };
-    case "achoo": return { how: `ACHOO! is a dark card: everyone at the table says “Bless you!” at once. The last one to say it keeps the card.`, eg: "ACHOO! → BLESS YOU" };
-  }
-}
 
-type Phase = "idle" | "live" | "right" | "wrong" | "help" | "rules" | "done";
-type Miss = { rule: Rule; word: string; why: string };
+type Phase = "idle" | "live" | "right" | "wrong" | "done";
 
 export default function BlurtMini() {
   const [seconds, setSeconds] = useState<3 | 5>(5);
@@ -91,8 +78,7 @@ export default function BlurtMini() {
   const [left, setLeft] = useState(5);
   const [card, setCard] = useState(0);
   const [score, setScore] = useState(0);
-  const [misses, setMisses] = useState(0);
-  const [miss, setMiss] = useState<Miss | null>(null);
+  const [late, setLate] = useState(false);
   const [best, setBest] = useState(0);
   const start = useRef(0);
   const raf = useRef(0);
@@ -121,13 +107,11 @@ export default function BlurtMini() {
     start.current = performance.now();
   }, [seconds]);
 
-  const missed = useCallback((why: string) => {
+  const missed = useCallback((timedOut: boolean) => {
     cancelAnimationFrame(raf.current);
-    setMiss({ rule, word, why });
-    const count = misses + 1;
-    setMisses(count);
-    setPhase(count <= HELP_MISSES ? "help" : "wrong");
-  }, [rule, word, misses]);
+    setLate(timedOut);
+    setPhase("wrong");
+  }, []);
 
   // Countdown while a card is live.
   useEffect(() => {
@@ -137,7 +121,7 @@ export default function BlurtMini() {
       const t = seconds - (performance.now() - start.current) / 1000;
       if (t <= 0) {
         setLeft(0);
-        missed(`The ${seconds}-second timer ran out before you answered.`);
+        missed(true);
         return;
       }
       setLeft(t);
@@ -147,10 +131,10 @@ export default function BlurtMini() {
     return () => cancelAnimationFrame(raf.current);
   }, [phase, card, seconds, missed]);
 
-  // After a right answer, or a miss without the help cover, move on by itself.
+  // After a right answer or a miss, move on by itself.
   useEffect(() => {
     if (phase !== "right" && phase !== "wrong") return;
-    const t = setTimeout(() => deal(card + 1), phase === "right" ? 700 : 1800);
+    const t = setTimeout(() => deal(card + 1), phase === "right" ? 700 : 1100);
     return () => clearTimeout(t);
   }, [phase, card, deal]);
 
@@ -165,8 +149,7 @@ export default function BlurtMini() {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (phase !== "live") return;
-    const why = check(rule, word, answer);
-    if (why) return missed(why);
+    if (check(rule, word, answer)) return missed(false);
     cancelAnimationFrame(raf.current);
     setScore((s) => s + 1);
     setPhase("right");
@@ -174,13 +157,11 @@ export default function BlurtMini() {
 
   const begin = () => {
     setScore(0);
-    setMisses(0);
     deal(0);
   };
 
   const pct = Math.max(0, left / seconds);
   const showCard = phase !== "idle";
-  const explain = miss ? rules(miss.rule, miss.word) : null;
 
   return (
     <div className={`bm bm-${phase}`}>
@@ -215,8 +196,13 @@ export default function BlurtMini() {
         <div className="bm-ask" aria-live="polite">
           {phase === "idle" && <p>Ten cards. Each one has a rule: type a word that fits before the timer runs out.</p>}
           {(phase === "live" || phase === "right") && <p className="bm-rule">{ask(rule, word)}</p>}
-          {phase === "wrong" && miss && <p className="bm-rule bm-why">{miss.why}</p>}
-          {phase === "done" && <p className="bm-rule">You got {score} of {ROUND}. {score >= 8 ? "Proper BLURT! reflexes." : score >= 5 ? "Not bad at all." : "Warm-up round. Go again."}</p>}
+          {phase === "wrong" && <p className="bm-miss">{late ? "Time’s up!" : "Wrong!"}</p>}
+          {phase === "done" && (
+            <div className="bm-final">
+              <p className="bm-final-score"><strong>{score}</strong> / {ROUND}</p>
+              <p className="bm-rule">{score >= 8 ? "Proper BLURT! reflexes." : score >= 5 ? "Not bad at all." : "Warm-up round. Go again."}{score > 0 && score >= best ? " That’s your best yet." : ""}</p>
+            </div>
+          )}
         </div>
 
         <form className="bm-controls" onSubmit={submit}>
@@ -246,30 +232,6 @@ export default function BlurtMini() {
           ) : null}
         </form>
 
-        {(phase === "help" || phase === "rules") && miss && (
-          <div className="bm-cover" role="dialog" aria-label={phase === "rules" ? "How to play" : "Missed that one"}>
-            <button type="button" className="bm-x" aria-label="Close and keep playing" onClick={() => deal(card + 1)}>×</button>
-            {phase === "help" ? (
-              <div className="bm-cover-body">
-                <p className="bm-cover-title">Missed that one.</p>
-                <p>{miss.why}</p>
-                <div className="bm-cover-actions">
-                  <button type="button" className="btn" onClick={() => setPhase("rules")}>How to play</button>
-                  <button type="button" className="text-link bm-link" onClick={() => deal(card + 1)}>Next card</button>
-                </div>
-              </div>
-            ) : (
-              <div className="bm-cover-body">
-                <p className="bm-cover-title">How to play {miss.rule.title}</p>
-                <p>{explain?.how}</p>
-                <p className="bm-eg">{explain?.eg}</p>
-                <p className="bm-small">Your turn: {miss.why}</p>
-                <p className="bm-small">Every card works the same way: a word is on the table, the card tells you how your word has to follow it, and you have {seconds} seconds.</p>
-                <button type="button" className="btn" onClick={() => deal(card + 1)}>Got it, next card</button>
-              </div>
-            )}
-          </div>
-        )}
       </div>
       <p className="bm-score">
         Card <strong>{Math.min(card + (phase === "idle" ? 0 : 1), ROUND)}</strong> of {ROUND} <span aria-hidden="true">·</span> Score <strong>{score}</strong> <span aria-hidden="true">·</span> Best <strong>{best}</strong>

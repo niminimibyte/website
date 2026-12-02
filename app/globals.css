@@ -1176,3 +1176,7 @@ input, select, textarea { font-size: max(16px, 1em); }
 .co-totals { column-gap: 0; }
 .co-totals dt, .co-totals dd { padding-right: 0; }
 .co-totals dd { padding-left: 12px; }
+.bm-ask .bm-miss { margin: 0; font: 400 clamp(30px, 3vw, 40px)/1 var(--display); color: var(--orange-deep); animation: bm-pop 0.3s ease; }
+.bm-final { display: grid; gap: 4px; }
+.bm-final-score { margin: 0; font: 400 22px/1 var(--display); }
+.bm-final-score strong { font-size: clamp(44px, 5vw, 60px); font-weight: 400; color: var(--ink); }
