@@ -1,0 +1,109 @@
+/* =========================================================
+   Brand zones. The shell sets data-zone on .zone from the URL:
+   - "blurt": /blurt and /shop/blurt
+   - "blue":  /fifty-shades-of-blue and /shop/fifty-shades-of-blue
+   Inside a zone every shared token is re-pointed at that game's brand,
+   so the header, buttons, box picker and mini-game all change with it.
+   ========================================================= */
+.zone { min-height: 100vh; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); }
+.zone > #content { flex: 1; }
+
+/* ---------- BLURT!: yellow, cream, slate ink, Fredoka ---------- */
+[data-zone="blurt"] {
+  --paper: #fffbf0;
+  --paper-2: #fff3cc;
+  --white: #ffffff;
+  --ink: #1d2930;
+  --ink-2: #4f5b62;
+  --line: #eadfc4;
+  --accent: #ee2a2a;
+  --on-accent: #ffffff;
+  --display: "Fredoka", "Arial Rounded MT Bold", sans-serif;
+  --b-yellow: #ffcc02;
+  --b-red: #ee2a2a;
+  --b-green: #2fb05b;
+  --b-pink: #ee4e9a;
+  --b-blue: #29b5e8;
+}
+body:has([data-zone="blurt"]) { background: #fffbf0; }
+[data-zone="blurt"] h1, [data-zone="blurt"] h2, [data-zone="blurt"] h3 { font-weight: 700; font-stretch: 100%; letter-spacing: -0.01em; line-height: 0.95; }
+[data-zone="blurt"] .site-header { background: var(--b-yellow); }
+[data-zone="blurt"] .site-header.scrolled { border-bottom-color: rgba(29, 41, 48, 0.15); }
+[data-zone="blurt"] .site-header .wordmark { color: var(--ink); }
+[data-zone="blurt"] .nav a { font-family: "Fredoka", sans-serif; font-weight: 500; font-size: 16px; }
+[data-zone="blurt"] .cart-link { font-family: "Fredoka", sans-serif; font-weight: 600; border-width: 2px; }
+[data-zone="blurt"] .btn { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 17px; border-width: 2px; box-shadow: 0 4px 0 rgba(29, 41, 48, 0.9); }
+[data-zone="blurt"] .btn:hover { background: var(--b-yellow); color: var(--ink); border-color: var(--ink); transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
+[data-zone="blurt"] .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+[data-zone="blurt"] .btn:disabled { box-shadow: none; transform: none; }
+[data-zone="blurt"] .price { font-family: "Fredoka", sans-serif; font-weight: 700; }
+[data-zone="blurt"] .eyebrow, [data-zone="blurt"] .edition-line { font-family: "Fredoka", sans-serif; font-weight: 600; letter-spacing: 0.02em; text-transform: none; font-size: 15px; color: var(--ink-2); }
+[data-zone="blurt"] .picker { border: 2px solid var(--ink); border-radius: 20px; }
+[data-zone="blurt"] .lid { border-width: 2px; border-radius: 16px; }
+[data-zone="blurt"] .lid-number input { font-family: "Fredoka", sans-serif; font-weight: 700; }
+[data-zone="blurt"] .gallery-main, [data-zone="blurt"] .gallery-thumbs button { background: #fff3cc; }
+[data-zone="blurt"] .product { background: radial-gradient(circle at 90% 0%, rgba(255, 204, 2, 0.35), transparent 40%); }
+[data-zone="blurt"] .ruler-bars button:is([data-state="on"], [data-state="picked"]) { background: var(--b-red); }
+[data-zone="blurt"] .ruler-key .k-on { background: var(--b-red); }
+[data-zone="blurt"] .also a { border-width: 2px; font-family: "Fredoka", sans-serif; }
+[data-zone="blurt"] .also a span { font-family: "Fredoka", sans-serif; font-weight: 700; }
+
+/* ---------- 50 Shades of Blue: night navy, gold foil, Jost ---------- */
+[data-zone="blue"] {
+  --paper: #0e306d;
+  --paper-2: #0a2657;
+  --white: #123a7d;
+  --ink: #f3efe4;
+  --ink-2: #b4c3df;
+  --line: rgba(200, 164, 93, 0.35);
+  --accent: #c8a45d;
+  --on-accent: #0e306d;
+  --display: "Jost", "Futura", sans-serif;
+  --body: "Jost", "Futura", sans-serif;
+  --f-gold: #c8a45d;
+  --f-gold-hi: #f1dca2;
+  --f-night: #0e306d;
+  --f-deep: #081c44;
+}
+body:has([data-zone="blue"]) { background: #0e306d; }
+[data-zone="blue"] { font-weight: 400; }
+[data-zone="blue"] h1, [data-zone="blue"] h2, [data-zone="blue"] h3 { font-weight: 300; font-stretch: 100%; letter-spacing: 0.02em; line-height: 1.05; }
+[data-zone="blue"] .site-header { background: var(--f-deep); }
+[data-zone="blue"] .site-header.scrolled { border-bottom-color: rgba(200, 164, 93, 0.3); }
+[data-zone="blue"] .nav a, [data-zone="blue"] .cart-link { letter-spacing: 0.12em; text-transform: uppercase; font-size: 12.5px; font-weight: 400; }
+[data-zone="blue"] .nav a::after { background: var(--f-gold); }
+[data-zone="blue"] .cart-link { border-color: rgba(200, 164, 93, 0.6); }
+[data-zone="blue"] .cart-link:hover { background: var(--f-gold); color: var(--f-night); border-color: var(--f-gold); }
+[data-zone="blue"] .btn { background: var(--f-gold); color: var(--f-night); border-color: var(--f-gold); text-transform: uppercase; letter-spacing: 0.16em; font-weight: 500; font-size: 13px; }
+[data-zone="blue"] .btn:hover { background: transparent; color: var(--f-gold-hi); }
+[data-zone="blue"] .btn:disabled { background: transparent; color: var(--ink-2); border-color: var(--line); }
+[data-zone="blue"] .price { font-family: "Jost", sans-serif; font-weight: 300; letter-spacing: 0.04em; }
+[data-zone="blue"] .eyebrow, [data-zone="blue"] .edition-line { letter-spacing: 0.22em; text-transform: uppercase; font-size: 12px; font-weight: 400; color: var(--f-gold); }
+[data-zone="blue"] .text-link { text-decoration-color: var(--f-gold); }
+[data-zone="blue"] .picker { background: rgba(255, 255, 255, 0.04); border-color: rgba(200, 164, 93, 0.5); }
+[data-zone="blue"] .qty { border-color: var(--line); }
+[data-zone="blue"] .qty button { color: var(--ink); }
+[data-zone="blue"] .lid-blue { background: var(--f-deep); border-color: var(--f-gold); }
+[data-zone="blue"] .lid-number input { font-family: "Jost", sans-serif; font-weight: 300; }
+[data-zone="blue"] .ruler-bars button { background: rgba(243, 239, 228, 0.25); }
+[data-zone="blue"] .ruler-bars button[data-state="sold"] { background: rgba(243, 239, 228, 0.08); }
+[data-zone="blue"] .ruler-bars button:is([data-state="on"], [data-state="picked"]) { background: var(--f-gold); }
+[data-zone="blue"] .ruler-key .k-on { background: var(--f-gold); }
+[data-zone="blue"] .gallery-main, [data-zone="blue"] .gallery-thumbs button { background: #f1efea; }
+[data-zone="blue"] .facts { border-top-color: var(--f-gold); }
+[data-zone="blue"] .facts div { border-bottom-color: var(--line); }
+[data-zone="blue"] .also a { border-color: var(--line); text-transform: uppercase; letter-spacing: 0.1em; font-size: 13px; }
+[data-zone="blue"] .also a span { font-family: "Jost", sans-serif; font-weight: 400; }
+[data-zone="blue"] .also a:hover { background: var(--f-gold); color: var(--f-night); }
+[data-zone="blue"] .added-panel { background: var(--f-deep); border-color: var(--f-gold); box-shadow: none; color: var(--ink); }
+[data-zone="blue"] ::selection { background: var(--f-gold); color: var(--f-night); }
+
+/* the squint easter egg */
+.zone > #content { transition: filter 0.5s ease; }
+.zone.squinting > #content { filter: blur(5px) saturate(1.5); }
+[data-zone="blue"]::before, [data-zone="blue"]::after { content: ""; visibility: hidden; position: fixed; left: 0; right: 0; height: 50vh; z-index: 90; background: #050f26; pointer-events: none; transition: transform 0.45s var(--ease-out), visibility 0s 0.45s; }
+.zone.squinting::before, .zone.squinting::after { visibility: visible; transition: transform 0.45s var(--ease-out), visibility 0s; }
+.zone::before { top: 0; transform: translateY(-100%); border-radius: 0 0 50% 50% / 0 0 30% 30%; }
+.zone::after { bottom: 0; transform: translateY(100%); border-radius: 50% 50% 0 0 / 30% 30% 0 0; }
+.zone.squinting::before { transform: translateY(-68%); }
+.zone.squinting::after { transform: translateY(68%); }

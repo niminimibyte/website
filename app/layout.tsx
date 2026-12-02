@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import { CartProvider } from "./cart-context";
 import SiteShell from "./site-shell";
 import "./globals.css";
+import "./styles/fx.css";
+import "./styles/house.css";
+import "./styles/zones.css";
+import "./styles/blurt.css";
+import "./styles/blue.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://noisymoves.com"),

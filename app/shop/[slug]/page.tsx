@@ -53,6 +53,13 @@ export default async function ProductPage({ params }: Props) {
           </dl>
           <h2>How it plays</h2>
           {p.howItPlays.map((para) => <p key={para}>{para}</p>)}
+          {p.theme !== "bundle" && (
+            <p className="product-world">
+              <Link className="text-link" href={p.theme === "blurt" ? "/blurt" : "/fifty-shades-of-blue"}>
+                {p.theme === "blurt" ? "Every card, the full rules and a round to play" : "All 25 shades, the full rules and a round to play"}
+              </Link>
+            </p>
+          )}
         </div>
       </div>
       <nav className="also" aria-label="Other products">

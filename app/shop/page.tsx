@@ -4,6 +4,7 @@ import Link from "next/link";
 import { bundleSaving, products, rupees } from "../products";
 import { EDITION_SIZE } from "../stock";
 import NumbersLeft from "./numbers-left";
+import LiveLetters from "../fx/live-letters";
 import { business } from "@/lib/business";
 
 export const metadata: Metadata = {
@@ -16,7 +17,7 @@ export default function Shop() {
     <main className="shop">
       <header className="shop-head">
         <p className="eyebrow">Noisy Moves shop</p>
-        <h1>Shop</h1>
+        <h1><LiveLetters text="Shop" /></h1>
         <p>Two games, or both at once for {rupees(bundleSaving())} less. Free delivery anywhere in India.</p>
       </header>
       <p className="edition-note">
@@ -25,7 +26,7 @@ export default function Shop() {
       </p>
       <ul className="shop-list">
         {products.map((p) => (
-          <li key={p.slug} className={`shop-item theme-${p.theme}`}>
+          <li key={p.slug} className={`shop-item theme-${p.theme}`} data-reveal>
             <Link href={`/shop/${p.slug}`} className="shop-photo photo-soft">
               <Image src={p.images[0].src.replace(".jpg", "-sm.jpg")} alt={p.images[0].alt} width={800} height={600} sizes="(max-width: 860px) 100vw, 50vw" />
             </Link>
@@ -48,13 +49,13 @@ export default function Shop() {
         ))}
       </ul>
 
-      <section className="shop-block" aria-labelledby="left-title">
+      <section data-reveal className="shop-block" aria-labelledby="left-title">
         <h2 id="left-title">Launch edition numbers left</h2>
         <p>Every box is numbered 1 to {EDITION_SIZE}. When these run out, this edition is gone for good.</p>
         <NumbersLeft />
       </section>
 
-      <section className="shop-block" aria-labelledby="compare-title">
+      <section data-reveal className="shop-block" aria-labelledby="compare-title">
         <h2 id="compare-title">Which one?</h2>
         <div className="compare-wrap">
           <table className="compare">
@@ -73,7 +74,7 @@ export default function Shop() {
         </div>
       </section>
 
-      <section className="shop-block shop-box" aria-labelledby="box-title">
+      <section data-reveal className="shop-block shop-box" aria-labelledby="box-title">
         <div>
           <h2 id="box-title">What&apos;s in the box</h2>
           <ul>
@@ -88,7 +89,7 @@ export default function Shop() {
         </div>
       </section>
 
-      <section className="shop-block shop-info-grid" aria-label="Delivery, returns and bulk orders">
+      <section data-reveal className="shop-block shop-info-grid" aria-label="Delivery, returns and bulk orders">
         <div><h3>Delivery</h3><p>Free anywhere in India. Orders are packed and handed to the courier within {business.dispatchDays} of payment.</p></div>
         <div><h3>Payment</h3><p>Pay online by card or UPI. No cash on delivery.</p></div>
         <div><h3>Returns</h3><p>Numbered boxes can&apos;t be returned. If something arrives damaged, email <a href="mailto:help@noisymoves.com">help@noisymoves.com</a>.</p></div>

@@ -1,0 +1,130 @@
+/* =========================================================
+   50 Shades of Blue world (/fifty-shades-of-blue). Quiet and precise:
+   night navy, thin gold foil lines, wide-tracked Jost, slow easing.
+   ========================================================= */
+.fw { font-family: var(--body); }
+.fw-label { margin: 0 0 16px; font: 400 12px/1 "Jost", sans-serif; letter-spacing: 0.3em; text-transform: uppercase; color: var(--f-gold); }
+.fw-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 30px; border-radius: 999px;
+  font: 500 13px/1 "Jost", sans-serif; letter-spacing: 0.2em; text-transform: uppercase; text-decoration: none;
+  background: linear-gradient(110deg, #a8843f, #f1dca2 40%, #c8a45d 60%, #f6e5b0 80%, #a8843f) 0 0 / 220% 100%; color: var(--f-night);
+  border: 1px solid var(--f-gold); transition: background-position 1.2s var(--ease-out), color 0.3s;
+}
+.fw-btn:hover { background-position: 100% 0; }
+.fw-btn-ghost { background: transparent; color: var(--f-gold-hi); }
+.fw-btn-ghost:hover { background: rgba(200, 164, 93, 0.12); }
+
+/* ---------- hero ---------- */
+.fw-hero {
+  position: relative; overflow: hidden; min-height: calc(100svh - 60px); display: grid; place-items: center; text-align: center;
+  padding: clamp(40px, 8vh, 96px) var(--pad); background: radial-gradient(ellipse at 50% 45%, #15418d 0%, #0e306d 45%, #081c44 100%);
+}
+.fw-halo-wrap { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; --mx: 0; --my: 0; }
+.fw-halo { width: min(118vh, 128vw); height: auto; opacity: 0.85; translate: calc(var(--mx) * -14px) calc(var(--my) * -14px); }
+.halo { overflow: visible; }
+.halo g { fill: none; stroke-width: 0.6; vector-effect: non-scaling-stroke; }
+.halo-base g, .halo-base { stroke: #c8a45d; }
+.halo-base { opacity: 0.55; }
+.halo-bright { stroke: #fff2c8; }
+.halo-bright g { stroke-width: 1.1; }
+.halo-hair { opacity: 0.6; }
+.halo-dots { stroke-dasharray: 0.5 4; stroke-linecap: round; stroke-width: 1.6 !important; }
+.halo-text { fill: #c8a45d; stroke: none; font: 400 8.6px "Jost", sans-serif; letter-spacing: 3.2px; }
+.halo-bright .halo-text { fill: #fff2c8; }
+.halo-spin, .halo-rings, .halo-star { transform-box: view-box; transform-origin: 200px 200px; }
+.halo-spin { transform: rotate(calc(var(--p, 0.3) * 160deg)); animation: halo-in 2.4s var(--ease-out) both; }
+.halo-star { transform: rotate(calc(var(--p, 0.3) * -40deg)) scale(calc(0.9 + var(--p, 0.3) * 0.4)); animation: halo-in 2.4s 0.2s var(--ease-out) both; }
+.halo-rings { transform: rotate(calc(var(--p, 0.3) * 90deg)); }
+@keyframes halo-in { from { opacity: 0; scale: 0.85; } }
+.fw-hero-text { position: relative; z-index: 2; max-width: 900px; }
+.fw-kicker { margin: 0 0 26px; font: 400 12px "Jost", sans-serif; letter-spacing: 0.34em; text-transform: uppercase; color: var(--f-gold); }
+.fw-title { margin: 0; display: grid; gap: 0.1em; font-weight: 300; text-transform: uppercase; }
+.fw-title-a { font: 200 clamp(72px, 15vw, 230px)/0.85 "Jost", sans-serif; letter-spacing: 0.12em; margin-right: -0.12em;
+  background: linear-gradient(100deg, #f3efe4 30%, #f1dca2 50%, #f3efe4 70%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: fw-shine 6s ease-in-out infinite; }
+.fw-title-b { font: 300 clamp(20px, 3.4vw, 46px)/1 "Jost", sans-serif; letter-spacing: 0.42em; margin-right: -0.42em; color: var(--f-gold-hi); }
+@keyframes fw-shine { 50% { background-position: 100% 0; } }
+.fw-lead { margin: 32px 0 6px; font: 300 clamp(19px, 2vw, 26px)/1.3 "Jost", sans-serif; }
+.fw-meta { margin: 0 0 30px; color: var(--ink-2); letter-spacing: 0.06em; }
+.fw-actions { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.squint-btn {
+  position: absolute; right: var(--pad); bottom: 28px; z-index: 3; display: inline-flex; align-items: center; gap: 10px;
+  padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(200, 164, 93, 0.5); background: rgba(8, 28, 68, 0.6); color: var(--f-gold-hi);
+  font: 400 12px "Jost", sans-serif; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none;
+}
+.squint-btn:hover { border-color: var(--f-gold); }
+.squint-eye { width: 22px; height: 12px; border: 1.5px solid currentColor; border-radius: 50% / 100% 100% 0 0; position: relative; transition: height 0.3s; }
+.squint-eye::after { content: ""; position: absolute; left: 50%; top: 3px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; translate: -50% 0; }
+.squint-btn[aria-pressed="true"] .squint-eye { height: 3px; }
+
+/* ---------- play ---------- */
+.fw-play { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.1fr); gap: 32px clamp(32px, 6vw, 96px); align-items: center; padding: clamp(72px, 10vw, 140px) var(--pad); scroll-margin-top: 40px; }
+.fw-play h2, .fw-how h2, .fw-buy h2 { font-size: clamp(40px, 5.4vw, 84px); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 20px; }
+.fw-play-copy p:not(.fw-label) { font-size: 19px; color: var(--ink-2); max-width: 24em; }
+.fw-play-box { border: 1px solid rgba(200, 164, 93, 0.45); border-radius: 26px; padding: clamp(16px, 2.6vw, 32px); background: linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0)); position: relative; }
+.fw-play-box::before { content: ""; position: absolute; inset: 8px; border: 1px solid rgba(200, 164, 93, 0.18); border-radius: 20px; pointer-events: none; }
+.fw .sp-ask { font-weight: 400; letter-spacing: 0.02em; }
+.fw .sp-verdict { font-family: "Jost", sans-serif; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; font-size: 18px; background: var(--ink); color: var(--f-night); box-shadow: 0 0 0 1px var(--f-gold), 0 12px 30px rgba(0, 0, 0, 0.3); }
+.fw .sp-verdict.no { background: #f3d6cc; }
+.fw .sp-card { box-shadow: 0 10px 22px rgba(0, 0, 0, 0.25); }
+.fw .sp-foot .btn { min-height: 46px; }
+
+/* ---------- shade walk ---------- */
+.sw { height: 420vh; }
+.sw-stick {
+  position: sticky; top: 0; height: 100vh; overflow: hidden; display: grid; grid-template-rows: auto 1fr auto auto; align-items: center;
+  padding: clamp(28px, 6vh, 64px) var(--pad); transition: background-color 0.5s ease, color 0.5s ease;
+}
+.sw-title { font: 400 12px "Jost", sans-serif !important; letter-spacing: 0.3em !important; text-transform: uppercase; margin: 0; opacity: 0.8; }
+.sw-count { position: absolute; right: var(--pad); top: clamp(28px, 6vh, 64px); margin: 0; font: 300 14px "Jost", sans-serif; letter-spacing: 0.2em; font-variant-numeric: tabular-nums; }
+.sw-name { margin: 0; font: 200 clamp(88px, 19vw, 300px)/0.9 "Jost", sans-serif; letter-spacing: 0.04em; text-transform: uppercase; animation: sw-in 0.6s var(--ease-out); }
+@keyframes sw-in { from { opacity: 0; letter-spacing: 0.2em; filter: blur(6px); } }
+.sw-hex { margin: 0 0 24px; font: 300 18px "Jost", sans-serif; letter-spacing: 0.24em; }
+.sw-strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(25, 1fr); gap: 3px; height: 54px; align-items: end; }
+.sw-strip li { height: 60%; border-radius: 3px; transition: height 0.4s var(--ease-spring); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
+.sw-strip li[data-on] { height: 100%; box-shadow: 0 0 0 2px currentColor; }
+.sw-hint { margin: 14px 0 0; font: 300 14px "Jost", sans-serif; letter-spacing: 0.08em; opacity: 0.75; }
+
+/* ---------- how to play ---------- */
+.fw-how { padding: clamp(72px, 10vw, 140px) var(--pad); scroll-margin-top: 40px; background: var(--f-deep); }
+.fw-steps { list-style: none; margin: clamp(36px, 5vw, 64px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.fw-steps li { padding: 28px 24px 8px 0; border-right: 1px solid var(--line); }
+.fw-steps li + li { padding-left: 24px; }
+.fw-steps li:last-child { border-right: 0; }
+.fw-step-no { display: block; font: 200 52px/1 "Jost", sans-serif; color: var(--f-gold); margin-bottom: 18px; letter-spacing: 0.08em; }
+.fw-steps h3 { font: 400 15px "Jost", sans-serif; letter-spacing: 0.24em; text-transform: uppercase; margin-bottom: 10px; }
+.fw-steps p { margin: 0; color: var(--ink-2); }
+.fw-foil { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 32px clamp(32px, 6vw, 96px); align-items: center; margin: clamp(64px, 9vw, 120px) 0 0; }
+.fw-foil-card { width: clamp(170px, 18vw, 240px); border-radius: 14px; }
+.fw-foil-card img { width: 100%; height: auto; border-radius: 14px; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(200, 164, 93, 0.4); }
+.fw-foil-card::after { background: linear-gradient(115deg, transparent 30%, rgba(255, 236, 180, 0.55) calc(var(--gx) - 10%), transparent calc(var(--gx) + 20%)); mix-blend-mode: color-dodge; border-radius: 14px; }
+.fw-foil h3 { font-size: clamp(28px, 3vw, 44px); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 16px; }
+.fw-foil p { color: var(--ink-2); max-width: 34em; }
+.fw-small { font-size: 14px; letter-spacing: 0.1em; color: var(--f-gold) !important; }
+.fw-extra { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 80px); margin-top: clamp(64px, 9vw, 120px); padding-top: 40px; border-top: 1px solid var(--line); }
+.fw-extra h3 { font: 400 15px "Jost", sans-serif; letter-spacing: 0.24em; text-transform: uppercase; margin-bottom: 18px; color: var(--f-gold); }
+.fw-extra ul { padding-left: 18px; margin: 0; display: grid; gap: 10px; }
+.fw-extra dt { font-weight: 500; margin-top: 12px; }
+.fw-extra dd { margin: 2px 0 0; color: var(--ink-2); }
+
+/* ---------- buy ---------- */
+.fw-buy { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px clamp(32px, 6vw, 96px); align-items: center; padding: clamp(72px, 10vw, 140px) var(--pad); }
+.fw-buy-photo { border-radius: 24px; overflow: hidden; background: #f1efea; box-shadow: 0 0 0 1px rgba(200, 164, 93, 0.5), 0 40px 80px rgba(0, 0, 0, 0.35); }
+.fw-buy-photo img { width: 100%; height: auto; }
+.fw-buy p { color: var(--ink-2); }
+.fw-price { font: 200 clamp(52px, 6vw, 88px)/1 "Jost", sans-serif; color: var(--ink) !important; margin: 12px 0 26px; letter-spacing: 0.04em; }
+
+@media (max-width: 960px) { .fw-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fw-steps li:nth-child(2) { border-right: 0; } .fw-steps li:nth-child(3) { padding-left: 0; } }
+@media (max-width: 860px) {
+  .fw-play, .fw-buy, .fw-extra, .fw-foil { grid-template-columns: minmax(0, 1fr); }
+  .squint-btn { position: relative; right: auto; bottom: auto; margin-top: 28px; }
+  .fw-hero { align-content: center; }
+  .sw { height: 400vh; }
+  .sw-strip { height: 40px; gap: 2px; }
+}
+@media (max-width: 520px) { .fw-steps { grid-template-columns: minmax(0, 1fr); } .fw-steps li { border-right: 0 !important; padding-left: 0 !important; border-bottom: 1px solid var(--line); } }
+@media (prefers-reduced-motion: reduce) {
+  .sw { height: auto; }
+  .sw-stick { position: static; height: auto; min-height: 70vh; }
+  .halo-spin, .halo-star, .halo-rings { transform: none; }
+}

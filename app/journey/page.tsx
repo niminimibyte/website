@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { JourneyEnd } from "./parts";
+import LiveLetters from "../fx/live-letters";
 import CardEvolution from "./card-evolution";
 
 export const metadata: Metadata = {
@@ -16,12 +17,12 @@ export default function Journey() {
     <main className="journey">
       <header className="j-head">
         <p className="eyebrow">The journey</p>
-        <h1>From the sketchbook.</h1>
+        <h1><LiveLetters text="From the sketchbook." /></h1>
         <p className="j-lede">Pages from the notebook both games started in. Mostly crossed out.</p>
       </header>
 
       <div className="sb">
-        <article className="sb-spread">
+        <article className="sb-spread" data-reveal>
           <div className="sb-page">
             <p className="sb-date">12 March 2024</p>
             <h2 className="sb-title">word game?? <s>LOST FOR WORDS</s> BLURT</h2>
@@ -36,7 +37,7 @@ export default function Journey() {
           </div>
         </article>
 
-        <article className="sb-spread">
+        <article className="sb-spread" data-reveal>
           <div className="sb-page">
             <p className="sb-date">18 January 2025</p>
             <h2 className="sb-title">paint shop idea!!</h2>
@@ -55,7 +56,7 @@ export default function Journey() {
           </div>
         </article>
 
-        <article className="sb-spread">
+        <article className="sb-spread" data-reveal>
           <div className="sb-page">
             <p className="sb-date">2 September 2026</p>
             <h2 className="sb-title">print run</h2>
