@@ -34,7 +34,6 @@ export const products: Product[] = [
     meta: "2 to 8 players · 14+ · 10 minutes",
     images: [
       { src: "/products/blurt-box.jpg", alt: "The yellow BLURT! launch-edition box with five of its cards fanned out beside it" },
-      { src: "/products/blurt-fan.jpg", alt: "Six BLURT! cards fanned out on the table: First Letter, Shorter, ACHOO!, Last Letter and the card back" },
       { src: "/products/blurt-row.jpg", alt: "Five BLURT! cards laid out in a neat row, seen from above" },
     ],
     facts: [
@@ -61,7 +60,6 @@ export const products: Product[] = [
     meta: "2 to 5 players · 14+ · 15 to 20 minutes",
     images: [
       { src: "/products/fsb-box.jpg", alt: "The navy and gold 50 Shades of Blue launch-edition box with five cards fanned out beside it" },
-      { src: "/products/fsb-fan.jpg", alt: "Six 50 Shades of Blue cards fanned out, from pale blue to the gold-foiled navy back" },
       { src: "/products/fsb-row.jpg", alt: "Four shades of blue and a gold-foiled card back laid out in a row, seen from above" },
     ],
     facts: [
