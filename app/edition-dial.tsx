@@ -56,7 +56,7 @@ export default function EditionDial({ to, duration = 2600 }: { to: number; durat
     <div ref={ref} className={`dial${done ? " dial-done" : ""}`} role="img" aria-label={`Numbers 1 to ${to}`}>
       {wheels(value, places).map((pos, i) => (
         <span className="dial-wheel" key={i}>
-          <span className="dial-strip" style={{ transform: `translateY(${-pos * 1.2}em)` }}>
+          <span className="dial-strip" style={{ transform: `translateY(${-pos * 1.05}em)` }}>
             {DIGITS.map((d, j) => <span key={j}>{d}</span>)}
           </span>
         </span>

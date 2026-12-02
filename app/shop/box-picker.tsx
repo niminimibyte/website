@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type PointerEvent as RPointerEvent } from "react";
 import { useCart } from "../cart-context";
 import { getProduct, rupees, type GameId } from "../products";
 import { EDITION_SIZE } from "../stock";
@@ -116,6 +116,20 @@ export default function BoxPicker({ slug }: { slug: string }) {
     if (pool.length) choose(copy, game, pool[randomIndex(pool.length)]);
   };
 
+  /** Pick the free number under the finger, or the nearest free one to it. */
+  const scrub = (e: RPointerEvent<HTMLElement>, game: GameId) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const at = Math.min(EDITION_SIZE, Math.max(1, Math.ceil(((e.clientX - r.left) / r.width) * EDITION_SIZE)));
+    for (let d = 0; d < EDITION_SIZE; d++) {
+      for (const n of [at - d, at + d]) {
+        if (isFree(game, n, copies, active.copy)) {
+          if (copies[active.copy]?.[game] !== n) choose(active.copy, game, n);
+          return;
+        }
+      }
+    }
+  };
+
   const ready = !loading && copies.every((c, i) => games.every((g) => c[g] && isFree(g, c[g]!, copies, i)));
   const total = product.price * copies.length;
   const label = (c: Pick) => games.map((g) => `No. ${pad(c[g] ?? 0)}`).join(" + ");
@@ -197,7 +211,16 @@ export default function BoxPicker({ slug }: { slug: string }) {
       {games.map((g) => (
         <div key={g} className={`ruler ruler-${g}`} aria-hidden="true">
           {pair && <span className="ruler-name">{short[g]}</span>}
-          <div className="ruler-bars">
+          <div
+            className="ruler-bars"
+            // Touch and drag along the bar to scrub through numbers; the lid above follows your finger.
+            onPointerDown={(e) => {
+              if (e.pointerType === "mouse") return;
+              (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+              scrub(e, g);
+            }}
+            onPointerMove={(e) => { if (e.pointerType !== "mouse" && e.buttons) scrub(e, g); }}
+          >
             {all.map((n) => {
               const sold = taken[g].has(n);
               const mine = inCart[g].includes(n);

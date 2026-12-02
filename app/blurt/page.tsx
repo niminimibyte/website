@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import EditionStamp from "../edition-stamp";
 import Image from "next/image";
 import Link from "next/link";
 import BlurtMini from "../play/blurt-mini";
@@ -117,10 +118,11 @@ export default function BlurtWorld() {
           <Image src="/products/blurt-box.jpg" alt={p.images[0].alt} width={1600} height={1200} sizes="(max-width: 860px) 100vw, 50vw" />
         </Tilt>
         <div data-reveal>
-          <p className="bw-label">Launch edition · numbered 1 to {EDITION_SIZE}</p>
+          <p className="bw-label">Launch edition · only {EDITION_SIZE} boxes</p>
           <h2 id="bw-buy-title">Get your box.</h2>
           <p>A small first edition. Every box is labelled by hand with its own number and packed by me. Pick yours.</p>
           <p className="bw-price">{rupees(p.price)}</p>
+          <EditionStamp className="stamp-cta" />
           <Link className="bw-btn" href="/shop/blurt">Choose your number</Link>
         </div>
       </section>

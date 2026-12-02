@@ -45,15 +45,6 @@
 .fw-lead { margin: 32px 0 6px; font: 300 clamp(19px, 2vw, 26px)/1.3 "Jost", sans-serif; }
 .fw-meta { margin: 0 0 30px; color: var(--ink-2); letter-spacing: 0.06em; }
 .fw-actions { display: flex; gap: 14px; flex-wrap: wrap; }
-.squint-btn {
-  position: absolute; right: var(--pad); bottom: 28px; z-index: 3; display: inline-flex; align-items: center; gap: 10px;
-  padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(200, 164, 93, 0.5); background: rgba(8, 28, 68, 0.6); color: var(--f-gold-hi);
-  font: 400 12px "Jost", sans-serif; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none;
-}
-.squint-btn:hover { border-color: var(--f-gold); }
-.squint-eye { width: 22px; height: 12px; border: 1.5px solid currentColor; border-radius: 50% / 100% 100% 0 0; position: relative; transition: height 0.3s; }
-.squint-eye::after { content: ""; position: absolute; left: 50%; top: 3px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; translate: -50% 0; }
-.squint-btn[aria-pressed="true"] .squint-eye { height: 3px; }
 
 /* ---------- play ---------- */
 .fw-play { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.1fr); gap: 32px clamp(32px, 6vw, 96px); align-items: center; padding: clamp(72px, 10vw, 140px) var(--pad); scroll-margin-top: 40px; }
@@ -184,12 +175,10 @@
 }
 @media (max-width: 860px) {
   .fw-play, .fw-buy, .fw-extra, .fw-foil { grid-template-columns: minmax(0, 1fr); }
-  .squint-btn { position: relative; right: auto; bottom: auto; justify-self: center; }
-  .fw-hero { grid-template-columns: minmax(0, 1fr); align-content: center; text-align: center; padding-top: 28px; }
+    .fw-hero { grid-template-columns: minmax(0, 1fr); align-content: center; text-align: center; padding-top: 28px; }
   .fw-hero-text { text-align: center; order: 2; }
   .fw-mark { order: 1; width: min(78vw, 42vh); }
-  .squint-btn { order: 3; }
-  .fw-actions { justify-content: center; }
+    .fw-actions { justify-content: center; }
   .sw { height: 400vh; }
   .sw-strip { height: 40px; gap: 2px; }
 }

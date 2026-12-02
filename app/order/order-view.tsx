@@ -7,6 +7,7 @@ import EmailCode from "@/components/email-code";
 import { useSession } from "@/lib/auth";
 import { business } from "@/lib/business";
 import { getOrder, inr, longDate, statusLabel, type Order } from "@/lib/orders";
+import { downloadReceipt } from "./receipt-pdf";
 import { gameNames, getProduct, type GameId } from "../products";
 
 export default function OrderView() {
@@ -16,6 +17,8 @@ export default function OrderView() {
   const refund = params.get("refund") === "1";
   const session = useSession();
   const [order, setOrder] = useState<Order | null | undefined>(undefined);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
 
   useEffect(() => {
     if (!session || !n) return;
@@ -39,6 +42,12 @@ export default function OrderView() {
       </div>
     );
 
+  const save = async () => {
+    setSaving(true); setSaveError(false);
+    try { await downloadReceipt(order); } catch { setSaveError(true); }
+    setSaving(false);
+  };
+
   return (
     <>
       {isNew && (
@@ -59,11 +68,11 @@ export default function OrderView() {
       )}
       <Receipt order={order} />
       <p className="order-actions no-print">
-        <button type="button" className="btn" onClick={() => window.print()}>Download receipt (PDF)</button>
+        <button type="button" className="btn" disabled={saving} onClick={save}>{saving ? "Making your PDF…" : "Download receipt (PDF)"}</button>
         <Link className="btn btn-line" href="/account">All my orders</Link>
         <Link className="btn-plain" href="/shop">Back to the shop</Link>
       </p>
-      <p className="cart-note no-print">On the print screen, choose &ldquo;Save as PDF&rdquo; to keep a copy.</p>
+      {saveError && <p className="cart-note no-print" role="alert">The PDF didn&apos;t download. Try again, or use your browser&apos;s Print and choose &ldquo;Save as PDF&rdquo;.</p>}
     </>
   );
 }

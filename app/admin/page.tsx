@@ -18,8 +18,11 @@ type Order = {
   total_paise: number; tracking_url: string | null; admin_note: string | null;
   order_items: { product_id: string; box_numbers: Record<string, number> }[];
 };
-type Claim = { game: Game; number: number; order_id: string | null; note: string | null; number_not_printed: boolean };
-type BoxEvent = { id: number; action: "sold_in_person" | "marked_unsold"; remark: string | null; number_not_printed: boolean; created_at: string };
+type Claim = { game: Game; number: number; order_id: string | null; note: string | null; number_not_printed: boolean; sold_via: string | null; buyer_email: string | null };
+type BoxEvent = { id: number; action: "sold_in_person" | "marked_unsold"; remark: string | null; number_not_printed: boolean; sold_via: string | null; buyer_email: string | null; created_at: string };
+
+/** Quick picks for where a box was sold in person. */
+const SOLD_VIA = ["Sold at TTOX", "WhatsApp community", "Friend or family", "Instagram", "Pop-up or event"];
 
 const rupees = (p: number) => `₹${(p / 100).toLocaleString("en-IN")}`;
 
@@ -112,7 +115,7 @@ function Dashboard({ email }: { email: string }) {
       db.from("admins").select("email").limit(1),
       db.from("orders").select("*, order_items(product_id, box_numbers)")
         .not("status", "in", "(expired)").order("created_at", { ascending: false }).limit(200),
-      db.from("box_claims").select("game, number, order_id, note, number_not_printed"),
+      db.from("box_claims").select("game, number, order_id, note, number_not_printed, sold_via, buyer_email"),
     ]);
     setNotAdmin(!admin || admin.length === 0);
     setOrders((o as Order[]) ?? []);
@@ -221,6 +224,8 @@ function BoxSheet({ box, claim, order, onClose, onDone }: {
   box: Box; claim?: Claim; order?: Order; onClose: () => void; onDone: () => void;
 }) {
   const [note, setNote] = useState("");
+  const [via, setVia] = useState<string | null>(null);
+  const [email, setEmail] = useState("");
   const [notPrinted, setNotPrinted] = useState(false);
   const [remark, setRemark] = useState("");
   const [confirmUnsold, setConfirmUnsold] = useState(false);
@@ -232,7 +237,7 @@ function BoxSheet({ box, claim, order, onClose, onDone }: {
   const name = box.game === "blurt" ? "BLURT!" : "50 Shades of Blue";
 
   useEffect(() => {
-    supabase().from("box_events").select("id, action, remark, number_not_printed, created_at")
+    supabase().from("box_events").select("id, action, remark, number_not_printed, sold_via, buyer_email, created_at")
       .eq("game", box.game).eq("number", box.number).order("created_at", { ascending: false }).limit(10)
       .then(({ data }) => setHistory((data as BoxEvent[]) ?? []));
   }, [box.game, box.number]);
@@ -241,6 +246,7 @@ function BoxSheet({ box, claim, order, onClose, onDone }: {
     setBusy(true);
     const { data, error } = await supabase().rpc("admin_mark_sold_in_person", {
       p_game: box.game, p_number: box.number, p_note: note.trim() || null, p_force: force, p_not_printed: notPrinted,
+      p_sold_via: via, p_buyer_email: email.trim() || null,
     });
     setBusy(false);
     if (error) return setMsg(error.message);
@@ -258,6 +264,21 @@ function BoxSheet({ box, claim, order, onClose, onDone }: {
     if (error) return setMsg(error.message);
     onDone();
   };
+
+  const saleDetails = (
+    <>
+      <p className={styles.sub}>Where was it sold? (optional)</p>
+      <div className={styles.chips} role="group" aria-label="Where it was sold">
+        {SOLD_VIA.map((v) => (
+          <button key={v} type="button" className={styles.chip} aria-pressed={via === v} onClick={() => setVia(via === v ? null : v)}>{v}</button>
+        ))}
+      </div>
+      <label htmlFor="note">Remark (optional)</label>
+      <input id="note" placeholder="e.g. Priya, paid UPI" value={note} onChange={(e) => setNote(e.target.value)} />
+      <label htmlFor="buyer-email">Buyer&apos;s email (optional)</label>
+      <input id="buyer-email" type="email" inputMode="email" autoComplete="off" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+    </>
+  );
 
   const notPrintedBox = (
     <label className={styles.check}>
@@ -297,8 +318,7 @@ function BoxSheet({ box, claim, order, onClose, onDone }: {
         {state === "free" && !warnHeld && (
           <>
             <p>Available on the website.</p>
-            <label htmlFor="note">Note (optional)</label>
-            <input id="note" placeholder="e.g. Priya, game night, paid UPI" value={note} onChange={(e) => setNote(e.target.value)} />
+            {saleDetails}
             {notPrintedBox}
             <button className={styles.primary} disabled={busy} onClick={() => markSold()}>Mark sold in person</button>
           </>
@@ -307,7 +327,7 @@ function BoxSheet({ box, claim, order, onClose, onDone }: {
         {(state === "held" || warnHeld) && (
           <>
             <p className={styles.warn}>Someone is paying for this number right now. If you take it, their payment will be flagged for a refund.</p>
-            <input placeholder="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
+            {saleDetails}
             {notPrintedBox}
             <button className={styles.danger} disabled={busy} onClick={() => markSold(true)}>Take it anyway</button>
           </>
@@ -315,7 +335,8 @@ function BoxSheet({ box, claim, order, onClose, onDone }: {
 
         {state === "person" && (
           <>
-            <p>Sold in person{claim?.note ? `: ${claim.note}` : "."}</p>
+            <p>Sold in person{claim?.sold_via ? ` · ${claim.sold_via}` : ""}{claim?.note ? `: ${claim.note}` : "."}</p>
+            {claim?.buyer_email && <p className={styles.sub}>Buyer: <a href={`mailto:${claim.buyer_email}`}>{claim.buyer_email}</a></p>}
             {claim?.number_not_printed && <p className={styles.sub}>Box number not printed on this box.</p>}
             {unsoldForm}
           </>
@@ -339,8 +360,10 @@ function BoxSheet({ box, claim, order, onClose, onDone }: {
                 <li key={h.id}>
                   {new Date(h.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}:{" "}
                   {h.action === "sold_in_person" ? "sold in person" : "marked unsold"}
+                  {h.sold_via ? ` · ${h.sold_via}` : ""}
                   {h.number_not_printed ? " (number not printed)" : ""}
                   {h.remark ? `. ${h.remark}` : ""}
+                  {h.buyer_email ? ` · ${h.buyer_email}` : ""}
                 </li>
               ))}
             </ul>

@@ -36,7 +36,6 @@ export const products: Product[] = [
       { src: "/products/blurt-box.jpg", alt: "The yellow BLURT! launch-edition box with five of its cards fanned out beside it" },
       { src: "/products/blurt-fan.jpg", alt: "Six BLURT! cards fanned out on the table: First Letter, Shorter, ACHOO!, Last Letter and the card back" },
       { src: "/products/blurt-row.jpg", alt: "Five BLURT! cards laid out in a neat row, seen from above" },
-      { src: "/products/blurt-scatter.jpg", alt: "BLURT! cards scattered across the table in messy piles" },
     ],
     facts: [
       ["Players", "2 to 8"],
@@ -54,7 +53,7 @@ export const products: Product[] = [
     slug: "fifty-shades-of-blue",
     name: "50 Shades of Blue",
     tagline: "A matching game with 25 blues that are very nearly the same.",
-    price: 899,
+    price: 999,
     boxes: ["blue"],
     theme: "blue",
     no: "02",
@@ -64,7 +63,6 @@ export const products: Product[] = [
       { src: "/products/fsb-box.jpg", alt: "The navy and gold 50 Shades of Blue launch-edition box with five cards fanned out beside it" },
       { src: "/products/fsb-fan.jpg", alt: "Six 50 Shades of Blue cards fanned out, from pale blue to the gold-foiled navy back" },
       { src: "/products/fsb-row.jpg", alt: "Four shades of blue and a gold-foiled card back laid out in a row, seen from above" },
-      { src: "/products/fsb-scatter.jpg", alt: "50 Shades of Blue cards scattered across the table in messy piles" },
     ],
     facts: [
       ["Players", "2 to 5"],
@@ -82,7 +80,7 @@ export const products: Product[] = [
     slug: "both-games",
     name: "Both games",
     tagline: "BLURT! and 50 Shades of Blue together, for a little less. You pick a box number for each.",
-    price: 1299,
+    price: 1499,
     boxes: ["blurt", "blue"],
     theme: "bundle",
     no: "01 + 02",
@@ -91,7 +89,6 @@ export const products: Product[] = [
     images: [
       { src: "/products/bundle-box.jpg", alt: "The BLURT! and 50 Shades of Blue boxes side by side, with cards from both games fanned in front" },
       { src: "/products/bundle-row.jpg", alt: "A row of BLURT! cards above a row of 50 Shades of Blue cards, seen from above" },
-      { src: "/products/bundle-scatter.jpg", alt: "BLURT! cards on one side and 50 Shades of Blue cards on the other, split by a clean line" },
     ],
     facts: [
       ["Players", "2 to 8 (BLURT!), 2 to 5 (50 Shades)"],

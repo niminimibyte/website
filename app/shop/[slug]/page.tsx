@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import EditionStamp from "../../edition-stamp";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { bundleSaving, getProduct, products, rupees } from "../../products";
@@ -41,7 +42,10 @@ export default async function ProductPage({ params }: Props) {
             {rupees(p.price)}
             {p.theme === "bundle" && <span className="saving">You save {rupees(bundleSaving())}</span>}
           </p>
-          <p className="edition-line">Launch edition &middot; numbered by hand &middot; packed by me</p>
+          <div className="edition-row">
+            <EditionStamp />
+            <p>A small first run. Every box is labelled by hand with its own number and packed by me. Pick yours below.</p>
+          </div>
           <BoxPicker slug={p.slug} />
           <dl className="facts">
             {p.facts.map(([k, v]) => (

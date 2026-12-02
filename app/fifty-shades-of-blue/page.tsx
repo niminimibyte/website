@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import EditionStamp from "../edition-stamp";
 import Image from "next/image";
 import Link from "next/link";
 import ShadeMatch from "../play/shade-match";
@@ -8,7 +9,6 @@ import ScrollScene from "../fx/scroll-scene";
 import Tilt from "../fx/tilt";
 import PairMark from "./pair-mark";
 import ShadeWalk from "./shade-walk";
-import Squint from "./squint";
 import { deal, faq, goal, spirit, steps, whirlpool } from "./data";
 
 export const metadata: Metadata = {
@@ -37,7 +37,6 @@ export default function BlueWorld() {
           </div>
         </div>
         <PairMark className="fw-mark" />
-        <Squint />
       </ScrollScene>
 
       {/* ---------- play ---------- */}
@@ -124,10 +123,11 @@ export default function BlueWorld() {
           <Image src="/products/fsb-box.jpg" alt={p.images[0].alt} width={1600} height={1200} sizes="(max-width: 860px) 100vw, 50vw" />
         </Tilt>
         <div data-reveal>
-          <p className="fw-label">Launch edition · numbered 1 to {EDITION_SIZE}</p>
+          <p className="fw-label">Launch edition · only {EDITION_SIZE} boxes</p>
           <h2 id="fw-buy-title">Keep one for yourself.</h2>
           <p>A small first edition. Every box is labelled by hand with its own number and packed by me. Pick yours.</p>
           <p className="fw-price">{rupees(p.price)}</p>
+          <EditionStamp className="stamp-cta" />
           <Link className="fw-btn" href="/shop/fifty-shades-of-blue">Choose your number</Link>
         </div>
       </section>

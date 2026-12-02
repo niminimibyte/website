@@ -160,7 +160,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+/* The root carries the footer colour so iPhone overscroll at the bottom shows dark, not a white strip. */
+html { scroll-behavior: smooth; scroll-padding-top: 88px; background: #131313; overscroll-behavior-y: none; }
 body {
   margin: 0;
   overflow-x: clip;
@@ -365,7 +366,8 @@ p { margin: 0 0 1em; }
 
 .ruler { margin: 0 0 10px; }
 .ruler-name { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 4px; }
-.ruler-bars { display: flex; align-items: flex-end; height: 36px; gap: 1px; }
+.ruler-bars { display: flex; align-items: flex-end; height: 36px; gap: 1px; touch-action: pan-y; }
+@media (hover: none) { .ruler-bars { height: 56px; padding-top: 8px; } .ruler-bars button { pointer-events: none; } }
 .ruler-bars button { flex: 1; min-width: 0; padding: 0; border: 0; border-radius: 2px 2px 0 0; cursor: pointer; height: 40%; background: #cfc5b3; transition: height 0.15s, background 0.15s; }
 .ruler-bars button:nth-child(5n) { height: 55%; }
 .ruler-bars button:hover:not(:disabled) { height: 80%; background: var(--ink-2); }

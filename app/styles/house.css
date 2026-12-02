@@ -53,6 +53,7 @@
 .footer-legal a { color: #9b978f; }
 .footer-legal a:hover { color: #efece6; }
 .footer-egg { margin: 0 0 0 auto; }
+@media (hover: none) { .footer-egg { display: none; } }
 .footer-egg kbd { font: 600 13px var(--body); border: 1px solid #555; border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; color: #efece6; }
 .footer-small { margin: 0; }
 @media (max-width: 860px) {
@@ -304,3 +305,65 @@
 
 /* sign-in pages keep a sensible heading size */
 .account-signin h1 { font-size: clamp(48px, 7vw, 88px); line-height: 0.9; }
+
+/* =========================================================
+   Launch edition: the hand-numbered tag, the shop block and the pill.
+   Colours come from the zone, so the tag is house, BLURT! or 50 Shades.
+   ========================================================= */
+.stamp {
+  --stamp-ink: var(--ink); --stamp-bg: var(--paper);
+  display: inline-grid; justify-items: start; gap: 6px; margin: 0; padding: 14px 18px 12px;
+  border: 1.5px solid var(--stamp-ink); border-radius: 12px; background: var(--stamp-bg); color: var(--stamp-ink);
+  box-shadow: 4px 4px 0 var(--stamp-ink); transform: rotate(-1.5deg); line-height: 1;
+}
+.stamp-top { font: 600 11px/1 var(--body, sans-serif); letter-spacing: 0.2em; text-transform: uppercase; }
+.stamp-no { display: flex; align-items: baseline; gap: 6px; font: 650 30px/1 var(--display); }
+.stamp-blank { display: inline-block; width: 2.4em; border-bottom: 2px dashed currentColor; align-self: flex-end; margin-bottom: 4px; }
+.stamp-of { font-size: 0.55em; font-weight: 500; opacity: 0.8; }
+.stamp-foot { font-size: 13px; font-style: italic; opacity: 0.85; }
+.stamp-lg { padding: 24px 30px 20px; gap: 10px; border-width: 2px; box-shadow: 8px 8px 0 var(--stamp-ink); transform: rotate(-3deg); }
+.stamp-lg .stamp-top { font-size: 13px; }
+.stamp-lg .stamp-no { font-size: clamp(44px, 6vw, 72px); }
+.stamp-lg .stamp-foot { font-size: 16px; }
+.stamp-cta { display: grid; width: max-content; margin: 8px 0 24px; }
+
+.edition-hero {
+  display: grid; grid-template-columns: minmax(0, 1.4fr) auto; gap: 32px clamp(32px, 6vw, 96px); align-items: center;
+  margin: 32px 0 16px; padding: clamp(28px, 5vw, 56px); border-radius: 28px; background: var(--ink); color: var(--paper);
+}
+.edition-hero .eyebrow { color: inherit; opacity: 0.75; }
+.edition-hero h2 { font-size: clamp(44px, 6.5vw, 104px); line-height: 0.9; letter-spacing: -0.04em; margin: 8px 0 18px; }
+.edition-hero-copy > p:not(.eyebrow) { font-size: 19px; max-width: 34em; opacity: 0.9; }
+.edition-points { list-style: none; display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 22px 0 0; padding: 0; }
+.edition-points li { font-size: 15px; opacity: 0.9; }
+.edition-points strong { display: block; font: 650 30px/1.1 var(--display); opacity: 1; }
+.edition-hero .stamp { --stamp-ink: var(--ink); --stamp-bg: var(--paper); box-shadow: 8px 8px 0 rgba(255, 255, 255, 0.25); border-color: var(--paper); margin-right: 8px; }
+@media (max-width: 760px) { .edition-hero { grid-template-columns: minmax(0, 1fr); } .edition-hero .stamp { justify-self: start; } }
+
+.le-pill {
+  display: inline-block; margin: 2px 0 10px; padding: 5px 10px; border-radius: 999px;
+  background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+}
+.edition-row { display: flex; align-items: center; gap: 20px; margin: 4px 0 26px; }
+.edition-row p { margin: 0; font-size: 15px; color: var(--ink-2); max-width: 22em; }
+@media (max-width: 420px) { .edition-row { flex-direction: column; align-items: flex-start; } }
+
+/* zone dress */
+[data-zone="blurt"] .stamp { --stamp-bg: #fff; font-family: "Fredoka", sans-serif; }
+[data-zone="blurt"] .stamp-top { font-family: "Fredoka", sans-serif; color: var(--b-red); letter-spacing: 0.1em; }
+[data-zone="blurt"] .stamp-foot { font-style: normal; }
+[data-zone="blue"] .stamp { --stamp-ink: var(--f-gold); --stamp-bg: var(--f-deep); color: var(--ink); box-shadow: none; transform: none; border-radius: 4px; outline: 1px solid rgba(200, 164, 93, 0.4); outline-offset: 4px; }
+[data-zone="blue"] .stamp-top { color: var(--f-gold); letter-spacing: 0.3em; font-weight: 400; }
+[data-zone="blue"] .stamp-no { font-weight: 300; }
+[data-zone="blue"] .stamp-blank { border-bottom-color: var(--f-gold); }
+[data-zone="blue"] .le-pill { background: var(--f-gold); color: var(--f-night); }
+.shop-info .le-pill { display: block; width: max-content; font-size: 11px; margin: 0 0 12px; }
+@media (max-width: 760px) {
+  .edition-hero-copy > p:not(.eyebrow) { font-size: 17px; }
+  .edition-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .edition-points li { font-size: 13px; }
+  .edition-points strong { font-size: 24px; }
+  .stamp-lg { padding: 18px 22px 16px; box-shadow: 6px 6px 0 var(--stamp-ink); }
+  .stamp-lg .stamp-no { font-size: 40px; }
+  .stamp-lg .stamp-blank { width: 1.8em; }
+}

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { bundleSaving, products, rupees } from "../products";
 import { EDITION_SIZE } from "../stock";
+import EditionStamp from "../edition-stamp";
 import NumbersLeft from "./numbers-left";
 import LiveLetters from "../fx/live-letters";
 import { business } from "@/lib/business";
@@ -20,10 +21,22 @@ export default function Shop() {
         <h1><LiveLetters text="Shop" /></h1>
         <p>Two games, or both at once for {rupees(bundleSaving())} less. Free delivery anywhere in India.</p>
       </header>
-      <p className="edition-note">
-        <strong>Launch edition.</strong> A small first run: every box is labelled by hand with its own number, 1 to
-        {EDITION_SIZE}, and picked and packed by me. You choose your number.
-      </p>
+      <section className="edition-hero" aria-labelledby="edition-hero-title" data-reveal>
+        <div className="edition-hero-copy">
+          <p className="eyebrow">Only {EDITION_SIZE} of each game</p>
+          <h2 id="edition-hero-title">The launch edition.</h2>
+          <p>
+            This is the first run, and it&apos;s small. I label every box by hand with its own number, then pick and
+            pack it myself. No two boxes are the same, and once a number is gone, it&apos;s gone.
+          </p>
+          <ul className="edition-points">
+            <li><strong>{EDITION_SIZE}</strong> boxes per game</li>
+            <li><strong>1 of 1</strong> numbers, labelled by hand</li>
+            <li><strong>You</strong> choose your number</li>
+          </ul>
+        </div>
+        <EditionStamp className="stamp-lg" />
+      </section>
       <ul className="shop-list">
         {products.map((p) => (
           <li key={p.slug} className={`shop-item theme-${p.theme}`} data-reveal>
@@ -32,6 +45,7 @@ export default function Shop() {
             </Link>
             <div className="shop-info">
               <p className="eyebrow"><span className="dot" /> No. {p.no} &middot; {p.kind}</p>
+              <p className="le-pill">Launch edition &middot; {p.boxes.length > 1 ? "two numbered boxes" : `only ${EDITION_SIZE} boxes`}</p>
               <h2><Link href={`/shop/${p.slug}`}>{p.name}</Link></h2>
               <p>{p.tagline}</p>
               <p className="shop-meta">{p.meta}</p>
