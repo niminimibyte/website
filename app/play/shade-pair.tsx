@@ -22,23 +22,23 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
 function makeRound(level: number): Card[] {
   // Gap between distinct cards shrinks a little each round, but never below an easy-to-see floor.
-  let MIN = Math.max(0.05, 0.08 - level * 0.005);
+  let MIN = Math.max(0.038, 0.05 - level * 0.003);
   const base = { L: rand(0.5, 0.78), C: rand(0.1, 0.15), H: rand(232, 258) };
   const baseLab = lch(base.L, base.C, base.H);
   let chosen: { lab: Lab; css: string }[] = [];
-  for (let attempt = 0; chosen.length < 4 && attempt < 6; attempt++, MIN *= 0.92) {
-    const MAX = MIN * 2.2;
+  for (let attempt = 0; chosen.length < 4 && attempt < 6; attempt++, MIN = Math.max(0.032, MIN * 0.94)) {
+    const MAX = MIN * 1.7;
     chosen = [];
     for (let guard = 0; chosen.length < 4 && guard < 6000; guard++) {
       const c = {
-        L: Math.min(0.88, Math.max(0.38, base.L + rand(-0.15, 0.15))),
-        C: Math.max(0.05, base.C + rand(-0.06, 0.06)),
-        H: base.H + rand(-12, 12),
+        L: Math.min(0.88, Math.max(0.38, base.L + rand(-0.09, 0.09))),
+        C: Math.max(0.05, base.C + rand(-0.04, 0.04)),
+        H: base.H + rand(-8, 8),
       };
       const lab = lch(c.L, c.C, c.H);
       const d = dist(lab, baseLab);
       if (d < MIN || d > MAX) continue;
-      if (chosen.some((o) => dist(o.lab, lab) < MIN)) continue;
+      if (chosen.some((o) => dist(o.lab, lab) < MIN * 0.8)) continue;
       chosen.push({ lab, css: `oklch(${c.L.toFixed(3)} ${c.C.toFixed(3)} ${c.H.toFixed(1)})` });
     }
   }
