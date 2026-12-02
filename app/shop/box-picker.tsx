@@ -159,7 +159,14 @@ export default function BoxPicker({ slug }: { slug: string }) {
 
       <ol className={`lids${copies.length > 1 ? " lids-many" : ""}`}>
         {copies.map((c, i) => (
-          <li key={i} className="lid-row">
+          <li
+            key={i}
+            className={`lid-row${copies.length > 1 && active.copy === i ? " lid-row-active" : ""}`}
+            onPointerDown={(e) => {
+              // Clicking anywhere on a box makes it the one the ruler below edits (a lid sets its own game).
+              if (!(e.target as Element).closest(".lid")) setActive((a) => ({ copy: i, game: a.game }));
+            }}
+          >
             {copies.length > 1 && <span className="lid-index">Box {i + 1}</span>}
             <div className={pair ? "lid-pair" : "lid-one"}>
               {games.map((g) => (
@@ -279,7 +286,7 @@ function Lid(props: {
   };
 
   return (
-    <div className={`lid lid-${game}${active ? " lid-active" : ""}`} onFocusCapture={props.onFocus}>
+    <div className={`lid lid-${game}${active ? " lid-active" : ""}`} onFocusCapture={props.onFocus} onPointerDownCapture={props.onFocus}>
       {name && <span className="lid-name">{name}</span>}
       <div className="lid-face">
         <button type="button" className="lid-arrow" onClick={() => { props.onRoll(-1); setNote(null); }} aria-label="Previous free number" disabled={loading}>‹</button>

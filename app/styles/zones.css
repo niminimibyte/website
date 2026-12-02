@@ -41,7 +41,8 @@ body:has([data-zone="blurt"]) { background: #fffbf0; }
 [data-zone="blurt"] .picker { border: 2px solid var(--ink); border-radius: 20px; }
 [data-zone="blurt"] .lid { border-width: 2px; border-radius: 16px; }
 [data-zone="blurt"] .lid-number input { font-family: "Fredoka", sans-serif; font-weight: 700; }
-[data-zone="blurt"] .gallery-main, [data-zone="blurt"] .gallery-thumbs button { background: #fff3cc; }
+[data-zone="blurt"] .gallery-main, [data-zone="blurt"] .gallery-thumbs button { background: #f5f5f3; }
+[data-zone="blurt"] .gallery-main img, [data-zone="blurt"] .gallery-thumbs img { mix-blend-mode: normal; }
 [data-zone="blurt"] .product { background: radial-gradient(circle at 90% 0%, rgba(255, 204, 2, 0.35), transparent 40%); }
 [data-zone="blurt"] .ruler-bars button:is([data-state="on"], [data-state="picked"]) { background: var(--b-red); }
 [data-zone="blurt"] .ruler-key .k-on { background: var(--b-red); }

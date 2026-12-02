@@ -4,13 +4,12 @@ import Link from "next/link";
 import ShadePair from "../play/shade-pair";
 import { getProduct, rupees } from "../products";
 import { EDITION_SIZE } from "../stock";
-import PointerField from "../fx/pointer-field";
 import ScrollScene from "../fx/scroll-scene";
 import Tilt from "../fx/tilt";
-import Halo from "./halo";
+import PairMark from "./pair-mark";
 import ShadeWalk from "./shade-walk";
 import Squint from "./squint";
-import { faq, houseRules, steps } from "./data";
+import { deal, faq, goal, spirit, steps, whirlpool } from "./data";
 
 export const metadata: Metadata = {
   title: "50 Shades of Blue",
@@ -22,11 +21,8 @@ export default function BlueWorld() {
   const p = getProduct("fifty-shades-of-blue")!;
   return (
     <main className="fw">
-      {/* ---------- hero: night blue, the gold halo turns as you scroll ---------- */}
+      {/* ---------- hero: the pair from the card back, one circle follows you ---------- */}
       <ScrollScene as="section" className="fw-hero" aria-labelledby="fw-title">
-        <PointerField className="fw-halo-wrap">
-          <Halo className="fw-halo" />
-        </PointerField>
         <div className="fw-hero-text">
           <p className="fw-kicker">No. 02 · A colour game by Noisy Moves</p>
           <h1 id="fw-title" className="fw-title">
@@ -40,6 +36,7 @@ export default function BlueWorld() {
             <Link className="fw-btn fw-btn-ghost" href="/shop/fifty-shades-of-blue">Buy it · {rupees(p.price)}</Link>
           </div>
         </div>
+        <PairMark className="fw-mark" />
         <Squint />
       </ScrollScene>
 
@@ -48,7 +45,7 @@ export default function BlueWorld() {
         <div className="fw-play-copy" data-reveal>
           <p className="fw-label">Play a round</p>
           <h2 id="fw-play-title">Find the pair</h2>
-          <p>Six blues, almost the same. Exactly two match. Your eyes will lie to you.</p>
+          <p>Six cards from the real deck, and two of them are the same shade. Tap the pair. The code names on the back will tell you if you were right.</p>
         </div>
         <div className="fw-play-box" data-reveal>
           <ShadePair />
@@ -60,29 +57,48 @@ export default function BlueWorld() {
 
       {/* ---------- how to play ---------- */}
       <section id="how-to-play" className="fw-how" aria-labelledby="fw-how-title">
-        <header data-reveal>
-          <p className="fw-label">How to play</p>
-          <h2 id="fw-how-title">Swap, squint, call a pair.</h2>
+        <header className="fw-how-head" data-reveal>
+          <p className="fw-label">How to play · 2 to 5 players</p>
+          <h2 id="fw-how-title">Sounds easy. Your eyes will disagree.</h2>
+          <p className="fw-goal">{goal}</p>
         </header>
+
         <ol className="fw-steps">
-          {steps.map(([title, text], i) => (
-            <li key={title} data-reveal style={{ ["--i" as string]: i }}>
-              <span className="fw-step-no" aria-hidden="true">{["I", "II", "III", "IV"][i]}</span>
-              <h3>{title}</h3>
-              <p>{text}</p>
+          {steps.map((st, i) => (
+            <li key={st.title} data-reveal style={{ ["--i" as string]: i }}>
+              <span className="fw-step-no" aria-hidden="true">{["I", "II", "III", "IV", "V"][i]}</span>
+              <h3>{st.title}</h3>
+              {st.lines.map((l) => <p key={l}>{l}</p>)}
+              {i === 0 && (
+                <table className="fw-deal">
+                  <caption className="sr-only">Cards dealt to each player</caption>
+                  <tbody>
+                    <tr><th scope="row">Players</th>{deal.map(([n]) => <td key={n}>{n}</td>)}</tr>
+                    <tr><th scope="row">Cards each</th>{deal.map(([n, c]) => <td key={n}>{c}</td>)}</tr>
+                  </tbody>
+                </table>
+              )}
             </li>
           ))}
         </ol>
 
+        <div className="fw-whirl" data-reveal>
+          <span className="fw-whirl-mark" aria-hidden="true" />
+          <div>
+            <h3>The whirlpool</h3>
+            <p>{whirlpool}</p>
+          </div>
+        </div>
+
         <div className="fw-foil">
           <Tilt className="fw-foil-card" max={16}>
-            <Image src="/cards/fsb-back.png" alt="The gold-foiled back of a 50 Shades of Blue card, showing the shade name Storm" width={210} height={332} />
+            <Image src="/cards/fsb-back.png" alt="The gold-foiled back of a 50 Shades of Blue card, showing the code name Storm" width={210} height={332} />
           </Tilt>
           <div data-reveal>
-            <h3>The back is the answer key</h3>
+            <h3>The back settles it</h3>
             <p>
-              Every card has the same gold-foiled back, with the name of its shade printed small in the corner. You only
-              turn a card over when you call a pair, so nobody can cheat by peeking.
+              Every card carries a code name on its gold-foiled back. When someone challenges a pair, flip both cards.
+              Same name, same shade. No arguing.
             </p>
             <p className="fw-small">Tilt the card. Foil does that.</p>
           </div>
@@ -90,8 +106,10 @@ export default function BlueWorld() {
 
         <div className="fw-extra">
           <div data-reveal>
-            <h3>House rules we like</h3>
-            <ul>{houseRules.map(([k, v]) => <li key={k}><strong>{k}:</strong> {v}</li>)}</ul>
+            <h3>Spirit of the game</h3>
+            <p className="fw-spirit-lede">Sharp eyes win. Sneaky hands don&apos;t.</p>
+            <ul className="fw-do">{spirit.do.map((x) => <li key={x}>{x}</li>)}</ul>
+            <ul className="fw-dont">{spirit.dont.map((x) => <li key={x}>{x}</li>)}</ul>
           </div>
           <div data-reveal>
             <h3>Questions people ask</h3>

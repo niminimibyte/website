@@ -1,104 +1,82 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { shades } from "../shades";
 
 /**
- * Find the pair: six blues, exactly two identical. Pick two; the second card slides onto the first
- * to compare. Wrong? One more try. Still wrong? The real pair slides together before the next six.
- *
- * Colours are made in OKLab (a space where equal distances look equally different), so every decoy is
- * guaranteed to be at least MIN apart from the pair and from each other: close, but never a lookalike.
+ * Find the pair, played with the real deck. Six cards lie face up in the pool: two of one shade,
+ * and four of its closest neighbours from the 25 in the box. Tap two. Both flip over, and the
+ * code names on the gold backs settle it, exactly like a challenge in the real game.
+ * Wrong? One more try. Still wrong? The real pair turns over before the next pool.
  */
 
-type Card = { id: number; css: string; twin: boolean };
-type Phase = "pick" | "stack" | "retry" | "won" | "answer";
-type Lab = [number, number, number];
+type Card = { key: string; name: string; hex: string; twin: boolean; tilt: number };
+type Phase = "pick" | "reveal" | "retry" | "won" | "answer";
 
 const TRIES = 2;
 
-const lch = (L: number, C: number, H: number): Lab => [L, C * Math.cos((H * Math.PI) / 180), C * Math.sin((H * Math.PI) / 180)];
-const dist = (a: Lab, b: Lab) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-const rand = (a: number, b: number) => a + Math.random() * (b - a);
+// Perceptual distance between two shades (OKLab), so "closest neighbours" means what your eyes think.
+const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const oklab = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => lin(parseInt(hex.slice(i, i + 2), 16) / 255));
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+};
+const LAB = Object.fromEntries(shades.map(([n, h]) => [n, oklab(h)]));
+const dist = (a: string, b: string) => Math.hypot(...LAB[a].map((v, i) => v - LAB[b][i]));
 
-function makeRound(level: number): Card[] {
-  // Gap between distinct cards shrinks a little each round, but never below an easy-to-see floor.
-  let MIN = Math.max(0.038, 0.05 - level * 0.003);
-  const base = { L: rand(0.5, 0.78), C: rand(0.1, 0.15), H: rand(232, 258) };
-  const baseLab = lch(base.L, base.C, base.H);
-  let chosen: { lab: Lab; css: string }[] = [];
-  for (let attempt = 0; chosen.length < 4 && attempt < 6; attempt++, MIN = Math.max(0.032, MIN * 0.94)) {
-    const MAX = MIN * 1.7;
-    chosen = [];
-    for (let guard = 0; chosen.length < 4 && guard < 6000; guard++) {
-      const c = {
-        L: Math.min(0.88, Math.max(0.38, base.L + rand(-0.09, 0.09))),
-        C: Math.max(0.05, base.C + rand(-0.04, 0.04)),
-        H: base.H + rand(-8, 8),
-      };
-      const lab = lch(c.L, c.C, c.H);
-      const d = dist(lab, baseLab);
-      if (d < MIN || d > MAX) continue;
-      if (chosen.some((o) => dist(o.lab, lab) < MIN * 0.8)) continue;
-      chosen.push({ lab, css: `oklch(${c.L.toFixed(3)} ${c.C.toFixed(3)} ${c.H.toFixed(1)})` });
-    }
-  }
-  const baseCss = `oklch(${base.L.toFixed(3)} ${base.C.toFixed(3)} ${base.H.toFixed(1)})`;
-  const cards: Card[] = [
-    { id: 0, css: baseCss, twin: true },
-    { id: 1, css: baseCss, twin: true },
-    ...chosen.map((c, i) => ({ id: i + 2, css: c.css, twin: false })),
-  ];
-  for (let i = cards.length - 1; i > 0; i--) {
+const shuffle = <T,>(list: T[]) => {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [cards[i], cards[j]] = [cards[j], cards[i]];
+    [a[i], a[j]] = [a[j], a[i]];
   }
-  return cards;
+  return a;
+};
+
+function makePool(level: number, round: number): Card[] {
+  const [name, hex] = shades[Math.floor(Math.random() * shades.length)];
+  // The better you get, the closer the neighbours.
+  const near = shades.filter(([n]) => n !== name).sort((a, b) => dist(name, a[0]) - dist(name, b[0])).slice(0, Math.max(4, 8 - level));
+  const decoys = shuffle(near).slice(0, 4);
+  const cards = [[name, hex], [name, hex], ...decoys].map(([n, h], i) => ({
+    key: `${round}-${i}`, name: n, hex: h, twin: n === name, tilt: Math.round((Math.random() * 2 - 1) * 40) / 10,
+  }));
+  return shuffle(cards);
 }
 
 export default function ShadePair() {
+  const [round, setRound] = useState(0);
   const [cards, setCards] = useState<Card[] | null>(null);
-  const [deal, setDeal] = useState(0);
-  const [picked, setPicked] = useState<number[]>([]);
-  const [stack, setStack] = useState<number[]>([]); // the two cards being slid together
+  const [picked, setPicked] = useState<string[]>([]);
   const [phase, setPhase] = useState<Phase>("pick");
   const [triesLeft, setTriesLeft] = useState(TRIES);
   const [score, setScore] = useState({ right: 0, played: 0 });
-  const [shift, setShift] = useState<{ x: number; y: number } | null>(null);
-  const refs = useRef<Record<number, HTMLButtonElement | null>>({});
 
   // Deal on the client only, so the server and browser agree on the first render.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- first deal happens after mount
-    setCards(makeRound(0));
+    setCards(makePool(0, 0));
   }, []);
 
-  const isPair = (ids: number[]) => !!cards && ids.length === 2 && ids.every((id) => cards.find((c) => c.id === id)?.twin);
+  const byKey = (k: string) => cards?.find((c) => c.key === k);
+  const [a, b] = picked.map(byKey);
+  const match = !!a && !!b && a.name === b.name;
 
-  const choose = (id: number) => {
-    if (phase !== "pick" || picked.includes(id)) return;
-    const next = [...picked, id];
+  const choose = (key: string) => {
+    if (phase !== "pick" || picked.includes(key)) return;
+    const next = [...picked, key];
     setPicked(next);
-    if (next.length === 2) {
-      setStack(next);
-      setPhase("stack");
-    }
+    if (next.length === 2) setPhase("reveal");
   };
 
-  // Slide the second card of `stack` onto the first.
-  useLayoutEffect(() => {
-    if (stack.length < 2) return;
-    const a = refs.current[stack[0]]?.getBoundingClientRect();
-    const b = refs.current[stack[1]]?.getBoundingClientRect();
-    if (!a || !b) return;
-    setShift({ x: a.left - b.left + a.width * 0.38, y: a.top - b.top + 10 });
-  }, [stack]);
-
-  // After the slide, decide what happens.
+  // Both picked cards turn over; the code names decide.
   useEffect(() => {
-    if (phase !== "stack") return;
-    const hit = isPair(stack);
+    if (phase !== "reveal") return;
     const t = setTimeout(() => {
-      if (hit) {
+      if (match) {
         setPhase("won");
         setScore((s) => ({ right: s.right + 1, played: s.played + 1 }));
       } else if (triesLeft > 1) {
@@ -109,92 +87,88 @@ export default function ShadePair() {
         setPhase("answer");
         setScore((s) => ({ ...s, played: s.played + 1 }));
       }
-    }, 750);
+    }, 900);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per slide
-  }, [phase, stack]);
+  }, [phase, match, triesLeft]);
 
-  // Wrong guess with a try left: show "Not the same", then put the cards back.
+  // Wrong with a try left: let them read the names, then turn the cards back.
   useEffect(() => {
     if (phase !== "retry") return;
-    const t = setTimeout(() => {
-      setStack([]);
-      setShift(null);
-      setPicked([]);
-      setPhase("pick");
-    }, 1300);
+    const t = setTimeout(() => { setPicked([]); setPhase("pick"); }, 1800);
     return () => clearTimeout(t);
   }, [phase]);
 
-  // Out of tries: after a beat, slide the real pair together.
-  useEffect(() => {
-    if (phase !== "answer" || !cards) return;
-    const t = setTimeout(() => {
-      setShift(null);
-      setStack(cards.filter((c) => c.twin).map((c) => c.id));
-    }, 1100);
-    return () => clearTimeout(t);
-  }, [phase, cards]);
-
   const next = () => {
-    setCards(makeRound(score.right));
-    setDeal((d) => d + 1);
+    const r = round + 1;
+    setRound(r);
+    setCards(makePool(score.right, r));
     setPicked([]);
-    setStack([]);
-    setShift(null);
     setTriesLeft(TRIES);
     setPhase("pick");
   };
 
-  const answerShown = phase === "answer" && stack.length === 2 && isPair(stack);
+  const shown = (c: Card) =>
+    (picked.includes(c.key) && phase !== "pick") || (phase === "answer" && c.twin);
   const message =
     phase === "pick"
       ? picked.length === 0
-        ? triesLeft < TRIES ? "One more try. Which two match?" : "Two of these six are the same blue. Tap them."
-        : "Now tap its twin."
-      : phase === "stack"
-        ? "Let’s see…"
+        ? triesLeft < TRIES ? "One more try." : "Two of these are exactly the same blue."
+        : "And its twin?"
+      : phase === "reveal"
+        ? "Turning them over…"
         : phase === "won"
-          ? "Same shade. Good eyes."
+          ? `${a!.name} and ${b!.name}. A pair.`
           : phase === "retry"
-            ? "Not the same. Have another go."
-            : answerShown
-              ? "These two were the pair."
-              : "Not the same either.";
+            ? `${a!.name} and ${b!.name}. Not a pair.`
+            : `The pair was ${cards!.find((c) => c.twin)!.name}.`;
 
   return (
-    <div className={`sp sp-${phase}`}>
-      <p className="sp-ask" aria-live="polite">{message}</p>
-      <div className="sp-grid">
-        {cards?.map((c) => {
-          const moving = stack[1] === c.id && shift && phase !== "pick";
-          const inStack = stack.includes(c.id);
-          const faded = phase !== "pick" && !inStack;
+    <div className={`fp fp-${phase}`}>
+      <div className="fp-head">
+        <p className="fp-ask" aria-live="polite" key={message}>{message}</p>
+        <p className="fp-score">
+          <span>Pairs</span> <strong>{score.right}</strong><i>/</i>{score.played}
+          <span className="fp-tries" aria-label={`${triesLeft} ${triesLeft === 1 ? "try" : "tries"} left`}>
+            {Array.from({ length: TRIES }, (_, i) => <b key={i} data-on={i < triesLeft ? "" : undefined} />)}
+          </span>
+        </p>
+      </div>
+
+      <div className="fp-pool">
+        {cards?.map((c, i) => {
+          const flipped = shown(c);
+          const sel = picked.includes(c.key);
           return (
             <button
-              key={`${deal}-${c.id}`}
-              ref={(el) => { refs.current[c.id] = el; }}
+              key={c.key}
               type="button"
-              className={`sp-card${picked.includes(c.id) || inStack ? " sp-picked" : ""}${faded ? " sp-fade" : ""}`}
-              style={{ background: c.css, transform: moving ? `translate(${shift!.x}px, ${shift!.y}px) rotate(4deg)` : undefined, zIndex: moving ? 3 : undefined }}
-              onClick={() => choose(c.id)}
-              aria-label={`Shade card ${c.id + 1}`}
-              aria-pressed={picked.includes(c.id)}
+              className={`fp-card${sel ? " is-picked" : ""}${flipped ? " is-flipped" : ""}${phase === "won" && c.twin ? " is-pair" : ""}${phase === "answer" && c.twin ? " is-pair" : ""}`}
+              style={{ ["--tilt" as string]: `${c.tilt}deg`, ["--i" as string]: i }}
+              onClick={() => choose(c.key)}
+              aria-pressed={sel}
+              aria-label={flipped ? `Card ${i + 1}: ${c.name}` : `Card ${i + 1}`}
+              disabled={phase !== "pick" && !sel}
             >
-              <span className="sp-ring" aria-hidden="true" />
+              <span className="fp-inner">
+                <span className="fp-face" style={{ background: c.hex }} />
+                <span className="fp-back">
+                  <svg viewBox="0 0 60 60" aria-hidden="true">
+                    <circle cx="30" cy="30" r="27" className="fp-dots" />
+                    <circle cx="30" cy="30" r="22" />
+                    <circle cx="30" cy="25" r="8" />
+                    <circle cx="30" cy="35" r="8" />
+                  </svg>
+                  <span className="fp-name">{c.name}</span>
+                </span>
+              </span>
             </button>
           );
         })}
-        {(phase === "won" || phase === "retry" || answerShown) && (
-          <span className={`sp-verdict ${phase === "retry" ? "no" : "yes"}`}>{phase === "retry" ? "Not the same" : answerShown ? "The pair" : "Same"}</span>
-        )}
       </div>
-      <div className="sp-foot">
-        <p className="bm-score">
-          Pairs found <strong>{score.right}</strong> of <strong>{score.played}</strong>
-          {phase === "pick" && <span> · {triesLeft} {triesLeft === 1 ? "try" : "tries"} left</span>}
-        </p>
-        {(phase === "won" || answerShown) && <button type="button" className="btn" onClick={next}>Next six</button>}
+
+      <div className="fp-foot">
+        <p className="fp-note">The real deck: every shade here is one of the 25 in the box.</p>
+        {(phase === "won" || phase === "answer") && <button type="button" className="fw-btn" onClick={next}>Next pool</button>}
       </div>
     </div>
   );

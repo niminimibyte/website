@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { finePointer, pointer, useMotionOk } from "../fx/use-motion-ok";
 
 /**
- * A tiny BLURT! game: ten cards in a row. Each card shows a word and a rule; type a word that fits
+ * A tiny BLURT! game, hosted by the face's eyes: ten words in a row. Each card shows a word and a rule; type a word that fits
  * before the timer runs out. A miss just says "Wrong!" and deals the next card. Three misses in a row bring up
  * a short "how to play" for the card that was missed. The score shows at the end.
  */
@@ -20,14 +20,14 @@ const WORDS = [
 ];
 
 type RuleId = "first" | "last" | "shorter" | "longer" | "rhyme" | "achoo";
-type Rule = { id: RuleId; title: string; art?: string; tone?: string };
+type Rule = { id: RuleId; title: string; tone: string };
 const RULES: Rule[] = [
-  { id: "first", title: "First letter", art: "/cards/blurt-first.png" },
-  { id: "last", title: "Last letter", art: "/cards/blurt-last.png" },
-  { id: "shorter", title: "Shorter", art: "/cards/blurt-shorter.png" },
-  { id: "longer", title: "Longer", tone: "#ffb36b" },
-  { id: "rhyme", title: "Rhyme", tone: "#f2a7d0" },
-  { id: "achoo", title: "ACHOO!", art: "/cards/blurt-achoo.png" },
+  { id: "first", title: "First letter", tone: "green" },
+  { id: "last", title: "Last letter", tone: "red" },
+  { id: "shorter", title: "Shorter", tone: "blue" },
+  { id: "longer", title: "Longer", tone: "pink" },
+  { id: "rhyme", title: "Rhyme", tone: "yellow" },
+  { id: "achoo", title: "ACHOO!", tone: "dark" },
 ];
 const WEIGHTS: Record<RuleId, number> = { first: 3, last: 3, shorter: 2, longer: 2, rhyme: 2, achoo: 1 };
 const dealRule = () => {
@@ -97,6 +97,7 @@ export default function BlurtMini() {
   const [streak, setStreak] = useState(0);
   const [missedCard, setMissedCard] = useState<{ rule: Rule; word: string } | null>(null);
   const [best, setBest] = useState(0);
+  const [results, setResults] = useState<("right" | "wrong")[]>([]);
   const start = useRef(0);
   const raf = useRef(0);
   const input = useRef<HTMLInputElement>(null);
@@ -129,6 +130,7 @@ export default function BlurtMini() {
     setLate(timedOut);
     setMissedCard({ rule, word });
     setStreak((n) => n + 1);
+    setResults((r) => [...r, "wrong"]);
     setPhase("wrong");
   }, [rule, word]);
 
@@ -179,110 +181,149 @@ export default function BlurtMini() {
     if (check(rule, word, answer)) return missed(false);
     cancelAnimationFrame(raf.current);
     setScore((s) => s + 1);
+    setResults((r) => [...r, "right"]);
     setStreak(0);
     setPhase("right");
   };
 
   const begin = () => {
+    setResults([]);
     setScore(0);
     setStreak(0);
     deal(0);
   };
 
   const pct = Math.max(0, left / seconds);
-  const showCard = phase !== "idle";
+  const mood = phase === "right" ? "happy" : phase === "wrong" ? "shocked" : phase === "done" ? (score >= 5 ? "happy" : "shocked") : phase === "live" && pct < 0.35 ? "worried" : "calm";
+  const inPlay = phase === "live" || phase === "right" || phase === "wrong";
 
   return (
-    <div className={`bm bm-${phase}`}>
-      <div className="bm-table">
-        <div className="bm-top">
-          <div className="bm-word">
-            <span className="bm-label">The word is</span>
-            <strong key={word}>{phase === "idle" ? "SMART" : word}</strong>
-          </div>
-          <div className="bm-toggle" role="group" aria-label="Timer">
-            {([3, 5] as const).map((s) => (
-              <button key={s} type="button" aria-pressed={seconds === s} onClick={() => setSeconds(s)} disabled={phase === "live"}>{s}s</button>
-            ))}
-          </div>
+    <div className={`bg bg-${phase}`} data-mood={mood}>
+      <div className="bg-top">
+        <ol className="bg-pips" aria-label={`Card ${Math.min(card + (phase === "idle" ? 0 : 1), ROUND)} of ${ROUND}`}>
+          {Array.from({ length: ROUND }, (_, i) => (
+            <li key={i} data-state={results[i] ?? (i === card && inPlay ? "now" : "todo")} />
+          ))}
+        </ol>
+        <div className="bg-toggle" role="group" aria-label="Timer">
+          {([5, 3] as const).map((s) => (
+            <button key={s} type="button" aria-pressed={seconds === s} onClick={() => setSeconds(s)} disabled={phase === "live"}>{s} sec</button>
+          ))}
         </div>
+      </div>
 
-        <div className="bm-cards">
-          <span className="bm-deck" aria-hidden="true">
-            <Image src="/cards/blurt-back.png" alt="" width={210} height={332} />
-          </span>
-          <div className="bm-card" key={card + (showCard ? 100 : 0)}>
-            {!showCard || phase === "done" ? (
-              <Image src="/cards/blurt-back.png" alt="A face-down BLURT! card" width={210} height={332} />
-            ) : rule.art ? (
-              <Image src={rule.art} alt={`${rule.title} card`} width={210} height={332} />
-            ) : (
-              <span className="bm-css-card" style={{ ["--tone" as string]: rule.tone }}><b>{rule.title.toUpperCase()}</b><i aria-hidden="true" /></span>
+      <div className="bg-stage">
+        <Eyes mood={mood} />
+
+        {phase === "idle" && (
+          <div className="bg-intro">
+            <p className="bg-big">Ready?</p>
+            <p>Ten words. Each comes with a rule. Type a word that fits before the bar runs out.</p>
+            <button type="button" className="bg-btn" onClick={begin}>Deal me in</button>
+          </div>
+        )}
+
+        {inPlay && (
+          <div className="bg-round" aria-live="polite">
+            <p className="bg-label">The word is</p>
+            <p className="bg-word" key={word}>{word}</p>
+            <p className={`bg-rule t-${rule.tone}`} key={`r${card}`}>
+              <span className="bg-rule-name">{rule.title}</span>
+              <span className="bg-rule-ask">{ask(rule, word)}</span>
+            </p>
+            {phase !== "live" && (
+              <p className={`bg-stamp ${phase === "right" ? "ok" : "no"}`}>{phase === "right" ? "YES!" : late ? "TOO SLOW!" : "NOPE!"}</p>
             )}
           </div>
-        </div>
+        )}
 
-        <div className="bm-ask" aria-live="polite">
-          {phase === "idle" && <p>Ten cards. Each one has a rule: type a word that fits before the timer runs out.</p>}
-          {(phase === "live" || phase === "right") && <p className="bm-rule">{ask(rule, word)}</p>}
-          {phase === "wrong" && <p className="bm-miss">{late ? "Time’s up!" : "Wrong!"}</p>}
-          {phase === "done" && (
-            <div className="bm-final">
-              <p className="bm-final-score"><strong>{score}</strong> / {ROUND}</p>
-              <p className="bm-rule">{score >= 8 ? "Proper BLURT! reflexes." : score >= 5 ? "Not bad at all." : "Warm-up round. Go again."}{score > 0 && score >= best ? " That’s your best yet." : ""}</p>
-            </div>
-          )}
-        </div>
-
-        <form className="bm-controls" onSubmit={submit}>
-          <span className="bm-timer" style={{ ["--p" as string]: phase === "live" ? pct : 1 }} aria-label={`${Math.ceil(left)} seconds left`}>
-            <span>{phase === "live" ? Math.ceil(left) : seconds}</span>
-          </span>
-          {(phase === "live" || phase === "right" || phase === "wrong") ? (
-            <>
-              <input
-                ref={input}
-                className="bm-input"
-                value={answer}
-                onChange={(e) => setAnswer(e.target.value)}
-                placeholder="Your word"
-                aria-label="Your word"
-                autoComplete="off"
-                autoCapitalize="characters"
-                spellCheck={false}
-                readOnly={phase !== "live"}
-              />
-              <button type="submit" className="btn bm-go" disabled={phase !== "live"}>{phase === "right" ? "✓" : "Go"}</button>
-            </>
-          ) : phase === "done" ? (
-            <button type="button" className="btn" onClick={begin}>Play again</button>
-          ) : phase === "idle" ? (
-            <button type="button" className="btn" onClick={begin}>Deal ten cards</button>
-          ) : null}
-        </form>
-
-        {phase === "help" && missedCard && (() => {
-          const h = howTo(missedCard.rule, missedCard.word);
-          return (
-            <div className="bm-cover" role="dialog" aria-label="How to play">
-              <button type="button" className="bm-x" aria-label="Close and keep playing" onClick={keepGoing}>×</button>
-              <div className="bm-cover-body">
-                <p className="bm-cover-title">Tricky run. Here’s how it works.</p>
-                <p>A word is on the table. The card says how your word has to follow it. Type it before the {seconds}-second timer runs out.</p>
-                <p><strong>{missedCard.rule.title}:</strong> {h.how}</p>
-                <p className="bm-eg">{h.eg}</p>
-                <div className="bm-cover-actions">
-                  <button type="button" className="btn" onClick={keepGoing}>Keep playing</button>
-                  {seconds === 3 && <button type="button" className="text-link bm-link" onClick={() => { setSeconds(5); keepGoing(); }}>Switch to 5 seconds</button>}
-                </div>
-              </div>
-            </div>
-          );
-        })()}
+        {phase === "done" && (
+          <div className="bg-intro">
+            <p className="bg-big"><span>{score}</span>/{ROUND}</p>
+            <p>{score >= 8 ? "Proper BLURT! reflexes." : score >= 5 ? "Not bad at all." : "Warm-up round. Go again."}{score > 0 && score >= best ? " That’s your best yet." : ` Your best is ${best}.`}</p>
+            <button type="button" className="bg-btn" onClick={begin}>Play again</button>
+          </div>
+        )}
       </div>
-      <p className="bm-score">
-        Card <strong>{Math.min(card + (phase === "idle" ? 0 : 1), ROUND)}</strong> of {ROUND} <span aria-hidden="true">·</span> Score <strong>{score}</strong> <span aria-hidden="true">·</span> Best <strong>{best}</strong>
-      </p>
+
+      {inPlay && (
+        <form className="bg-say" onSubmit={submit}>
+          <input
+            ref={input}
+            value={answer}
+            onChange={(e) => setAnswer(e.target.value)}
+            placeholder="type your word…"
+            aria-label="Your word"
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            readOnly={phase !== "live"}
+          />
+          <button type="submit" disabled={phase !== "live"}>BLURT!</button>
+        </form>
+      )}
+
+      <div className="bg-timer" aria-hidden="true"><i style={{ ["--p" as string]: phase === "live" ? pct : phase === "idle" || phase === "done" ? 1 : 0 }} /></div>
+      <p className="sr-only" aria-live="off">{phase === "live" ? `${Math.ceil(left)} seconds left` : ""}</p>
+
+      {phase === "help" && missedCard && (() => {
+        const h = howTo(missedCard.rule, missedCard.word);
+        return (
+          <div className="bg-cover" role="dialog" aria-label="How to play">
+            <button type="button" className="bg-x" aria-label="Close and keep playing" onClick={keepGoing}>×</button>
+            <p className="bg-cover-title">Tricky run. Here’s the trick.</p>
+            <p>A word is on the table. The rule says how your word has to follow it. Beat the bar.</p>
+            <p><strong>{missedCard.rule.title}:</strong> {h.how}</p>
+            <p className="bg-eg">{h.eg}</p>
+            <div className="bg-cover-actions">
+              <button type="button" className="bg-btn" onClick={keepGoing}>Keep playing</button>
+              {seconds === 3 && <button type="button" className="bg-link" onClick={() => { setSeconds(5); keepGoing(); }}>Switch to 5 seconds</button>}
+            </div>
+          </div>
+        );
+      })()}
     </div>
+  );
+}
+
+/** The eyes from the BLURT! face, hosting the game: they follow you and react to every answer. */
+function Eyes({ mood }: { mood: string }) {
+  const ref = useRef<SVGSVGElement>(null);
+  const motionOk = useMotionOk();
+  useEffect(() => {
+    const svg = ref.current;
+    if (!svg || !motionOk) return;
+    const pupils = Array.from(svg.querySelectorAll<SVGGElement>("[data-pupil]"));
+    let raf = 0;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      if (!finePointer() || !pointer.active) return;
+      pupils.forEach((p) => {
+        const eye = p.parentElement!.querySelector("circle")!.getBoundingClientRect();
+        const dx = pointer.x - (eye.left + eye.width / 2), dy = pointer.y - (eye.top + eye.height / 2);
+        const d = Math.hypot(dx, dy) || 1, m = Math.min(9, d / 20);
+        p.setAttribute("transform", `translate(${((dx / d) * m).toFixed(1)} ${((dy / d) * m).toFixed(1)})`);
+      });
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [motionOk]);
+  return (
+    <svg ref={ref} className="bg-eyes" data-mood={mood} viewBox="0 0 220 100" aria-hidden="true">
+      {[55, 165].map((cx) => (
+        <g key={cx}>
+          {[-36, -12, 12, 36].map((a) => (
+            <line key={a} className="bg-lash" x1={cx + Math.sin((a * Math.PI) / 180) * 36} y1={58 - Math.cos((a * Math.PI) / 180) * 36} x2={cx + Math.sin((a * Math.PI) / 180) * 46} y2={58 - Math.cos((a * Math.PI) / 180) * 46} />
+          ))}
+          <g className="bg-ball" style={{ transformOrigin: `${cx}px 60px` }}>
+            <circle cx={cx} cy={60} r={27} className="bg-white" />
+            <g data-pupil="">
+              <circle cx={cx} cy={60} r={13} className="bg-iris" />
+              <circle cx={cx + 4} cy={56} r={3.5} className="bg-glint" />
+            </g>
+          </g>
+        </g>
+      ))}
+    </svg>
   );
 }

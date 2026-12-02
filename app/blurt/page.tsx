@@ -8,20 +8,22 @@ import PointerField from "../fx/pointer-field";
 import ScrollScene from "../fx/scroll-scene";
 import Tilt from "../fx/tilt";
 import BlurtFace from "./face";
-import { blurtCards, chain, faq, houseRules, steps } from "./data";
+import { chain, faq, houseRules, steps } from "./data";
 
 export const metadata: Metadata = {
   title: "BLURT!",
-  description: "BLURT! is a fast word game: say the next word before you've thought about it. Play a round, learn the rules, meet every card.",
+  description: "BLURT! is a fast word game: say the next word before you've thought about it. Play a round and learn the rules.",
   openGraph: { title: "BLURT! | Noisy Moves", images: ["/products/blurt-box.jpg"] },
 };
 
-const floaters = [
-  { src: "/cards/blurt-first.png", alt: "", cls: "f1" },
-  { src: "/cards/blurt-achoo.png", alt: "", cls: "f2" },
-  { src: "/cards/blurt-last.png", alt: "", cls: "f3" },
-  { src: "/cards/blurt-shorter.png", alt: "", cls: "f4" },
-  { src: "/cards/blurt-back.png", alt: "", cls: "f5" },
+// Things people blurt mid-round. Deliberately not the cards: the deck stays a surprise for the box.
+const blurts = [
+  { word: "UMM…", cls: "f1", tone: "cream" },
+  { word: "BANANA!", cls: "f2", tone: "red" },
+  { word: "WAIT, WAIT", cls: "f3", tone: "blue" },
+  { word: "AUNTY!", cls: "f4", tone: "pink" },
+  { word: "MONSOON!", cls: "f5", tone: "green" },
+  { word: "that counts!", cls: "f6", tone: "cream" },
 ];
 
 export default function BlurtWorld() {
@@ -31,10 +33,8 @@ export default function BlurtWorld() {
       {/* ---------- hero: loud yellow, the face watches you ---------- */}
       <PointerField as="section" className="bw-hero">
         <div className="bw-floaters" aria-hidden="true">
-          {floaters.map((f) => (
-            <span key={f.cls} className={`bw-float ${f.cls}`}>
-              <Image src={f.src} alt={f.alt} width={210} height={332} priority />
-            </span>
+          {blurts.map((b) => (
+            <span key={b.cls} className={`bw-float bw-bubble ${b.cls} t-${b.tone}`}>{b.word}</span>
           ))}
         </div>
         <p className="bw-kicker">No. 01 · A word game by Noisy Moves</p>
@@ -71,7 +71,7 @@ export default function BlurtWorld() {
         <div className="bw-play-copy" data-reveal>
           <p className="bw-label">Play a round</p>
           <h2 id="bw-play-title">BLURT! against the clock</h2>
-          <p>Ten cards, one word at a time. Type a word that fits the card before the timer runs out. Pick 5 seconds, or 3 if you&apos;re brave.</p>
+          <p>Ten words, each with a rule. Type a word that fits before the bar runs out. Pick 5 seconds, or 3 if you&apos;re brave. The eyes are watching.</p>
         </div>
         <div className="bw-play-box" data-reveal>
           <BlurtMini />
@@ -94,23 +94,10 @@ export default function BlurtWorld() {
           ))}
         </ol>
 
-        <h3 className="bw-sub" data-reveal>Every card</h3>
-        <ul className="bw-cards">
-          {blurtCards.map((c, i) => (
-            <li key={c.name} data-reveal style={{ ["--i" as string]: i % 4 }}>
-              <Tilt className="bw-card" max={12}>
-                {c.art ? (
-                  <Image src={c.art} alt={`The ${c.name} card`} width={210} height={332} />
-                ) : (
-                  <span className="bm-css-card" style={{ ["--tone" as string]: c.tone }} role="img" aria-label={`The ${c.name} card`}><b>{c.name.toUpperCase()}</b><i aria-hidden="true" /></span>
-                )}
-              </Tilt>
-              <h4>{c.name}</h4>
-              <p>{c.rule}</p>
-              <p className="bw-eg">{c.eg}</p>
-            </li>
-          ))}
-        </ul>
+        <p className="bw-deck-note" data-reveal>
+          The deck has rule cards and a few dark cards that turn the table upside down. We&apos;re not printing them here.
+          Open the box.
+        </p>
 
         <div className="bw-extra">
           <div data-reveal>

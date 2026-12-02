@@ -82,7 +82,7 @@ export default function Shop() {
             <li><strong>50 Shades of Blue:</strong> 50 cards (25 shades, two of each) with gold-foiled backs, plus a rule sheet.</li>
             <li><strong>Launch edition:</strong> the number you chose, printed on the lid.</li>
           </ul>
-          <p className="shop-small">Rules are also on the <Link href="/how-to-play">How to play</Link> page.</p>
+          <p className="shop-small">Rules are on each game<p className="shop-small">Rules are also on the <Link href="/how-to-play">How to play</Link> page.</p>apos;s page: <Link href="/blurt#how-to-play">BLURT!</Link> and <Link href="/fifty-shades-of-blue#how-to-play">50 Shades of Blue</Link>.</p>
         </div>
         <div className="shop-box-pic">
           <Image src="/products/bundle-row-sm.jpg" alt="BLURT! cards above a row of 50 Shades of Blue cards" width={800} height={600} />

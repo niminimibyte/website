@@ -16,37 +16,35 @@
 
 /* ---------- hero ---------- */
 .fw-hero {
-  position: relative; overflow: hidden; min-height: calc(100svh - 60px); display: grid; place-items: center; text-align: center;
-  padding: clamp(40px, 8vh, 96px) var(--pad); background: radial-gradient(ellipse at 50% 45%, #15418d 0%, #0e306d 45%, #081c44 100%);
+  position: relative; overflow: hidden; min-height: calc(100svh - 60px); display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center; gap: 24px clamp(24px, 4vw, 64px); padding: clamp(40px, 8vh, 96px) var(--pad);
+  background: radial-gradient(ellipse at 72% 50%, #15418d 0%, #0e306d 42%, #081c44 100%);
 }
-.fw-halo-wrap { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; --mx: 0; --my: 0; }
-.fw-halo { width: min(118vh, 128vw); height: auto; opacity: 0.85; translate: calc(var(--mx) * -14px) calc(var(--my) * -14px); }
-.halo { overflow: visible; }
-.halo g { fill: none; stroke-width: 0.6; vector-effect: non-scaling-stroke; }
-.halo-base g, .halo-base { stroke: #c8a45d; }
-.halo-base { opacity: 0.55; }
-.halo-bright { stroke: #fff2c8; }
-.halo-bright g { stroke-width: 1.1; }
-.halo-hair { opacity: 0.6; }
-.halo-dots { stroke-dasharray: 0.5 4; stroke-linecap: round; stroke-width: 1.6 !important; }
-.halo-text { fill: #c8a45d; stroke: none; font: 400 8.6px "Jost", sans-serif; letter-spacing: 3.2px; }
-.halo-bright .halo-text { fill: #fff2c8; }
-.halo-spin, .halo-rings, .halo-star { transform-box: view-box; transform-origin: 200px 200px; }
-.halo-spin { transform: rotate(calc(var(--p, 0.3) * 160deg)); animation: halo-in 2.4s var(--ease-out) both; }
-.halo-star { transform: rotate(calc(var(--p, 0.3) * -40deg)) scale(calc(0.9 + var(--p, 0.3) * 0.4)); animation: halo-in 2.4s 0.2s var(--ease-out) both; }
-.halo-rings { transform: rotate(calc(var(--p, 0.3) * 90deg)); }
-@keyframes halo-in { from { opacity: 0; scale: 0.85; } }
-.fw-hero-text { position: relative; z-index: 2; max-width: 900px; }
+/* the card-back mark: dotted ring, two gold rings, and the pair */
+.fw-mark { margin: 0; justify-self: center; width: min(100%, 64vh, 620px); display: grid; justify-items: center; }
+.pm svg { width: 100%; height: auto; overflow: visible; }
+.pm-dots circle { fill: none; stroke: #c8a45d; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 0.1 9.2; opacity: 0.8; }
+.pm-dots { transform-box: view-box; transform-origin: 200px 200px; animation: pm-turn 90s linear infinite; }
+@keyframes pm-turn { to { transform: rotate(360deg); } }
+.pm-ring { fill: none; stroke: #c8a45d; stroke-width: 1; opacity: 0.6; transition: opacity 0.8s ease, stroke 0.8s ease; }
+.pm-fixed, .pm-loose { fill: rgba(98, 161, 217, 0.16); stroke: #e8cf8f; stroke-width: 1.4; transition: fill 0.8s ease; }
+.pm-lens { fill: #f1dca2; opacity: 0.12; transition: opacity 0.8s ease; }
+.pm.is-paired .pm-ring { opacity: 1; stroke: #f1dca2; }
+.pm.is-paired .pm-fixed, .pm.is-paired .pm-loose { fill: rgba(98, 161, 217, 0.32); }
+.pm.is-paired .pm-lens { opacity: 0.55; }
+.pm-cap { margin-top: 6px; font: 400 12px/1 "Jost", sans-serif; letter-spacing: 0.34em; text-transform: uppercase; color: var(--f-gold); min-height: 1em; transition: color 0.6s; }
+.pm.is-paired .pm-cap { color: var(--f-gold-hi); }
+.fw-hero-text { position: relative; z-index: 2; text-align: left; }
 .fw-kicker { margin: 0 0 26px; font: 400 12px "Jost", sans-serif; letter-spacing: 0.34em; text-transform: uppercase; color: var(--f-gold); }
 .fw-title { margin: 0; display: grid; gap: 0.1em; font-weight: 300; text-transform: uppercase; }
-.fw-title-a { font: 200 clamp(72px, 15vw, 230px)/0.85 "Jost", sans-serif; letter-spacing: 0.12em; margin-right: -0.12em;
+.fw-title-a { font: 200 clamp(64px, 10vw, 168px)/0.85 "Jost", sans-serif; letter-spacing: 0.12em;
   background: linear-gradient(100deg, #f3efe4 30%, #f1dca2 50%, #f3efe4 70%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
   animation: fw-shine 6s ease-in-out infinite; }
-.fw-title-b { font: 300 clamp(20px, 3.4vw, 46px)/1 "Jost", sans-serif; letter-spacing: 0.42em; margin-right: -0.42em; color: var(--f-gold-hi); }
+.fw-title-b { font: 300 clamp(17px, 2.2vw, 32px)/1 "Jost", sans-serif; letter-spacing: 0.42em; color: var(--f-gold-hi); padding-left: 0.2em; }
 @keyframes fw-shine { 50% { background-position: 100% 0; } }
 .fw-lead { margin: 32px 0 6px; font: 300 clamp(19px, 2vw, 26px)/1.3 "Jost", sans-serif; }
 .fw-meta { margin: 0 0 30px; color: var(--ink-2); letter-spacing: 0.06em; }
-.fw-actions { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.fw-actions { display: flex; gap: 14px; flex-wrap: wrap; }
 .squint-btn {
   position: absolute; right: var(--pad); bottom: 28px; z-index: 3; display: inline-flex; align-items: center; gap: 10px;
   padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(200, 164, 93, 0.5); background: rgba(8, 28, 68, 0.6); color: var(--f-gold-hi);
@@ -61,13 +59,57 @@
 .fw-play { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.1fr); gap: 32px clamp(32px, 6vw, 96px); align-items: center; padding: clamp(72px, 10vw, 140px) var(--pad); scroll-margin-top: 40px; }
 .fw-play h2, .fw-how h2, .fw-buy h2 { font-size: clamp(40px, 5.4vw, 84px); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 20px; }
 .fw-play-copy p:not(.fw-label) { font-size: 19px; color: var(--ink-2); max-width: 24em; }
-.fw-play-box { border: 1px solid rgba(200, 164, 93, 0.45); border-radius: 26px; padding: clamp(16px, 2.6vw, 32px); background: linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0)); position: relative; }
-.fw-play-box::before { content: ""; position: absolute; inset: 8px; border: 1px solid rgba(200, 164, 93, 0.18); border-radius: 20px; pointer-events: none; }
-.fw .sp-ask { font-weight: 400; letter-spacing: 0.02em; }
-.fw .sp-verdict { font-family: "Jost", sans-serif; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; font-size: 18px; background: var(--ink); color: var(--f-night); box-shadow: 0 0 0 1px var(--f-gold), 0 12px 30px rgba(0, 0, 0, 0.3); }
-.fw .sp-verdict.no { background: #f3d6cc; }
-.fw .sp-card { box-shadow: 0 10px 22px rgba(0, 0, 0, 0.25); }
-.fw .sp-foot .btn { min-height: 46px; }
+.fw-play-box { min-width: 0; }
+
+/* ---------- the 50 Shades mini-game: a pool of real cards on night felt ---------- */
+.fp {
+  position: relative; display: grid; gap: clamp(18px, 2.4vw, 28px); padding: clamp(20px, 3vw, 40px); border-radius: 28px;
+  background: radial-gradient(ellipse at 50% 30%, #123a80 0%, #0b2658 60%, #081c44 100%);
+  box-shadow: 0 0 0 1px rgba(200, 164, 93, 0.5), inset 0 0 0 8px #081c44, inset 0 0 0 9px rgba(200, 164, 93, 0.22), 0 40px 80px rgba(0, 0, 0, 0.35);
+}
+.fp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px 24px; flex-wrap: wrap; padding: 0 4px; }
+.fp-ask { margin: 0; font: 300 clamp(19px, 1.9vw, 25px)/1.25 "Jost", sans-serif; letter-spacing: 0.02em; animation: fp-in 0.6s var(--ease-out); }
+@keyframes fp-in { from { opacity: 0; filter: blur(4px); } }
+.fp-score { margin: 0; display: flex; align-items: baseline; gap: 6px; font: 300 15px "Jost", sans-serif; letter-spacing: 0.1em; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.fp-score span:first-child { font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--f-gold); margin-right: 4px; }
+.fp-score strong { font-weight: 300; font-size: 22px; color: var(--ink); }
+.fp-score i { font-style: normal; opacity: 0.5; }
+.fp-tries { display: inline-flex; gap: 5px; margin-left: 12px; align-self: center; }
+.fp-tries b { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--f-gold); }
+.fp-tries b[data-on] { background: var(--f-gold); }
+
+.fp-pool { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2.2vw, 28px); width: 100%; max-width: 500px; justify-self: center; padding: 6px 4px 10px; perspective: 1200px; }
+.fp-card {
+  position: relative; aspect-ratio: 63 / 96; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 12px;
+  rotate: var(--tilt); transition: translate 0.45s var(--ease-out), rotate 0.45s var(--ease-out), filter 0.4s ease, opacity 0.4s ease;
+  animation: fp-deal 0.7s calc(var(--i) * 70ms) var(--ease-out) both;
+}
+@keyframes fp-deal { from { opacity: 0; translate: 0 40px; rotate: calc(var(--tilt) * 4); } }
+.fp-card:hover:not(:disabled), .fp-card:focus-visible { translate: 0 -8px; rotate: 0deg; }
+.fp-card:focus-visible { outline: 1px solid var(--f-gold-hi); outline-offset: 6px; }
+.fp-card.is-picked { translate: 0 -12px; rotate: 0deg; }
+.fp-card:disabled { cursor: default; }
+.fp-reveal .fp-card:not(.is-picked), .fp-retry .fp-card:not(.is-picked), .fp-won .fp-card:not(.is-pair), .fp-answer .fp-card:not(.is-pair) { opacity: 0.35; filter: saturate(0.6); }
+.fp-inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); border-radius: inherit; }
+.fp-card.is-flipped .fp-inner { transform: rotateY(180deg); }
+.fp-face, .fp-back { position: absolute; inset: 0; border-radius: inherit; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.fp-face { box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
+.fp-face::after { content: ""; position: absolute; inset: 7px; border-radius: 7px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
+.fp-card.is-picked .fp-face { box-shadow: 0 20px 36px rgba(0, 0, 0, 0.45), 0 0 0 2px var(--f-gold-hi), 0 0 28px rgba(241, 220, 162, 0.35); }
+.fp-back {
+  transform: rotateY(180deg); display: grid; place-items: center; align-content: center; gap: 10%; background: #0e306d;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(200, 164, 93, 0.7), inset 0 0 0 6px #0e306d, inset 0 0 0 7px rgba(200, 164, 93, 0.35);
+}
+.fp-back svg { width: 54%; overflow: visible; }
+.fp-back circle { fill: none; stroke: #c8a45d; stroke-width: 0.8; }
+.fp-back .fp-dots { stroke-dasharray: 0.1 3; stroke-linecap: round; stroke-width: 1.4; }
+.fp-name { font: 400 clamp(10px, 1.1vw, 14px)/1 "Jost", sans-serif; letter-spacing: 0.32em; margin-right: -0.32em; text-transform: uppercase; color: var(--f-gold-hi); }
+.fp-card.is-pair.is-flipped .fp-back { box-shadow: 0 0 0 1px var(--f-gold-hi), 0 0 34px rgba(241, 220, 162, 0.45), inset 0 0 0 6px #0e306d, inset 0 0 0 7px rgba(241, 220, 162, 0.6); }
+.fp-retry .fp-card.is-picked .fp-name { color: #f3c1b4; }
+.fp-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; min-height: 54px; padding: 0 4px; }
+.fp-note { margin: 0; font: 300 13px "Jost", sans-serif; letter-spacing: 0.06em; color: var(--ink-2); max-width: 26em; }
+@media (max-width: 520px) { .fp { border-radius: 22px; } .fp-pool { gap: 12px; } .fp-name { letter-spacing: 0.2em; margin-right: -0.2em; } }
+@media (prefers-reduced-motion: reduce) { .fp-card { animation: none; } .fp-inner { transition: none; } }
 
 /* ---------- shade walk ---------- */
 .sw { height: 420vh; }
@@ -87,13 +129,31 @@
 
 /* ---------- how to play ---------- */
 .fw-how { padding: clamp(72px, 10vw, 140px) var(--pad); scroll-margin-top: 40px; background: var(--f-deep); }
-.fw-steps { list-style: none; margin: clamp(36px, 5vw, 64px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
-.fw-steps li { padding: 28px 24px 8px 0; border-right: 1px solid var(--line); }
-.fw-steps li + li { padding-left: 24px; }
+.fw-how-head h2 { max-width: 14em; }
+.fw-goal { max-width: 32em; font: 300 clamp(19px, 1.8vw, 24px)/1.45 "Jost", sans-serif; color: var(--ink); margin: 0; }
+.fw-steps { list-style: none; margin: clamp(40px, 5vw, 72px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.fw-steps li { padding: 28px 22px 12px 0; border-right: 1px solid var(--line); }
+.fw-steps li + li { padding-left: 22px; }
 .fw-steps li:last-child { border-right: 0; }
-.fw-step-no { display: block; font: 200 52px/1 "Jost", sans-serif; color: var(--f-gold); margin-bottom: 18px; letter-spacing: 0.08em; }
-.fw-steps h3 { font: 400 15px "Jost", sans-serif; letter-spacing: 0.24em; text-transform: uppercase; margin-bottom: 10px; }
-.fw-steps p { margin: 0; color: var(--ink-2); }
+.fw-step-no { display: block; font: 200 48px/1 "Jost", sans-serif; color: var(--f-gold); margin-bottom: 18px; letter-spacing: 0.08em; }
+.fw-steps h3 { font: 400 15px "Jost", sans-serif; letter-spacing: 0.24em; text-transform: uppercase; margin-bottom: 12px; }
+.fw-steps p { margin: 0 0 10px; color: var(--ink-2); font-size: 15.5px; line-height: 1.5; }
+.fw-deal { margin-top: 14px; border-collapse: collapse; font: 300 14px "Jost", sans-serif; letter-spacing: 0.08em; width: 100%; }
+.fw-deal th { text-align: left; font-weight: 400; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--f-gold); padding: 6px 8px 6px 0; white-space: nowrap; }
+.fw-deal td { text-align: center; padding: 6px 4px; border-left: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.fw-deal tr + tr { border-top: 1px solid var(--line); }
+.fw-whirl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: center; margin-top: clamp(48px, 6vw, 80px); padding: clamp(22px, 3vw, 36px); border: 1px solid rgba(200, 164, 93, 0.45); border-radius: 22px; max-width: 900px; }
+.fw-whirl h3 { font: 400 15px "Jost", sans-serif; letter-spacing: 0.24em; text-transform: uppercase; color: var(--f-gold-hi); margin-bottom: 8px; }
+.fw-whirl p { margin: 0; color: var(--ink-2); }
+.fw-whirl-mark { width: 64px; height: 64px; border-radius: 50%; border: 1px dashed var(--f-gold); position: relative; animation: pm-turn 9s linear infinite; }
+.fw-whirl-mark::before, .fw-whirl-mark::after { content: ""; position: absolute; border-radius: 50%; border: 1px solid var(--f-gold); }
+.fw-whirl-mark::before { inset: 10px 10px 18px 14px; }
+.fw-whirl-mark::after { inset: 20px 22px 26px 24px; border-color: var(--f-gold-hi); }
+.fw-spirit-lede { font: 300 18px "Jost", sans-serif; letter-spacing: 0.04em; margin: 0 0 14px; }
+.fw-extra .fw-do, .fw-extra .fw-dont { list-style: none; padding: 0; margin: 0 0 14px; gap: 8px; }
+.fw-do li::before, .fw-dont li::before { display: inline-block; width: 1.4em; font-family: "Jost", sans-serif; color: var(--f-gold); }
+.fw-do li::before { content: "✓"; }
+.fw-dont li::before { content: "✕"; opacity: 0.7; }
 .fw-foil { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 32px clamp(32px, 6vw, 96px); align-items: center; margin: clamp(64px, 9vw, 120px) 0 0; }
 .fw-foil-card { width: clamp(170px, 18vw, 240px); border-radius: 14px; }
 .fw-foil-card img { width: 100%; height: auto; border-radius: 14px; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(200, 164, 93, 0.4); }
@@ -114,17 +174,26 @@
 .fw-buy p { color: var(--ink-2); }
 .fw-price { font: 200 clamp(52px, 6vw, 88px)/1 "Jost", sans-serif; color: var(--ink) !important; margin: 12px 0 26px; letter-spacing: 0.04em; }
 
-@media (max-width: 960px) { .fw-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fw-steps li:nth-child(2) { border-right: 0; } .fw-steps li:nth-child(3) { padding-left: 0; } }
+@media (max-width: 1100px) {
+  .fw-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fw-steps li { border-right: 0; padding-left: 0 !important; padding-right: 24px; border-bottom: 1px solid var(--line); }
+  .fw-steps li:nth-child(odd) { border-right: 1px solid var(--line); }
+  .fw-steps li:nth-child(even) { padding-left: 24px !important; }
+}
 @media (max-width: 860px) {
   .fw-play, .fw-buy, .fw-extra, .fw-foil { grid-template-columns: minmax(0, 1fr); }
-  .squint-btn { position: relative; right: auto; bottom: auto; margin-top: 28px; }
-  .fw-hero { align-content: center; }
+  .squint-btn { position: relative; right: auto; bottom: auto; justify-self: center; }
+  .fw-hero { grid-template-columns: minmax(0, 1fr); align-content: center; text-align: center; padding-top: 28px; }
+  .fw-hero-text { text-align: center; order: 2; }
+  .fw-mark { order: 1; width: min(78vw, 42vh); }
+  .squint-btn { order: 3; }
+  .fw-actions { justify-content: center; }
   .sw { height: 400vh; }
   .sw-strip { height: 40px; gap: 2px; }
 }
-@media (max-width: 520px) { .fw-steps { grid-template-columns: minmax(0, 1fr); } .fw-steps li { border-right: 0 !important; padding-left: 0 !important; border-bottom: 1px solid var(--line); } }
+@media (max-width: 620px) { .fw-steps { grid-template-columns: minmax(0, 1fr); } .fw-steps li { border-right: 0 !important; padding-left: 0 !important; } .fw-whirl { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) {
   .sw { height: auto; }
   .sw-stick { position: static; height: auto; min-height: 70vh; }
-  .halo-spin, .halo-star, .halo-rings { transform: none; }
+  .pm-dots, .fw-whirl-mark { animation: none; }
 }

@@ -130,7 +130,7 @@
   .door:hover .door-name-house { opacity: 0; }
   .door:hover .door-name-brand { opacity: 1; }
   .door:hover .door-photo img { transform: translateY(-10px) scale(1.04) rotate(-1.5deg); filter: saturate(1); }
-  .door-blue:hover .door-photo { mix-blend-mode: normal; }
+  .door:hover .door-photo { mix-blend-mode: normal; }
   .door:hover .door-cta .arrow { transform: translateX(6px); }
   .doors:hover .door:not(:hover) { opacity: 0.55; }
   .door { transition: color 0.5s ease 0.05s, opacity 0.5s ease; }
@@ -195,13 +195,7 @@
 }
 
 /* =========================================================
-   How to play (chooser)
    ========================================================= */
-.htp { padding: clamp(40px, 7vw, 96px) var(--pad) clamp(64px, 9vw, 120px); }
-.htp-head { margin-bottom: clamp(36px, 5vw, 64px); }
-.htp-head h1 { --base-w: 650; --base-s: 82; font-size: clamp(46px, 8vw, 132px); line-height: 0.92; letter-spacing: -0.04em; font-stretch: 82%; }
-.htp-line { display: block; }
-.htp-lede { margin: 22px 0 0; color: var(--ink-2); max-width: 32em; font-size: 18px; }
 
 /* =========================================================
    Journey
