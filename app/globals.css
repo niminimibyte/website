@@ -1189,43 +1189,28 @@ input, select, textarea { font-size: max(16px, 1em); }
 }
 
 /* Journey: how the cards changed */
-.ev { padding: clamp(40px, 6vw, 80px) var(--pad); border-top: 1px solid var(--ink); display: grid; gap: clamp(36px, 5vw, 56px); }
+.ev { padding: clamp(40px, 6vw, 80px) var(--pad); border-top: 1px solid var(--ink); display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(36px, 5vw, 56px); }
 .ev-head h2 { font-size: clamp(32px, 4vw, 56px); line-height: 1.05; margin: 10px 0 0; max-width: 14em; }
 .ev-game { margin: 0 0 18px; display: flex; align-items: baseline; gap: 12px; }
 .ev-game strong { font: 400 clamp(24px, 2.4vw, 32px) var(--display); }
 .ev-game span { font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2); }
-.ev-line { list-style: none; margin: 0; padding: 0 0 8px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; }
-.ev-stage { position: relative; padding: 0 28px 0 0; scroll-snap-align: start; }
-.ev-stage::after { content: ""; position: absolute; left: 0; right: 0; top: 214px; border-top: 2px dashed var(--ink-2); opacity: 0.45; }
+.ev-line { list-style: none; margin: 0; padding: 0 0 8px; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
+.ev-stage { position: relative; flex: 1 0 auto; min-width: 230px; padding: 0 32px 0 0; scroll-snap-align: start; }
+.ev-stage::after { content: ""; position: absolute; left: 0; right: 0; top: 187px; border-top: 2px dashed var(--ink-2); opacity: 0.45; }
 .ev-stage:last-child::after { right: auto; width: 24px; }
-.ev-stage::before { content: ""; position: absolute; left: 0; top: 207px; width: 14px; height: 14px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); z-index: 1; }
+.ev-stage::before { content: ""; position: absolute; left: 0; top: 180px; width: 14px; height: 14px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); z-index: 1; }
 .ev-now::before { background: var(--orange-deep); border-color: var(--orange-deep); }
 .ev-blue .ev-now::before { background: #1c3a78; border-color: #1c3a78; }
-.ev-cards { height: 190px; display: flex; align-items: flex-end; margin-bottom: 40px; }
-.ev-cards > * { width: 118px; height: 186px; border-radius: 8px; box-shadow: 3px 4px 0 rgba(29, 27, 24, 0.16); flex: none; }
-.ev-cards > :nth-child(1) { rotate: -4deg; }
-.ev-cards > :nth-child(2) { rotate: 5deg; margin-left: -34px; }
-.ev-cards img { display: block; object-fit: cover; }
+.ev-cards { display: flex; gap: 10px; height: 158px; margin-bottom: 44px; }
+.ev-cards > * { width: 100px; height: 158px; flex: none; border-radius: 7px; object-fit: cover; box-shadow: 0 1px 0 rgba(29, 27, 24, 0.08), 0 6px 14px rgba(29, 27, 24, 0.12); }
+.ev-cards img { display: block; }
 .ev-ph { display: grid; place-content: center; text-align: center; gap: 6px; padding: 10px; border: 2px dashed #b9ae99; background: #fbf8f1; color: #6d6455; }
 .ev-ph b { font: 400 18px/1.1 var(--display); color: var(--ink); }
 .ev-ph small { font-size: 11px; }
-.ev-blue .ev-ph { border-color: #8aa2cf; background: #eef2fa; }
 .ev-when { margin: 0; font-family: "Caveat", cursive; font-size: 20px; color: var(--ink-2); }
 .ev-name { margin: 2px 0 6px; font: 400 22px/1.15 var(--display); }
 .ev-now .ev-name { color: var(--orange-deep); }
 .ev-blue .ev-now .ev-name { color: #1c3a78; }
 .ev-note { margin: 0; font-size: 15px; max-width: 24ch; color: var(--ink-2); }
-.ev-line { grid-auto-columns: minmax(250px, 1fr); }
-.ev-cards > * { width: 112px; height: 176px; object-fit: cover; }
-.ev-cards > :nth-child(2) { margin-left: -40px; }
-.ev-many > * + * { margin-left: -70px !important; }
-.ev-many > :nth-child(1) { rotate: -7deg; }
-.ev-many > :nth-child(2) { rotate: -2deg; }
-.ev-many > :nth-child(3) { rotate: 3deg; }
-.ev-many > :nth-child(4) { rotate: 8deg; }
-.ev-cards > * { transition: translate 0.2s ease; }
-.ev-cards > *:hover { translate: 0 -10px; z-index: 2; position: relative; }
-.ev-cards > :nth-child(2) { margin-left: -16px; }
-.ev-many > * + * { margin-left: -56px !important; }
-@media (max-width: 600px) { .ev-line { grid-auto-columns: minmax(280px, 86%); } }
-.ev { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 600px) { .ev-stage { min-width: 250px; } }
+.ev-cards > * { box-shadow: 0 0 0 1px rgba(29, 27, 24, 0.1), 0 6px 14px rgba(29, 27, 24, 0.1); }

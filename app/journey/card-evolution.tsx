@@ -17,7 +17,7 @@ const TRACKS: Track[] = [
     tone: "blurt",
     stages: [
       { name: "Lost for Words", when: "First", note: "Where it started, under a different name.", cards: [{ src: "/journey/evo/lfw-back.png", alt: "Lost for Words card back" }, { src: "/journey/evo/lfw-rhyme.png", alt: "Lost for Words Rhyme Time card" }] },
-      { name: "Lost for Words", when: "Then", note: "Same name, now big and plain on orange.", cards: [{ src: "/journey/evo/lfw-orange.png", alt: "Orange Lost for Words card back with large plain lettering" }] },
+      { name: "Lost for Words", when: "Then", note: "Same name, now big and plain on orange.", cards: [{ src: "/journey/evo/lfw-orange.png", alt: "Orange Lost for Words card back with large plain lettering" }, { src: "/journey/evo/lfw-orange-rhyme.png", alt: "Plain RHYME card from the orange Lost for Words set" }] },
       { name: "BLURT!", when: "Then", note: "Renamed BLURT!, keeping the orange.", cards: [{ src: "/journey/evo/orange-back.png", alt: "Orange BLURT! card back" }, { src: "/journey/evo/orange-rhyme.png", alt: "Orange-era RHYME card" }] },
       { name: "BLURT!", when: "Then", note: "A busier try: a table full of faces.", cards: [{ src: "/journey/evo/crowd-back.png", alt: "Crowded BLURT! card back full of cartoon faces" }, { src: "/journey/evo/crowd-rhyme.png", alt: "Crowded RHYME card" }] },
       { name: "BLURT!", when: "Now", note: "The final cards. Every card got a character.", now: true, cards: [{ src: "/cards/blurt-first.png", alt: "The First Letter card today" }, { src: "/cards/blurt-achoo.png", alt: "The ACHOO! card today" }] },
@@ -60,7 +60,7 @@ export default function CardEvolution() {
           <ol className="ev-line">
             {t.stages.map((s, i) => (
               <li key={i} className={s.now ? "ev-stage ev-now" : "ev-stage"}>
-                <div className={s.cards.length > 2 ? "ev-cards ev-many" : "ev-cards"}>
+                <div className="ev-cards">
                   {s.cards.map((c, j) =>
                     c.src ? (
                       <Image key={j} src={c.src} alt={c.alt} width={210} height={332} />
