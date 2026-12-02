@@ -154,17 +154,6 @@ export default function HowToPlay() {
         </div>
       </section>
 
-      <section className="watch htp-watch" aria-labelledby="watch-title">
-        <header className="section-head">
-          <p className="eyebrow">At the table</p>
-          <h2 id="watch-title">Watch a round</h2>
-        </header>
-        <div className="watch-grid">
-          {/* PLACEHOLDER: swap these for real game-night videos */}
-          <figure className="placeholder placeholder-video"><span>Video coming soon</span><figcaption>A table playing BLURT!</figcaption></figure>
-          <figure className="placeholder placeholder-video"><span>Video coming soon</span><figcaption>Someone very sure two blues match</figcaption></figure>
-        </div>
-      </section>
 
       <p className="htp-shop">Ready to play? <Link className="text-link" href="/shop">Get the games</Link></p>
     </main>

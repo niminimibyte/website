@@ -1,10 +1,14 @@
+import Image from "next/image";
+
 /** Nimisha's note and the contact details, shown at the end of the Journey page. */
 export function JourneyEnd() {
   return (
     <>
       <section className="about" aria-labelledby="about-title">
-        {/* PLACEHOLDER: a photo of the workspace or the first prototype deck */}
-        <figure className="placeholder placeholder-photo"><span>Photo of the first prototype deck coming soon</span></figure>
+        <figure className="about-photo">
+          <Image src="/founder-nimisha.jpg" alt="Nimisha Modi, founder of Noisy Moves, smiling by a lake" width={800} height={1000} sizes="(max-width: 700px) 90vw, 40vw" />
+          <figcaption>Nimisha Modi, founder</figcaption>
+        </figure>
         <div className="about-body">
           <p className="eyebrow">Who makes these</p>
           <h2 id="about-title">Hi, I&apos;m Nimisha.</h2>
