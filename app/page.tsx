@@ -31,8 +31,7 @@ export default function Home() {
             wanting to be the first to go home. I hope they find their way to your table.
           </p>
           <div className="h-actions" data-reveal>
-            <Link className="btn" href="/shop">Shop the games <span className="arrow" aria-hidden="true">→</span></Link>
-            <Link className="text-link" href="#games">Meet the games</Link>
+            <a className="btn" href="#games">Meet the games <span className="arrow" aria-hidden="true">↓</span></a>
           </div>
         </div>
         <p className="h-scroll" aria-hidden="true"><span>Scroll</span></p>
@@ -43,8 +42,7 @@ export default function Home() {
         <header className="h-games-head" data-reveal>
           <h2 id="games-title">Two games. Pick a door.</h2>
           <p>
-            One loud, one quiet. Both printed, both numbered: the first boxes of each run from one to {EDITION_SIZE}.
-            Point at a door to see what&apos;s behind it.
+            One loud, one quiet. Point at a door to see what&apos;s behind it.
           </p>
         </header>
         <div className="doors">
@@ -80,32 +78,32 @@ export default function Home() {
       <ScrollScene as="section" className="h-edition" aria-labelledby="edition-title">
         <div className="h-edition-copy" data-reveal>
           <p className="eyebrow">Launch edition</p>
-          <h2 id="edition-title">Every box has a number. You choose yours.</h2>
+          <h2 id="edition-title">A small first edition, numbered by hand.</h2>
           <p>
-            The first print run is {EDITION_SIZE} boxes of each game, and each one carries its own number on the lid.
-            Your lucky number, your birthday, No. 1 if you&apos;re quick. Once a number is sold it&apos;s gone, and this
-            edition will not be printed again.
+            I&apos;m printing very few copies of this launch edition. I label every box with its own number, from 1
+            to {EDITION_SIZE}, and I pick and pack each one myself. Noisy Moves is a small business, and the people who
+            back it first deserve that care. Choose your number: a birthday, a lucky one, or No. 1 if you&apos;re quick.
           </p>
           <Link className="btn btn-line" href="/shop">Pick your number <span className="arrow" aria-hidden="true">→</span></Link>
         </div>
         <div className="h-edition-dial" aria-hidden="false">
           <span className="h-no">No.</span>
           <EditionDial to={EDITION_SIZE} />
-          <span className="h-of">of {EDITION_SIZE}, then never again</span>
+          <span className="h-of">of {EDITION_SIZE}, labelled by hand</span>
         </div>
       </ScrollScene>
 
       {/* ---------- journey teaser: three cards fan out as you scroll ---------- */}
       <ScrollScene as="section" className="h-journey" aria-labelledby="teaser-title">
         <div className="h-journey-cards" aria-hidden="true">
-          <span className="hj-card hj-sketch"><Image src="/journey/sketch-last.png" alt="" width={210} height={332} /></span>
-          <span className="hj-card hj-proto">LAST<br />LETTER</span>
-          <span className="hj-card hj-final"><Image src="/cards/blurt-last.png" alt="" width={210} height={332} /></span>
+          <span className="hj-card hj-sketch"><Image src="/journey/evo/lfw-rhyme.png" alt="" width={210} height={332} /></span>
+          <span className="hj-card hj-proto"><Image src="/journey/evo/orange-rhyme.png" alt="" width={210} height={332} /></span>
+          <span className="hj-card hj-final"><Image src="/cards/blurt-first.png" alt="" width={210} height={332} /></span>
         </div>
         <div className="h-journey-copy" data-reveal>
           <p className="eyebrow">The journey</p>
-          <h2 id="teaser-title">From a napkin doodle to 230 printed boxes.</h2>
-          <p>How two games went from a notebook in Bangalore to your table, with every wrong turn on the way.</p>
+          <h2 id="teaser-title">Same games, a few names and faces ago.</h2>
+          <p>BLURT! started life as Lost for Words. 50 Shades of Blue was briefly called Squint. See every version on the way to the box.</p>
           <Link className="text-link" href="/journey">Read the journey</Link>
         </div>
       </ScrollScene>

@@ -41,7 +41,7 @@ export default async function ProductPage({ params }: Props) {
             {rupees(p.price)}
             {p.theme === "bundle" && <span className="saving">You save {rupees(bundleSaving())}</span>}
           </p>
-          <p className="edition-line">Launch edition &middot; numbered boxes &middot; never reprinted</p>
+          <p className="edition-line">Launch edition &middot; numbered by hand &middot; packed by me</p>
           <BoxPicker slug={p.slug} />
           <dl className="facts">
             {p.facts.map(([k, v]) => (

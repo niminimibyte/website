@@ -126,7 +126,7 @@ export default function BlueWorld() {
         <div data-reveal>
           <p className="fw-label">Launch edition · numbered 1 to {EDITION_SIZE}</p>
           <h2 id="fw-buy-title">Keep one for yourself.</h2>
-          <p>Pick your number, it&apos;s printed on the lid, and nobody else gets it. When this edition is gone, it&apos;s gone.</p>
+          <p>A small first edition. Every box is labelled by hand with its own number and packed by me. Pick yours.</p>
           <p className="fw-price">{rupees(p.price)}</p>
           <Link className="fw-btn" href="/shop/fifty-shades-of-blue">Choose your number</Link>
         </div>

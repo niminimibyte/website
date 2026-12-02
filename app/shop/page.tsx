@@ -21,8 +21,8 @@ export default function Shop() {
         <p>Two games, or both at once for {rupees(bundleSaving())} less. Free delivery anywhere in India.</p>
       </header>
       <p className="edition-note">
-        <strong>Launch edition.</strong> Every box is numbered, 1 to {EDITION_SIZE}, and you choose yours.
-        When a number&apos;s sold it&apos;s gone, and this edition won&apos;t be printed again.
+        <strong>Launch edition.</strong> A small first run: every box is labelled by hand with its own number, 1 to
+        {EDITION_SIZE}, and picked and packed by me. You choose your number.
       </p>
       <ul className="shop-list">
         {products.map((p) => (
@@ -51,7 +51,7 @@ export default function Shop() {
 
       <section data-reveal className="shop-block" aria-labelledby="left-title">
         <h2 id="left-title">Launch edition numbers left</h2>
-        <p>Every box is numbered 1 to {EDITION_SIZE}. When these run out, this edition is gone for good.</p>
+        <p>Every box is numbered 1 to {EDITION_SIZE} and labelled by hand. Once a number is taken, it&apos;s someone else&apos;s.</p>
         <NumbersLeft />
       </section>
 

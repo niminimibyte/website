@@ -3,7 +3,7 @@
 The website stays a static site on Cloudflare. Everything that needs a server
 lives in Supabase:
 
-- **Database** (`migrations/`): 115 numbered boxes per game, orders, and the
+- **Database** (`migrations/`): 125 numbered boxes per game (115 at first; `20261202120000_edition_125.sql` adds 116 to 125), orders, and the
   rules for holding, selling and releasing numbers. All changes go through
   database functions that lock the box first, so two buyers can never get the
   same number.

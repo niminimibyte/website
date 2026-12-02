@@ -1,10 +1,9 @@
 import Image from "next/image";
-import HScroll from "../fx/h-scroll";
+import Scroller from "./scroller";
 
 /**
- * "How the cards changed": one horizontal track per game, oldest design on the left.
+ * "How the cards changed": one sideways-scrolling row per game, oldest design on the left.
  * BLURT! shows card fronts, 50 Shades of Blue shows the card backs. Art is exported from her Figma files.
- * A stage with no `src` renders a labelled placeholder card.
  */
 
 type Art = { src?: string; alt: string };
@@ -49,43 +48,35 @@ const TRACKS: Track[] = [
 export default function CardEvolution() {
   return (
     <section className="ev" aria-labelledby="ev-title">
-      <HScroll label="How the cards changed, oldest on the left">
-        <div className="ev-head">
-          <p className="eyebrow">How the cards changed</p>
-          <h2 id="ev-title">Same games, a few names and faces ago.</h2>
-          <p className="ev-hint" aria-hidden="true">Keep scrolling →</p>
+      <div className="ev-head" data-reveal>
+        <p className="eyebrow">How the cards changed</p>
+        <h2 id="ev-title">Same games, a few names and faces ago.</h2>
+      </div>
+      {TRACKS.map((t) => (
+        <div key={t.game} className={`ev-track ev-${t.tone}`} data-reveal>
+          <p className="ev-game">
+            <strong>{t.game}</strong> <span>{t.kind}, oldest first</span>
+          </p>
+          <Scroller label={`${t.game}: every version, oldest first`}>
+            <ol className="ev-line">
+              {t.stages.map((s, i) => (
+                <li key={i} className={s.now ? "ev-stage ev-now" : "ev-stage"}>
+                  <div className="ev-cards">
+                    {s.cards.map((c, j) =>
+                      c.src ? (
+                        <Image key={j} src={c.src} alt={c.alt} width={210} height={332} style={{ ["--j" as string]: j }} />
+                      ) : null,
+                    )}
+                  </div>
+                  <p className="ev-when">{s.when}</p>
+                  <h3 className="ev-name">{s.name}</h3>
+                  <p className="ev-note">{s.note}</p>
+                </li>
+              ))}
+            </ol>
+          </Scroller>
         </div>
-        <div className="ev-tracks">
-          {TRACKS.map((t) => (
-            <div key={t.game} className={`ev-track ev-${t.tone}`}>
-              <p className="ev-game">
-                <strong>{t.game}</strong> <span>{t.kind}</span>
-              </p>
-              <ol className="ev-line">
-                {t.stages.map((s, i) => (
-                  <li key={i} className={s.now ? "ev-stage ev-now" : "ev-stage"}>
-                    <div className="ev-cards">
-                      {s.cards.map((c, j) =>
-                        c.src ? (
-                          <Image key={j} src={c.src} alt={c.alt} width={210} height={332} style={{ ["--j" as string]: j }} />
-                        ) : (
-                          <span key={j} className="ev-ph" role="img" aria-label={c.alt}>
-                            <b>{s.name}</b>
-                            <small>artwork from Figma</small>
-                          </span>
-                        ),
-                      )}
-                    </div>
-                    <p className="ev-when">{s.when}</p>
-                    <h3 className="ev-name">{s.name}</h3>
-                    <p className="ev-note">{s.note}</p>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          ))}
-        </div>
-      </HScroll>
+      ))}
     </section>
   );
 }
