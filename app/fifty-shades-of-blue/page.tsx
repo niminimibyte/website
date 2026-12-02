@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import ShadePair from "../play/shade-pair";
+import ShadeMatch from "../play/shade-match";
 import { getProduct, rupees } from "../products";
 import { EDITION_SIZE } from "../stock";
 import ScrollScene from "../fx/scroll-scene";
@@ -13,7 +13,7 @@ import { deal, faq, goal, spirit, steps, whirlpool } from "./data";
 
 export const metadata: Metadata = {
   title: "50 Shades of Blue",
-  description: "50 Shades of Blue is a matching game with 25 blues that are very nearly the same. Find the pair, learn the rules, see all 25 shades.",
+  description: "50 Shades of Blue is a matching game with 25 blues that are very nearly the same. Match the blue, learn the rules, see all 25 shades.",
   openGraph: { title: "50 Shades of Blue | Noisy Moves", images: ["/products/fsb-box.jpg"] },
 };
 
@@ -32,7 +32,7 @@ export default function BlueWorld() {
           <p className="fw-lead">Twenty-five blues. Two of each. Good luck.</p>
           <p className="fw-meta">{p.meta}</p>
           <div className="fw-actions">
-            <a className="fw-btn" href="#play">Find the pair</a>
+            <a className="fw-btn" href="#play">Match the blue</a>
             <Link className="fw-btn fw-btn-ghost" href="/shop/fifty-shades-of-blue">Buy it · {rupees(p.price)}</Link>
           </div>
         </div>
@@ -44,11 +44,11 @@ export default function BlueWorld() {
       <section id="play" className="fw-play" aria-labelledby="fw-play-title">
         <div className="fw-play-copy" data-reveal>
           <p className="fw-label">Play a round</p>
-          <h2 id="fw-play-title">Find the pair</h2>
-          <p>Six cards from the real deck, and two of them are the same shade. Tap the pair. The code names on the back will tell you if you were right.</p>
+          <h2 id="fw-play-title">Match the blue</h2>
+          <p>One circle holds a blue from the deck. Turn the two dials until yours matches it, then lock it in. Five blues. Trust your eyes, if you can.</p>
         </div>
         <div className="fw-play-box" data-reveal>
-          <ShadePair />
+          <ShadeMatch />
         </div>
       </section>
 

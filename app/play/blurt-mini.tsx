@@ -85,7 +85,7 @@ function howTo(rule: Rule, w: string) {
 type Phase = "idle" | "live" | "right" | "wrong" | "help" | "done";
 
 export default function BlurtMini() {
-  const [seconds, setSeconds] = useState<3 | 5>(5);
+  const [seconds, setSeconds] = useState<5 | 7 | 10>(5);
   const [phase, setPhase] = useState<Phase>("idle");
   const [word, setWord] = useState("SMART");
   const [rule, setRule] = useState<Rule>(RULES[0]);
@@ -206,7 +206,7 @@ export default function BlurtMini() {
           ))}
         </ol>
         <div className="bg-toggle" role="group" aria-label="Timer">
-          {([5, 3] as const).map((s) => (
+          {([5, 7, 10] as const).map((s) => (
             <button key={s} type="button" aria-pressed={seconds === s} onClick={() => setSeconds(s)} disabled={phase === "live"}>{s} sec</button>
           ))}
         </div>
@@ -277,7 +277,7 @@ export default function BlurtMini() {
             <p className="bg-eg">{h.eg}</p>
             <div className="bg-cover-actions">
               <button type="button" className="bg-btn" onClick={keepGoing}>Keep playing</button>
-              {seconds === 3 && <button type="button" className="bg-link" onClick={() => { setSeconds(5); keepGoing(); }}>Switch to 5 seconds</button>}
+              {seconds < 10 && <button type="button" className="bg-link" onClick={() => { setSeconds(seconds === 5 ? 7 : 10); keepGoing(); }}>Give me {seconds === 5 ? 7 : 10} seconds</button>}
             </div>
           </div>
         );

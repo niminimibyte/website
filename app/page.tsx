@@ -68,7 +68,7 @@ export default function Home() {
             photo="/products/fsb-box-sm.jpg"
             photoAlt={blue.images[0].alt}
             cta="Step inside"
-            links={[{ href: "/fifty-shades-of-blue#play", label: "Find the pair" }, { href: "/shop/fifty-shades-of-blue", label: "Buy" }]}
+            links={[{ href: "/fifty-shades-of-blue#play", label: "Match the blue" }, { href: "/shop/fifty-shades-of-blue", label: "Buy" }]}
           />
         </div>
         <p className="h-bundle" data-reveal>

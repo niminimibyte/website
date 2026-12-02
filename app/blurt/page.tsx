@@ -71,7 +71,7 @@ export default function BlurtWorld() {
         <div className="bw-play-copy" data-reveal>
           <p className="bw-label">Play a round</p>
           <h2 id="bw-play-title">BLURT! against the clock</h2>
-          <p>Ten words, each with a rule. Type a word that fits before the bar runs out. Pick 5 seconds, or 3 if you&apos;re brave. The eyes are watching.</p>
+          <p>Ten words, each with a rule. Type a word that fits before the bar runs out. Pick 5, 7 or 10 seconds. The eyes are watching.</p>
         </div>
         <div className="bw-play-box" data-reveal>
           <BlurtMini />
