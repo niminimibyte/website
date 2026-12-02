@@ -34,7 +34,8 @@ export const products: Product[] = [
     meta: "2 to 8 players · 14+ · 10 minutes",
     images: [
       { src: "/products/blurt-box.jpg", alt: "The yellow BLURT! launch-edition box with five of its cards fanned out beside it" },
-      { src: "/products/blurt-row.jpg", alt: "Five BLURT! cards laid out in a neat row, seen from above" },
+      { src: "/products/blurt-achoo.jpg", alt: "The ACHOO! card standing in front of two yellow BLURT! card backs" },
+      { src: "/products/blurt-deck.jpg", alt: "A BLURT! deck beside the First Letter, Shorter and Last Letter cards, laid out neatly" },
     ],
     facts: [
       ["Players", "2 to 8"],
@@ -60,7 +61,8 @@ export const products: Product[] = [
     meta: "2 to 5 players · 14+ · 15 to 20 minutes",
     images: [
       { src: "/products/fsb-box.jpg", alt: "The navy and gold 50 Shades of Blue launch-edition box with five cards fanned out beside it" },
-      { src: "/products/fsb-row.jpg", alt: "Four shades of blue and a gold-foiled card back laid out in a row, seen from above" },
+      { src: "/products/fsb-swatch.jpg", alt: "Ten 50 Shades of Blue cards in a neat line from palest to deepest blue, ending on the gold-foiled back" },
+      { src: "/products/fsb-pair.jpg", alt: "A pair of matching blue cards beside a 50 Shades of Blue deck on navy" },
     ],
     facts: [
       ["Players", "2 to 5"],
@@ -86,7 +88,7 @@ export const products: Product[] = [
     meta: "One numbered box of each",
     images: [
       { src: "/products/bundle-box.jpg", alt: "The BLURT! and 50 Shades of Blue boxes side by side, with cards from both games fanned in front" },
-      { src: "/products/bundle-row.jpg", alt: "A row of BLURT! cards above a row of 50 Shades of Blue cards, seen from above" },
+      { src: "/products/bundle-decks.jpg", alt: "A BLURT! deck and a 50 Shades of Blue deck side by side, with the ACHOO! card between them" },
     ],
     facts: [
       ["Players", "2 to 8 (BLURT!), 2 to 5 (50 Shades)"],
