@@ -39,3 +39,11 @@
 .status { text-transform: capitalize; font-size: 13px; background: #eee; padding: 2px 8px; border-radius: 10px; }
 .statusRow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
 .statusRow select { font: inherit; padding: 8px 10px; border: 1px solid #1d1b18; border-radius: 8px; background: #fff; }
+
+.unprinted { background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgba(255,255,255,.35) 5px 8px); }
+.check { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+.check input { width: 20px; height: 20px; }
+.history { font-size: 13px; color: #555; }
+.history summary { cursor: pointer; padding: 4px 0; }
+.history ul { margin: 6px 0 0; padding-left: 18px; }
+.sheet .check input { padding: 0; }

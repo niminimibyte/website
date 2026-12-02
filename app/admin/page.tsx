@@ -18,7 +18,8 @@ type Order = {
   total_paise: number; tracking_url: string | null; admin_note: string | null;
   order_items: { product_id: string; box_numbers: Record<string, number> }[];
 };
-type Claim = { game: Game; number: number; order_id: string | null; note: string | null };
+type Claim = { game: Game; number: number; order_id: string | null; note: string | null; number_not_printed: boolean };
+type BoxEvent = { id: number; action: "sold_in_person" | "marked_unsold"; remark: string | null; number_not_printed: boolean; created_at: string };
 
 const rupees = (p: number) => `₹${(p / 100).toLocaleString("en-IN")}`;
 
@@ -111,7 +112,7 @@ function Dashboard({ email }: { email: string }) {
       db.from("admins").select("email").limit(1),
       db.from("orders").select("*, order_items(product_id, box_numbers)")
         .not("status", "in", "(expired)").order("created_at", { ascending: false }).limit(200),
-      db.from("box_claims").select("game, number, order_id, note"),
+      db.from("box_claims").select("game, number, order_id, note, number_not_printed"),
     ]);
     setNotAdmin(!admin || admin.length === 0);
     setOrders((o as Order[]) ?? []);
@@ -161,9 +162,11 @@ function Dashboard({ email }: { email: string }) {
             <li><i className={styles.held} /> Someone is paying</li>
             <li><i className={styles.online} /> Sold online</li>
             <li><i className={styles.person} /> Sold in person</li>
+            <li><i className={`${styles.person} ${styles.unprinted}`} /> Number not printed</li>
           </ul>
           {GAMES.map((g) => (
-            <GameGrid key={g.id} game={g} boxes={boxes?.filter((b) => b.game === g.id) ?? []} onPick={setSelected} />
+            <GameGrid key={g.id} game={g} boxes={boxes?.filter((b) => b.game === g.id) ?? []} onPick={setSelected}
+              unprinted={new Set(claims.filter((c) => c.game === g.id && c.number_not_printed).map((c) => c.number))} />
           ))}
         </>
       )}
@@ -183,7 +186,9 @@ function Dashboard({ email }: { email: string }) {
   );
 }
 
-function GameGrid({ game, boxes, onPick }: { game: { id: Game; name: string }; boxes: Box[]; onPick: (b: Box) => void }) {
+function GameGrid({ game, boxes, onPick, unprinted }: {
+  game: { id: Game; name: string }; boxes: Box[]; onPick: (b: Box) => void; unprinted: Set<number>;
+}) {
   const counts = useMemo(() => {
     const c = { free: 0, held: 0, online: 0, person: 0 };
     boxes.forEach((b) => c[boxState(b)]++);
@@ -200,8 +205,10 @@ function GameGrid({ game, boxes, onPick }: { game: { id: Game; name: string }; b
       </p>
       <div className={styles.grid}>
         {boxes.map((b) => (
-          <button key={b.number} className={styles[boxState(b)]} onClick={() => onPick(b)}
-            aria-label={`${game.name} box ${b.number}, ${boxState(b)}`}>
+          <button key={b.number}
+            className={`${styles[boxState(b)]}${boxState(b) === "person" && unprinted.has(b.number) ? ` ${styles.unprinted}` : ""}`}
+            onClick={() => onPick(b)}
+            aria-label={`${game.name} box ${b.number}, ${boxState(b)}${unprinted.has(b.number) ? ", number not printed" : ""}`}>
             {b.number}
           </button>
         ))}
@@ -214,16 +221,26 @@ function BoxSheet({ box, claim, order, onClose, onDone }: {
   box: Box; claim?: Claim; order?: Order; onClose: () => void; onDone: () => void;
 }) {
   const [note, setNote] = useState("");
+  const [notPrinted, setNotPrinted] = useState(false);
+  const [remark, setRemark] = useState("");
+  const [confirmUnsold, setConfirmUnsold] = useState(false);
+  const [history, setHistory] = useState<BoxEvent[]>([]);
   const [warnHeld, setWarnHeld] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const state = boxState(box);
   const name = box.game === "blurt" ? "BLURT!" : "50 Shades of Blue";
 
+  useEffect(() => {
+    supabase().from("box_events").select("id, action, remark, number_not_printed, created_at")
+      .eq("game", box.game).eq("number", box.number).order("created_at", { ascending: false }).limit(10)
+      .then(({ data }) => setHistory((data as BoxEvent[]) ?? []));
+  }, [box.game, box.number]);
+
   const markSold = async (force = false) => {
     setBusy(true);
     const { data, error } = await supabase().rpc("admin_mark_sold_in_person", {
-      p_game: box.game, p_number: box.number, p_note: note || null, p_force: force,
+      p_game: box.game, p_number: box.number, p_note: note.trim() || null, p_force: force, p_not_printed: notPrinted,
     });
     setBusy(false);
     if (error) return setMsg(error.message);
@@ -232,14 +249,45 @@ function BoxSheet({ box, claim, order, onClose, onDone }: {
     onDone();
   };
 
-  const undo = async () => {
+  const markUnsold = async () => {
     setBusy(true);
-    const { data, error } = await supabase().rpc("admin_make_available", { p_game: box.game, p_number: box.number });
+    const { error } = await supabase().rpc("admin_make_available", {
+      p_game: box.game, p_number: box.number, p_remark: remark.trim() || null,
+    });
     setBusy(false);
     if (error) return setMsg(error.message);
-    if (data === "sold_online") return setMsg("Sold online: cancel or refund the order instead.");
     onDone();
   };
+
+  const notPrintedBox = (
+    <label className={styles.check}>
+      <input type="checkbox" checked={notPrinted} onChange={(e) => setNotPrinted(e.target.checked)} />
+      Box number not printed on this box
+    </label>
+  );
+
+  const unsoldForm = (
+    <>
+      {!confirmUnsold ? (
+        <button disabled={busy} onClick={() => setConfirmUnsold(true)}>Mark as unsold</button>
+      ) : (
+        <>
+          {state === "online" && (
+            <p className={styles.warn}>
+              This box is part of order #{order?.order_number ?? "?"}. Marking it unsold puts No. {box.number} back on sale.
+              The order stays as it is, with a note added. Refund or swap the box for the buyer yourself.
+            </p>
+          )}
+          <label htmlFor="remark">Why? (optional)</label>
+          <input id="remark" autoFocus placeholder="e.g. Box damaged, sale fell through" value={remark} onChange={(e) => setRemark(e.target.value)} />
+          <button className={styles.danger} disabled={busy} onClick={markUnsold}>
+            {busy ? "Saving…" : `Put No. ${box.number} back on sale`}
+          </button>
+          <button className={styles.link} onClick={() => setConfirmUnsold(false)}>Cancel</button>
+        </>
+      )}
+    </>
+  );
 
   return (
     <div className={styles.backdrop} onClick={onClose}>
@@ -251,6 +299,7 @@ function BoxSheet({ box, claim, order, onClose, onDone }: {
             <p>Available on the website.</p>
             <label htmlFor="note">Note (optional)</label>
             <input id="note" placeholder="e.g. Priya, game night, paid UPI" value={note} onChange={(e) => setNote(e.target.value)} />
+            {notPrintedBox}
             <button className={styles.primary} disabled={busy} onClick={() => markSold()}>Mark sold in person</button>
           </>
         )}
@@ -259,6 +308,7 @@ function BoxSheet({ box, claim, order, onClose, onDone }: {
           <>
             <p className={styles.warn}>Someone is paying for this number right now. If you take it, their payment will be flagged for a refund.</p>
             <input placeholder="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
+            {notPrintedBox}
             <button className={styles.danger} disabled={busy} onClick={() => markSold(true)}>Take it anyway</button>
           </>
         )}
@@ -266,7 +316,8 @@ function BoxSheet({ box, claim, order, onClose, onDone }: {
         {state === "person" && (
           <>
             <p>Sold in person{claim?.note ? `: ${claim.note}` : "."}</p>
-            <button disabled={busy} onClick={undo}>Undo, put it back on sale</button>
+            {claim?.number_not_printed && <p className={styles.sub}>Box number not printed on this box.</p>}
+            {unsoldForm}
           </>
         )}
 
@@ -274,10 +325,27 @@ function BoxSheet({ box, claim, order, onClose, onDone }: {
           <>
             <p>Sold online{order ? ` in order #${order.order_number} to ${order.customer_name}` : ""}.</p>
             {order && <p className={styles.sub}>{order.city}, {order.state} · {order.status}</p>}
+            {unsoldForm}
           </>
         )}
 
         {msg && <p className={styles.error}>{msg}</p>}
+
+        {history.length > 0 && (
+          <details className={styles.history}>
+            <summary>History</summary>
+            <ul>
+              {history.map((h) => (
+                <li key={h.id}>
+                  {new Date(h.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}:{" "}
+                  {h.action === "sold_in_person" ? "sold in person" : "marked unsold"}
+                  {h.number_not_printed ? " (number not printed)" : ""}
+                  {h.remark ? `. ${h.remark}` : ""}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
         <button className={styles.link} onClick={onClose}>Close</button>
       </div>
     </div>
