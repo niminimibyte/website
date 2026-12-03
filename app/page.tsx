@@ -27,6 +27,7 @@ export default function Home() {
           <LiveLetters text="Small games." className="h-line" />
           <LiveLetters text="Loud nights." className="h-line h-line-indent" />
         </h1>
+        <Moments pool={moments} className="h-wall" />
         <div className="h-foot">
           <p className="h-lede" data-reveal>
             I make these games for the evenings that run late: everyone leaning in, laughing too loudly, nobody
@@ -74,16 +75,6 @@ export default function Home() {
         <p className="h-bundle" data-reveal>
           Can&apos;t choose? <Link className="text-link" href="/shop/both-games">Get both for {rupees(getProduct("both-games")!.price)}</Link>
         </p>
-      </section>
-
-      {/* ---------- moments: five drifting frames from real game nights ---------- */}
-      <section className="h-moments" aria-labelledby="moments-title">
-        <header className="h-moments-head" data-reveal>
-          <p className="eyebrow">Game nights</p>
-          <h2 id="moments-title">What it looks like at the table.</h2>
-          <p>Real people, real rounds, nobody posing. Tap a clip to hear it.</p>
-        </header>
-        <Moments pool={moments} />
       </section>
 
       {/* ---------- launch edition: the number rolls as it scrolls in ---------- */}
