@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
-import Scroller from "./scroller";
+import { useState } from "react";
+import ScrollScene from "../fx/scroll-scene";
 
 /**
  * "How the cards changed": one sideways-scrolling row per game, oldest design on the left.
@@ -45,38 +48,49 @@ const TRACKS: Track[] = [
   },
 ];
 
+const STEPS = TRACKS.flatMap((t) => t.stages.map((s, i) => ({ ...s, game: t.game, kind: t.kind, n: i + 1, of: t.stages.length })));
+
+/**
+ * One version per screen: scroll and the page steps through every design, oldest first,
+ * BLURT! then 50 Shades of Blue, all in the neutral house style. Like the 25-shade walk.
+ * Under reduced motion every version is listed in order.
+ */
 export default function CardEvolution() {
+  const [i, setI] = useState(0);
+  const s = STEPS[i];
   return (
-    <section className="ev" aria-labelledby="ev-title">
-      <div className="ev-head" data-reveal>
-        <p className="eyebrow">How the cards changed</p>
-        <h2 id="ev-title">Same games, a few names and faces ago.</h2>
-      </div>
-      {TRACKS.map((t) => (
-        <div key={t.game} className={`ev-track ev-${t.tone}`} data-reveal>
-          <p className="ev-game">
-            <strong>{t.game}</strong> <span>{t.kind}, oldest first</span>
-          </p>
-          <Scroller label={`${t.game}: every version, oldest first`}>
-            <ol className="ev-line">
-              {t.stages.map((s, i) => (
-                <li key={i} className={s.now ? "ev-stage ev-now" : "ev-stage"}>
-                  <div className="ev-cards">
-                    {s.cards.map((c, j) =>
-                      c.src ? (
-                        <Image key={j} src={c.src} alt={c.alt} width={210} height={332} style={{ ["--j" as string]: j }} />
-                      ) : null,
-                    )}
-                  </div>
-                  <p className="ev-when">{s.when}</p>
-                  <h3 className="ev-name">{s.name}</h3>
-                  <p className="ev-note">{s.note}</p>
-                </li>
-              ))}
-            </ol>
-          </Scroller>
+    <ScrollScene as="section" mode="pin" className="jw" aria-labelledby="ev-title" style={{ height: `${STEPS.length * 70 + 100}vh` }}
+      onProgress={(p) => setI(Math.min(STEPS.length - 1, Math.floor(p * STEPS.length)))}>
+      <div className="jw-stick">
+        <div className="jw-top">
+          <h2 id="ev-title" className="jw-title">Every version, oldest first</h2>
+          <p className="jw-count" aria-hidden="true">{String(i + 1).padStart(2, "0")} / {String(STEPS.length).padStart(2, "0")}</p>
         </div>
-      ))}
-    </section>
+        <div className="jw-body" key={i}>
+          <div className={`jw-cards jw-n${Math.min(s.cards.length, 4)}`}>
+            {s.cards.map((c, j) => c.src && (
+              <Image key={c.src} src={c.src} alt={c.alt} width={210} height={332} style={{ ["--j" as string]: j, ["--k" as string]: j - (s.cards.length - 1) / 2 }} />
+            ))}
+          </div>
+          <div className="jw-text" aria-live="polite">
+            <p className="jw-game">{s.game} <span>· {s.kind.toLowerCase()} · {s.n} of {s.of}</span></p>
+            <h3 className="jw-name">{s.name}</h3>
+            <p className="jw-when">{s.now ? "Now" : s.when}</p>
+            <p className="jw-note">{s.note}</p>
+          </div>
+        </div>
+        <ol className="jw-strip" aria-hidden="true">
+          {STEPS.map((x, j) => <li key={j} data-on={j === i ? "" : undefined} data-done={j < i ? "" : undefined} data-split={j > 0 && STEPS[j - 1].game !== x.game ? "" : undefined} />)}
+        </ol>
+      </div>
+      <ol className="jw-all">
+        {STEPS.map((x, j) => (
+          <li key={j}>
+            <div className="jw-cards">{x.cards.map((c) => c.src && <Image key={c.src} src={c.src} alt={c.alt} width={210} height={332} />)}</div>
+            <p className="jw-game">{x.game}</p><h3 className="jw-name">{x.name}</h3><p className="jw-note">{x.note}</p>
+          </li>
+        ))}
+      </ol>
+    </ScrollScene>
   );
 }

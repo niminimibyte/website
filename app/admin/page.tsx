@@ -106,7 +106,7 @@ function Dashboard({ email }: { email: string }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [claims, setClaims] = useState<Claim[]>([]);
   const [selected, setSelected] = useState<Box | null>(null);
-  const [tab, setTab] = useState<"boxes" | "orders">("boxes");
+  const [tab, setTab] = useState<"boxes" | "orders" | "waitlist">("boxes");
   const [notAdmin, setNotAdmin] = useState(false);
 
   const loadPrivate = useCallback(async () => {
@@ -154,6 +154,7 @@ function Dashboard({ email }: { email: string }) {
         <button aria-pressed={tab === "orders"} onClick={() => setTab("orders")}>
           Orders{toShip > 0 && <span className={styles.badge}>{toShip}</span>}
         </button>
+        <button aria-pressed={tab === "waitlist"} onClick={() => setTab("waitlist")}>Waitlist</button>
       </nav>
 
       {error && <p className={styles.error}>Couldn&apos;t load boxes: {error}</p>}
@@ -175,6 +176,8 @@ function Dashboard({ email }: { email: string }) {
       )}
 
       {tab === "orders" && <Orders orders={orders} onChange={loadPrivate} />}
+
+      {tab === "waitlist" && <Waitlist />}
 
       {selected && (
         <BoxSheet
@@ -383,6 +386,36 @@ const STATUSES: { value: string; label: string }[] = [
   { value: "cancelled", label: "Cancelled" },
   { value: "refunded", label: "Refunded" },
 ];
+
+function Waitlist() {
+  const [rows, setRows] = useState<{ email: string; game: string; created_at: string }[] | null>(null);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    supabase().from("waitlist").select("email, game, created_at").order("created_at", { ascending: false })
+      .then(({ data }) => setRows(data ?? []));
+  }, []);
+  if (!rows) return <p className={styles.sub}>Loading&hellip;</p>;
+  return (
+    <section>
+      <p className={styles.sub}>
+        {rows.length} {rows.length === 1 ? "person wants" : "people want"} to hear about game No. 03.{" "}
+        {rows.length > 0 && (
+          <button className={styles.link} onClick={() => navigator.clipboard.writeText(rows.map((r) => r.email).join(", ")).then(() => setCopied(true))}>
+            {copied ? "Copied" : "Copy all emails"}
+          </button>
+        )}
+      </p>
+      <ul className={styles.orders}>
+        {rows.map((r) => (
+          <li key={r.email}>
+            <a href={`mailto:${r.email}`}>{r.email}</a>
+            <p className={styles.sub}>{new Date(r.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 function Orders({ orders, onChange }: { orders: Order[]; onChange: () => void }) {
   const [filter, setFilter] = useState<"todo" | "all">("todo");

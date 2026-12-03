@@ -7,6 +7,9 @@ import Door from "./door";
 import LiveLetters from "./fx/live-letters";
 import ScrollScene from "./fx/scroll-scene";
 import Tilt from "./fx/tilt";
+import Waitlist from "./waitlist";
+import Moments from "./moments";
+import { moments } from "./moments-data";
 
 export default function Home() {
   const blurt = getProduct("blurt")!;
@@ -21,9 +24,8 @@ export default function Home() {
           A small card game company from Bangalore
         </p>
         <h1 id="h-title" className="h-title">
-          <LiveLetters text="Made for the nights" className="h-line" />
-          <LiveLetters text="you'll still be" className="h-line h-line-indent" />
-          <LiveLetters text="talking about." className="h-line" />
+          <LiveLetters text="Small games." className="h-line" />
+          <LiveLetters text="Loud nights." className="h-line h-line-indent" />
         </h1>
         <div className="h-foot">
           <p className="h-lede" data-reveal>
@@ -74,6 +76,16 @@ export default function Home() {
         </p>
       </section>
 
+      {/* ---------- moments: five drifting frames from real game nights ---------- */}
+      <section className="h-moments" aria-labelledby="moments-title">
+        <header className="h-moments-head" data-reveal>
+          <p className="eyebrow">Game nights</p>
+          <h2 id="moments-title">What it looks like at the table.</h2>
+          <p>Real people, real rounds, nobody posing.</p>
+        </header>
+        <Moments pool={moments} />
+      </section>
+
       {/* ---------- launch edition: the number rolls as it scrolls in ---------- */}
       <ScrollScene as="section" className="h-edition" aria-labelledby="edition-title">
         <div className="h-edition-copy" data-reveal>
@@ -119,11 +131,8 @@ export default function Home() {
         <div data-reveal>
           <p className="eyebrow">No. 03</p>
           <h2 id="next-title">A third game is in playtesting.</h2>
-          <p>
-            It&apos;s face down for now.{" "}
-            <a className="text-link" href="mailto:nimisha@noisymoves.com?subject=Tell%20me%20about%20game%20three">Email me</a>{" "}
-            if you&apos;d like to hear when it&apos;s ready.
-          </p>
+          <p>It&apos;s face down for now.</p>
+          <Waitlist />
         </div>
       </section>
     </main>
