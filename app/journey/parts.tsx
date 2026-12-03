@@ -6,7 +6,7 @@ export function JourneyEnd() {
     <>
       <section className="about" aria-labelledby="about-title">
         <figure className="about-photo">
-          <Image src="/founder-nimisha.jpg" alt="Nimisha Modi, founder of Noisy Moves, smiling by a lake" width={800} height={1000} sizes="(max-width: 860px) 90vw, 40vw" />
+          <Image src="/founder-nimisha.jpg" alt="Nimisha Modi, founder of Noisy Moves, smiling by a lake" width={800} height={1000} sizes="260px" />
           <figcaption>Nimisha Modi, founder</figcaption>
         </figure>
         <div className="about-body">

@@ -81,7 +81,7 @@ export default function Home() {
         <header className="h-moments-head" data-reveal>
           <p className="eyebrow">Game nights</p>
           <h2 id="moments-title">What it looks like at the table.</h2>
-          <p>Real people, real rounds, nobody posing.</p>
+          <p>Real people, real rounds, nobody posing. Tap a clip to hear it.</p>
         </header>
         <Moments pool={moments} />
       </section>
