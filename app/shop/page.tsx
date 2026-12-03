@@ -99,7 +99,7 @@ export default function Shop() {
           <p className="shop-small">Rules are on each game<p className="shop-small">Rules are also on the <Link href="/how-to-play">How to play</Link> page.</p>apos;s page: <Link href="/blurt#how-to-play">BLURT!</Link> and <Link href="/fifty-shades-of-blue#how-to-play">50 Shades of Blue</Link>.</p>
         </div>
         <div className="shop-box-pic">
-          <Image src="/products/bundle-decks-sm.jpg" alt="A BLURT! deck and a 50 Shades of Blue deck side by side" width={800} height={600} />
+          <Image src="/products/bundle-row-sm.jpg" alt="BLURT! cards above a row of 50 Shades of Blue cards" width={800} height={600} />
         </div>
       </section>
 
