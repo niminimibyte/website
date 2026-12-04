@@ -6,6 +6,7 @@ import { useCart } from "../cart-context";
 import { getProduct, rupees, type GameId } from "../products";
 import { EDITION_SIZE } from "../stock";
 import { useTakenNumbers } from "@/lib/stock";
+import { PICK_EVENT } from "../stamp-number";
 
 type Pick = Partial<Record<GameId, number>>;
 const MAX_COPIES = 10;
@@ -31,6 +32,12 @@ export default function BoxPicker({ slug }: { slug: string }) {
   const [match, setMatch] = useState(pair);
   const [added, setAdded] = useState<string | null>(null);
   const [phase, setPhase] = useState<"idle" | "adding" | "added">("idle");
+
+  // Tell the launch-edition stamp on this page which number is picked, so it can show it.
+  const picked = copies[active.copy]?.[active.game];
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent(PICK_EVENT, { detail: picked ?? null }));
+  }, [picked]);
 
   useEffect(() => {
     if (phase !== "added") return;

@@ -44,7 +44,7 @@ export default async function ProductPage({ params }: Props) {
             {p.theme === "bundle" && <span className="saving">You save {rupees(bundleSaving())}</span>}
           </p>
           <div className="edition-row">
-            <EditionStamp />
+            <EditionStamp follow />
             <p>A small first run. Every box is labelled by hand with its own number and packed by me. Pick yours below.</p>
           </div>
           {p.slug !== "blurt" && <FirstRunNote />}

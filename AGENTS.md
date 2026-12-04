@@ -26,3 +26,12 @@ Do not run a live Wrangler deployment manually unless the user explicitly reques
 - Preserve the work email address: `nimisha@noisymoves.com`.
 - Keep secrets, environment files, build output, and dependency directories uncommitted.
 - Other agents or the user may be editing the repository. Do not modify, discard, or revert unrelated work.
+
+## Media sources
+
+Nimisha's photo and video albums are the source for all site media (gallery moments, product shots, anything new). Use these whenever content needs making:
+
+- BLURT!: https://photos.app.goo.gl/RFCwi3r2hEpXkLns7
+- 50 Shades of Blue: https://photos.app.goo.gl/HuG4CBkBxXTEzrJp7
+
+These are Google Photos shared albums. Cloud agent sessions can't open Google Photos (the network blocks it), so ask Nimisha to copy what's needed into a Google Drive folder (readable through the Drive connector) or into a folder on her Mac that the session can reach. Pick only the strong moments: movement and expressions, not loud audio. Crop, trim and grade before adding, and keep clips silent by default.
