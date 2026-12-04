@@ -43,7 +43,7 @@ export const products: Product[] = [
       ["In the box", "70 cards and the rule cards, in a numbered launch-edition box"],
     ],
     howItPlays: [
-      "One word goes round the table, and every card changes the rule for the next one. Rhyme it, connect it, stretch it out. Hesitate and you're done.",
+      "One word goes round the table, and every card changes the rule for the next one. Rhyme it, connect it, stretch it out.",
       "SMART becomes FART, FART becomes GAS. It goes downhill quickly. And when ACHOO! lands, don't be the last one to say “Bless you.”",
     ],
   },
