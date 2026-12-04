@@ -19,6 +19,7 @@ export const business = {
     label: "Pick up at TTOX",
     place: "TTOX",
     logo: "/brand/ttox.svg",
+    where: "Booth B7 in the Vendors' Hall",
     city: "Mumbai",
     state: "Maharashtra",
     pincode: "400080",

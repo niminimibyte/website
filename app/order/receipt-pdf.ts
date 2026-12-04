@@ -49,7 +49,7 @@ export async function downloadReceipt(order: Order) {
   [
     order.customer_name,
     ...(order.address_line1 === business.pickup.label
-      ? [business.pickup.label]
+      ? [business.pickup.label, `Ready to collect at ${business.pickup.where}`]
       : [order.address_line1 + (order.address_line2 ? `, ${order.address_line2}` : ""), `${order.city}, ${order.state} ${order.pincode}`]),
     `${order.customer_phone} · ${order.customer_email}`,
   ].forEach((l) => { text(l, M, 10); y += 14; });

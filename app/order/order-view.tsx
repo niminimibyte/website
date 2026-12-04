@@ -61,7 +61,9 @@ export default function OrderView() {
           ) : (
             <div>
               <h1>Thank you! Order #{order.order_number} is confirmed.</h1>
-              <p>Your boxes ship within {business.dispatchDays}. Your receipt is below, and you can find this order any time under <Link href="/account">My orders</Link>.</p>
+              <p>{order.address_line1 === business.pickup.label
+                ? <>Your order will be ready to collect at {business.pickup.where}, at {business.pickup.place}. Your payment receipt is below,</>
+                : <>Your boxes ship within {business.dispatchDays}. Your receipt is below,</>} and you can find this order any time under <Link href="/account">My orders</Link>.</p>
             </div>
           )}
         </section>
@@ -97,7 +99,7 @@ function Receipt({ order }: { order: Order }) {
       </header>
       <section className="receipt-to">
         <h2>{order.address_line1 === business.pickup.label ? "Billed to, collecting at " + business.pickup.place : "Billed and shipped to"}</h2>
-        <p>{order.customer_name}<br />{order.address_line1 === business.pickup.label ? <>{business.pickup.label}<br /></> : <>{order.address_line1}{order.address_line2 ? `, ${order.address_line2}` : ""}<br />{order.city}, {order.state} {order.pincode}<br /></>}{order.customer_phone} · {order.customer_email}</p>
+        <p>{order.customer_name}<br />{order.address_line1 === business.pickup.label ? <><strong>{business.pickup.label}</strong><br />Ready to collect at {business.pickup.where}<br /></> : <>{order.address_line1}{order.address_line2 ? `, ${order.address_line2}` : ""}<br />{order.city}, {order.state} {order.pincode}<br /></>}{order.customer_phone} · {order.customer_email}</p>
       </section>
       <table className="receipt-table">
         <thead><tr><th>Item</th><th>Box number</th><th>Amount</th></tr></thead>

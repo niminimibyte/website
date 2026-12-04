@@ -2,17 +2,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { business } from "@/lib/business";
 import { isBackendConfigured } from "@/lib/supabase";
 import { useCart } from "../cart-context";
+import PickupCheck from "../pickup-check";
 import { gameNames, getProduct, rupees, type GameId } from "../products";
 
 const boxLabel = (numbers: Partial<Record<GameId, number>>) =>
   (Object.entries(numbers) as [GameId, number][]).map(([g, n]) => `${gameNames[g]} No. ${n}`).join(", ");
 
 export default function CartView() {
-  const { lines, ready, subtotal, remove, pickup, setPickup } = useCart();
-  const P = business.pickup;
+  const { lines, ready, subtotal, remove, pickup } = useCart();
   if (!ready) return <p className="cart-empty">Loading your cart&hellip;</p>;
   if (lines.length === 0)
     return (
@@ -55,21 +54,8 @@ export default function CartView() {
         <p className="cart-subtotal">
           <span>Total ({lines.length} {lines.length === 1 ? "item" : "items"})</span> <strong>{rupees(subtotal)}</strong>
         </p>
-        <fieldset className="fulfil">
-          <legend>How do you want it?</legend>
-          <label className={`fulfil-opt${!pickup ? " on" : ""}`}>
-            <input type="radio" name="fulfil" checked={!pickup} onChange={() => setPickup(false)} />
-            <span><strong>Deliver to me</strong><small>Free anywhere in India. Ships in {business.dispatchDays}.</small></span>
-          </label>
-          <label className={`fulfil-opt${pickup ? " on" : ""}`}>
-            <input type="radio" name="fulfil" checked={pickup} onChange={() => setPickup(true)} />
-            <span>
-              <strong className="fulfil-brand">Pick up at <Image src={P.logo} alt={P.place} width={383} height={97} className="ttox-logo" /></strong>
-              <small>Pay now to reserve your numbers, then collect your box at {P.place}. I&apos;ll message you when it&apos;s ready.</small>
-            </span>
-          </label>
-        </fieldset>
-        <p className="cart-note">Numbered launch-edition boxes can&apos;t be returned.</p>
+        <PickupCheck />
+        <p className="cart-note">{pickup ? "" : "Free delivery anywhere in India. "}Numbered launch-edition boxes can&apos;t be returned.</p>
         {isBackendConfigured() ? (
           <>
             <Link className="btn btn-wide btn-pay" href="/checkout">Proceed to checkout</Link>

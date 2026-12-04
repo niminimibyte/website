@@ -9,6 +9,7 @@ import { signOut, useSession } from "@/lib/auth";
 import { business } from "@/lib/business";
 import { checkout, type Customer } from "@/lib/checkout";
 import { useCart } from "../cart-context";
+import PickupCheck from "../pickup-check";
 import { gameNames, getProduct, rupees, type GameId } from "../products";
 
 const STATES = [
@@ -37,7 +38,7 @@ const boxText = (slug: string, numbers: Partial<Record<GameId, number>>) => {
  * review everything, then pay. The order summary stays on screen throughout.
  */
 export default function CheckoutView() {
-  const { lines, ready, subtotal, remove, clear, pickup, setPickup } = useCart();
+  const { lines, ready, subtotal, remove, clear, pickup } = useCart();
   const P = business.pickup;
   const router = useRouter();
   const session = useSession();
@@ -162,21 +163,11 @@ export default function CheckoutView() {
 
                 {state === "open" && s.id === "delivery" && (
                   <form className="co-body checkout-form" onSubmit={saveDelivery}>
-                    <div className="fulfil fulfil-inline" role="radiogroup" aria-label="Delivery or pickup">
-                      <label className={`fulfil-opt${!pickup ? " on" : ""}`}>
-                        <input type="radio" name="fulfil-co" checked={!pickup} onChange={() => setPickup(false)} />
-                        <span><strong>Deliver to me</strong></span>
-                      </label>
-                      <label className={`fulfil-opt${pickup ? " on" : ""}`}>
-                        <input type="radio" name="fulfil-co" checked={pickup} onChange={() => setPickup(true)} />
-                        <span><strong className="fulfil-brand">Pick up at <Image src={P.logo} alt={P.place} width={383} height={97} className="ttox-logo" /></strong></span>
-                      </label>
-                    </div>
                     <label>Full name<input required autoComplete="name" {...field("name")} /></label>
-                    <label>Mobile number<input required type="tel" inputMode="numeric" autoComplete="tel" placeholder={pickup ? "10 digits, so I can tell you when it's ready" : "10 digits, for the courier"} {...field("phone")} /></label>
+                    <label>Mobile number<input required type="tel" inputMode="numeric" autoComplete="tel" placeholder={pickup ? "10 digits" : "10 digits, for the courier"} {...field("phone")} /></label>
                     {pickup ? (
                       <p className="co-pickup-note">
-                        Your numbers are reserved as soon as you pay. Collect your box at <strong>{P.place}</strong>. I&apos;ll message you when it&apos;s packed and ready.
+                        Your numbers are reserved as soon as you pay. Your order will be ready to collect at <strong>{P.where}</strong>, at {P.place}.
                       </p>
                     ) : (<>
                     <label>Address<input required autoComplete="address-line1" placeholder="Flat, building, street" {...field("address_line1")} /></label>
@@ -211,7 +202,7 @@ export default function CheckoutView() {
                     <dl className="review-details">
                       {pickup ? (<>
                         <dt>Name</dt><dd>{addr.name}</dd>
-                        <dt>Pickup</dt><dd><Image src={P.logo} alt={P.place} width={383} height={97} className="ttox-logo" /><br /><small>I&apos;ll message you when your box is ready to collect.</small></dd>
+                        <dt>Pickup</dt><dd><Image src={P.logo} alt={P.place} width={383} height={97} className="ttox-logo" /><br /><small>Ready to collect at {P.where}.</small></dd>
                       </>) : (<>
                         <dt>Deliver to</dt>
                         <dd>{addr.name}<br />{addr.address_line1}{addr.address_line2 ? <>, {addr.address_line2}</> : null}<br />{addr.city}, {addr.state} {addr.pincode}</dd>
@@ -262,6 +253,7 @@ export default function CheckoutView() {
             <dt className="co-grand">Total</dt><dd className="co-grand">{rupees(subtotal)}</dd>
           </dl>
           <p className="cart-note">Prices include all taxes.</p>
+          <PickupCheck disabled={!!busy} />
         </aside>
       </div>
 
