@@ -55,7 +55,7 @@ export default function Home() {
             name={blurt.name}
             line="A fast word game. Say the next word before you've thought about it."
             meta={`${blurt.meta} · ${rupees(blurt.price)}`}
-            photo="/products/blurt-box-sm.jpg"
+            photo="/products/blurt-studio-box-sm.jpg"
             photoAlt={blurt.images[0].alt}
             cta="Step inside"
             links={[{ href: "/blurt#play", label: "Play a round" }, { href: "/shop/blurt", label: "Buy" }]}
@@ -66,7 +66,7 @@ export default function Home() {
             name={blue.name}
             line="A matching game with 25 blues that are very nearly the same."
             meta={`${blue.meta} · ${rupees(blue.price)}`}
-            photo="/products/fsb-box-sm.jpg"
+            photo="/products/fsb-studio-box-sm.jpg"
             photoAlt={blue.images[0].alt}
             cta="Step inside"
             links={[{ href: "/fifty-shades-of-blue#play", label: "Match the blue" }, { href: "/shop/fifty-shades-of-blue", label: "Buy" }]}

@@ -503,3 +503,6 @@
 .footer-insta { margin: 18px 0 0; color: #c9c5bd; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .footer-insta .insta { color: #fff; }
 .contact dd .insta svg { width: 0.9em; height: 0.9em; }
+
+.shop-photo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; height: 100%; }
+.shop-photo-pair img { width: 100%; height: 100%; object-fit: cover; }

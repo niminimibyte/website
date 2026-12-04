@@ -33,8 +33,9 @@ export const products: Product[] = [
     kind: "Word game",
     meta: "2 to 8 players · 14+ · 10 minutes",
     images: [
-      { src: "/products/blurt-box.jpg", alt: "The yellow BLURT! launch-edition box with five of its cards fanned out beside it" },
-      { src: "/products/blurt-row.jpg", alt: "Five BLURT! cards laid out in a neat row, seen from above" },
+      { src: "/products/blurt-studio-box.jpg", alt: "The yellow BLURT! launch-edition box on a soft coral backdrop" },
+      { src: "/products/blurt-studio-cards.jpg", alt: "The BLURT! box beside a deck and a fan of BLURT! cards, backs up" },
+      { src: "/products/blurt-studio-backs.jpg", alt: "A deck and a fan of BLURT! cards, showing the yellow card backs" },
     ],
     facts: [
       ["Players", "2 to 8"],
@@ -58,8 +59,9 @@ export const products: Product[] = [
     kind: "Colour game",
     meta: "2 to 5 players · 14+ · 15 to 20 minutes",
     images: [
-      { src: "/products/fsb-box.jpg", alt: "The navy and gold Fifty Shades of Blue launch-edition box with five cards fanned out beside it" },
-      { src: "/products/fsb-row.jpg", alt: "Four shades of blue and a gold-foiled card back laid out in a row, seen from above" },
+      { src: "/products/fsb-studio-box.jpg", alt: "The navy and gold Fifty Shades of Blue launch-edition box on a warm sand backdrop" },
+      { src: "/products/fsb-studio-cards.jpg", alt: "The Fifty Shades of Blue box beside a deck and a fan of cards, gold-foiled backs up" },
+      { src: "/products/fsb-studio-backs.jpg", alt: "A deck and a fan of Fifty Shades of Blue cards, showing the navy and gold backs" },
     ],
     facts: [
       ["Players", "2 to 5"],
@@ -83,8 +85,12 @@ export const products: Product[] = [
     kind: "Both games",
     meta: "One numbered box of each",
     images: [
-      { src: "/products/bundle-box.jpg", alt: "The BLURT! and Fifty Shades of Blue boxes side by side, with cards from both games fanned in front" },
-      { src: "/products/bundle-row.jpg", alt: "A row of BLURT! cards above a row of Fifty Shades of Blue cards, seen from above" },
+      { src: "/products/blurt-studio-box.jpg", alt: "The yellow BLURT! launch-edition box on a soft coral backdrop" },
+      { src: "/products/blurt-studio-cards.jpg", alt: "The BLURT! box beside a deck and a fan of BLURT! cards, backs up" },
+      { src: "/products/blurt-studio-backs.jpg", alt: "A deck and a fan of BLURT! cards, showing the yellow card backs" },
+      { src: "/products/fsb-studio-box.jpg", alt: "The navy and gold Fifty Shades of Blue launch-edition box on a warm sand backdrop" },
+      { src: "/products/fsb-studio-cards.jpg", alt: "The Fifty Shades of Blue box beside a deck and a fan of cards, gold-foiled backs up" },
+      { src: "/products/fsb-studio-backs.jpg", alt: "A deck and a fan of Fifty Shades of Blue cards, showing the navy and gold backs" },
     ],
     facts: [
       ["Players", "2 to 8 (BLURT!), 2 to 5 (Fifty Shades)"],

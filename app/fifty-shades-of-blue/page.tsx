@@ -15,7 +15,7 @@ import { deal, faq, goal, spirit, steps, whirlpool } from "./data";
 export const metadata: Metadata = {
   title: "Fifty Shades of Blue",
   description: "Fifty Shades of Blue is a matching game with 25 blues that are very nearly the same. Match the blue, learn the rules, see all 25 shades.",
-  openGraph: { title: "Fifty Shades of Blue | Noisy Moves", images: ["/products/fsb-box.jpg"] },
+  openGraph: { title: "Fifty Shades of Blue | Noisy Moves", images: ["/products/fsb-studio-box.jpg"] },
 };
 
 export default function BlueWorld() {
@@ -121,7 +121,7 @@ export default function BlueWorld() {
       {/* ---------- buy ---------- */}
       <section className="fw-buy" aria-labelledby="fw-buy-title">
         <Tilt className="fw-buy-photo" max={6}>
-          <Image src="/products/fsb-box.jpg" alt={p.images[0].alt} width={1600} height={1200} sizes="(max-width: 860px) 100vw, 50vw" />
+          <Image src="/products/fsb-studio-box.jpg" alt={p.images[0].alt} width={1600} height={1200} sizes="(max-width: 860px) 100vw, 50vw" />
         </Tilt>
         <div data-reveal>
           <p className="fw-label">Launch edition · only {EDITION_SIZE} boxes</p>

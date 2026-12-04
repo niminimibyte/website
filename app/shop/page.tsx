@@ -43,7 +43,16 @@ export default function Shop() {
         {products.map((p) => (
           <li key={p.slug} className={`shop-item theme-${p.theme}`} data-reveal>
             <Link href={`/shop/${p.slug}`} className="shop-photo photo-soft">
-              <Image src={p.images[0].src.replace(".jpg", "-sm.jpg")} alt={p.images[0].alt} width={800} height={600} sizes="(max-width: 860px) 100vw, 50vw" />
+              {p.theme === "bundle" ? (
+                // Both games: each box in its own picture, side by side, never one combined image.
+                <span className="shop-photo-pair">
+                  {[p.images[0], p.images[3]].map((img) => (
+                    <Image key={img.src} src={img.src.replace(".jpg", "-sm.jpg")} alt={img.alt} width={800} height={600} sizes="(max-width: 860px) 50vw, 25vw" />
+                  ))}
+                </span>
+              ) : (
+                <Image src={p.images[0].src.replace(".jpg", "-sm.jpg")} alt={p.images[0].alt} width={800} height={600} sizes="(max-width: 860px) 100vw, 50vw" />
+              )}
             </Link>
             <div className="shop-info">
               <p className="eyebrow"><span className="dot" /> No. {p.no} &middot; {p.kind}</p>
@@ -102,7 +111,10 @@ export default function Shop() {
           <p className="shop-small">Rules are on each game&apos;s page: <Link href="/blurt#how-to-play">BLURT!</Link> and <Link href="/fifty-shades-of-blue#how-to-play">Fifty Shades of Blue</Link>.</p>
         </div>
         <div className="shop-box-pic">
-          <Image src="/products/bundle-row-sm.jpg" alt="BLURT! cards above a row of Fifty Shades of Blue cards" width={800} height={600} />
+          <span className="shop-photo-pair">
+            <Image src="/products/blurt-studio-cards-sm.jpg" alt="The BLURT! box with a deck and a fan of cards" width={800} height={600} />
+            <Image src="/products/fsb-studio-cards-sm.jpg" alt="The Fifty Shades of Blue box with a deck and a fan of cards" width={800} height={600} />
+          </span>
         </div>
       </section>
 
