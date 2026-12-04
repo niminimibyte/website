@@ -1,7 +1,7 @@
-// Emails the admins (everyone in public.admins) when an order is paid.
-// Sent through Resend from the verified noisymoves.com domain.
-// Secrets: RESEND_API_KEY (required), ORDER_ALERT_TO (optional, comma-separated,
-// overrides the admins list), ORDER_ALERT_FROM (optional).
+// Emails Nimisha when an order is paid, from her own Gmail to her own Gmail.
+// The email is sent by a small Google Apps Script web app that runs in her
+// Google account (supabase/order-alert/Code.gs); this only posts the order to it.
+// Secret: ORDER_ALERT_URL, the web app's /exec URL. Keep it private.
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 
 const PICKUP_LABEL = "Pick up at TTOX"; // same marker as lib/pickup.ts
@@ -23,8 +23,8 @@ const rupees = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN", { 
  * other path (webhook or browser) can try again.
  */
 export async function notifyNewOrder(db: SupabaseClient, gatewayOrderId: string): Promise<void> {
-  const apiKey = Deno.env.get("RESEND_API_KEY");
-  if (!apiKey) { console.warn("RESEND_API_KEY not set; skipping order alert"); return; }
+  const alertUrl = Deno.env.get("ORDER_ALERT_URL");
+  if (!alertUrl) { console.warn("ORDER_ALERT_URL not set; skipping order alert"); return; }
 
   let orderId: string | null = null;
   try {
@@ -43,14 +43,6 @@ export async function notifyNewOrder(db: SupabaseClient, gatewayOrderId: string)
     const { data: items, error: itemsError } = await db.from("order_items")
       .select("product_id, price_paise, box_numbers, products(name)").eq("order_id", order.id).returns<Item[]>();
     if (itemsError) throw itemsError;
-
-    let to = (Deno.env.get("ORDER_ALERT_TO") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-    if (to.length === 0) {
-      const { data: admins, error: adminsError } = await db.from("admins").select("email");
-      if (adminsError) throw adminsError;
-      to = (admins ?? []).map((a: { email: string }) => a.email);
-    }
-    if (to.length === 0) throw new Error("No admin email to send the order alert to");
 
     const pickup = order.address_line1 === PICKUP_LABEL || (order.address_line2 ?? "").startsWith(PICKUP_LABEL);
     const line2 = (order.address_line2 ?? "").replace(PICKUP_LABEL, "").replace(/^\s*·\s*/, "");
@@ -89,15 +81,13 @@ ${refund ? `<p style="background:#fde8e8;padding:10px;border-radius:6px"><strong
 <table style="border-collapse:collapse">${rows.map(([k, v]) => `<tr><td style="padding:2px 12px 2px 0;color:#666">${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table>
 <p><a href="https://noisymoves.com/admin/">Open the admin page</a></p></div>`;
 
-    const res = await fetch("https://api.resend.com/emails", {
+    const res = await fetch(alertUrl, {
       method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from: Deno.env.get("ORDER_ALERT_FROM") ?? "Noisy Moves Orders <orders@noisymoves.com>",
-        to, reply_to: order.customer_email, subject, text, html,
-      }),
+      headers: { "Content-Type": "text/plain" }, // Apps Script reads the raw body
+      body: JSON.stringify({ subject, text, html, replyTo: order.customer_email }),
     });
-    if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
+    const reply = res.ok ? await res.text() : "";
+    if (!res.ok || reply.trim() !== "sent") throw new Error(`Order alert script ${res.status}: ${reply.slice(0, 200)}`);
   } catch (e) {
     console.error("Order alert failed", e);
     if (orderId) await db.from("orders").update({ admin_notified_at: null }).eq("id", orderId);
