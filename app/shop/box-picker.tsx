@@ -10,7 +10,7 @@ import { PICK_EVENT } from "../stamp-number";
 
 type Pick = Partial<Record<GameId, number>>;
 const MAX_COPIES = 10;
-const short: Record<GameId, string> = { blurt: "BLURT!", blue: "50 Shades" };
+const short: Record<GameId, string> = { blurt: "BLURT!", blue: "Fifty Shades" };
 const pad = (n: number) => String(n).padStart(3, "0");
 const randomIndex = (n: number) => Math.floor(Math.random() * n);
 const all = Array.from({ length: EDITION_SIZE }, (_, i) => i + 1);

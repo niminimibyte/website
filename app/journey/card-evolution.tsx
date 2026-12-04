@@ -6,7 +6,7 @@ import ScrollScene from "../fx/scroll-scene";
 
 /**
  * "How the cards changed": one pinned scroll walk per game, oldest design first.
- * BLURT! shows card fronts, 50 Shades of Blue shows the card backs. Art is exported from her Figma files.
+ * BLURT! shows card fronts, Fifty Shades of Blue shows the card backs. Art is exported from her Figma files.
  */
 
 type Art = { src?: string; alt: string };
@@ -52,11 +52,11 @@ export const BLURT_TRACK: Track = {
 
 export const BLUE_TRACK: Track = {
   id: "blue",
-  game: "50 Shades of Blue",
+  game: "Fifty Shades of Blue",
   kind: "Card backs",
-  title: "50 Shades of Blue, and a detour called Squint",
+  title: "Fifty Shades of Blue, and a detour called Squint",
   intro:
-    "The fronts of 50 Shades of Blue were always the blues themselves, 25 shades with two of each. So all the design went into the back, the side everyone stares at while you play. It took four goes and one change of name to get it right.",
+    "The fronts of Fifty Shades of Blue were always the blues themselves, 25 shades with two of each. So all the design went into the back, the side everyone stares at while you play. It took four goes and one change of name to get it right.",
   stages: [
     {
       name: "Fifty Shades of Blue", when: "First",
@@ -83,10 +83,10 @@ export const BLUE_TRACK: Track = {
       ],
     },
     {
-      name: "50 Shades of Blue", when: "Now",
+      name: "Fifty Shades of Blue", when: "Now",
       note: ["The gold-foil Halo back.", "Two overlapping circles, the matching pair, in gold foil on deep navy. Every card also carries its code name on the back, so a challenged pair can be settled by flipping both cards."],
       now: true,
-      cards: [{ src: "/cards/fsb-back.png", alt: "The 50 Shades of Blue card back today" }],
+      cards: [{ src: "/cards/fsb-back.png", alt: "The Fifty Shades of Blue card back today" }],
     },
   ],
 };

@@ -308,7 +308,7 @@
 
 /* =========================================================
    Launch edition: the hand-numbered tag, the shop block and the pill.
-   Colours come from the zone, so the tag is house, BLURT! or 50 Shades.
+   Colours come from the zone, so the tag is house, BLURT! or Fifty Shades.
    ========================================================= */
 .stamp {
   --stamp-ink: var(--ink); --stamp-bg: var(--paper);
@@ -472,7 +472,7 @@
   .mo-snd { width: 24px; height: 24px; right: 4px; top: 4px; }
 }
 
-/* 50 Shades of Blue first run: only 30 boxes made to start */
+/* Fifty Shades of Blue first run: only 30 boxes made to start */
 .first-run { margin: 4px 0 22px; padding: 14px 18px; border-left: 4px solid #1256C5; background: rgba(18, 86, 197, 0.08); border-radius: 0 10px 10px 0; font-size: 15px; line-height: 1.5; max-width: 34em; }
 .first-run strong { display: block; font-size: 17px; margin-bottom: 2px; color: inherit; }
 [data-zone="blue"] .first-run { border-left-color: var(--f-gold); background: rgba(200, 164, 93, 0.12); color: inherit; }

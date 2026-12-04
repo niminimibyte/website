@@ -49,7 +49,7 @@ body:has([data-zone="blurt"]) { background: #fffbf0; }
 [data-zone="blurt"] .also a { border-width: 2px; font-family: "Fredoka", sans-serif; }
 [data-zone="blurt"] .also a span { font-family: "Fredoka", sans-serif; font-weight: 700; }
 
-/* ---------- 50 Shades of Blue: night navy, gold foil, Jost ---------- */
+/* ---------- Fifty Shades of Blue: night navy, gold foil, Jost ---------- */
 [data-zone="blue"] {
   --paper: #0e306d;
   --paper-2: #0a2657;

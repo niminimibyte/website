@@ -7,7 +7,7 @@ const ASSEMBLY = "Launch edition assembly line";
 const clip = (name: string, alt: string, caption: string): Moment => ({ src: `/moments/${name}.mp4`, poster: `/moments/${name}.jpg`, video: true, alt, caption });
 const photo = (name: string, alt: string, caption: string): Moment => ({ src: `/moments/${name}.jpg`, alt, caption });
 
-/** Real moments from BLURT! and 50 Shades of Blue playtests, game nights and launch packing. Shuffled on every visit. */
+/** Real moments from BLURT! and Fifty Shades of Blue playtests, game nights and launch packing. Shuffled on every visit. */
 export const moments: Moment[] = [
   // BLURT! clips
   clip("blurt-3739", "A player cracks up and points across the table", "Playtesting at Meeplecon"),
@@ -24,7 +24,7 @@ export const moments: Moment[] = [
   clip("blurt-3768", "A player argues her answer with both hands", "Making her case"),
   clip("blurt-3788", "Players slap their cards down at the same time", "Same word, same second"),
   clip("blurt-3792", "A player slaps a card onto the table", "Card down, word out"),
-  // 50 Shades of Blue clips
+  // Fifty Shades of Blue clips
   clip("fsb-3550", "A player leans in to compare two blue cards", "Playtesting at GAMX"),
   clip("fsb-3551", "Players sort blue cards across a crowded table", "Is that Denim or Cobalt?"),
   clip("fsb-3552", "A player studies her blue cards closely", "Squinting at the blues"),
@@ -34,10 +34,10 @@ export const moments: Moment[] = [
   clip("fsb-3733", "A player in glasses breaks into a grin over his cards", "Found it"),
   clip("fsb-3734", "A player laughs out loud mid-round", "Playtesting at Meeplecon"),
   clip("fsb-3738", "Two players race to grab cards", "Race to the right blue"),
-  clip("fsb-4374", "Friends play 50 Shades of Blue at a cafe table", FRIENDS),
-  clip("fsb-4252", "A home game of 50 Shades of Blue", FRIENDS),
+  clip("fsb-4374", "Friends play Fifty Shades of Blue at a cafe table", FRIENDS),
+  clip("fsb-4252", "A home game of Fifty Shades of Blue", FRIENDS),
   clip("fsb-3251", "Blue cards scattered across a bed", SORTING),
-  clip("fsb-4523", "Boxes of 50 Shades of Blue decks ready to pack", ASSEMBLY),
+  clip("fsb-4523", "Boxes of Fifty Shades of Blue decks ready to pack", ASSEMBLY),
   clip("fsb-4528", "Hands lay out launch edition decks for packing", ASSEMBLY),
   // BLURT! photos
   photo("blurt-3703s", "A player stares at a card in shock", "The face of a missed word"),
@@ -50,7 +50,7 @@ export const moments: Moment[] = [
   photo("blurt-3793s", "A player beams as she plays a card", "Called it"),
   photo("blurt-4256s", "Friends playing BLURT! at home", FRIENDS),
   photo("blurt-4257s", "A table of friends mid-round of BLURT!", FRIENDS),
-  // 50 Shades of Blue photos
+  // Fifty Shades of Blue photos
   photo("fsb-3550s", "A player rests her chin in her hand, thinking", "Those two blues are not the same"),
   photo("fsb-3551s", "Two players sort their cards", "Sorting the shades"),
   photo("fsb-3552s", "A player holds her cards close", "Playing close to the chest"),
@@ -58,11 +58,11 @@ export const moments: Moment[] = [
   photo("fsb-3733s", "A player smiles down at his cards", "Quietly winning"),
   photo("fsb-3734s", "A player sorts his hand", "Playtesting at Meeplecon"),
   photo("fsb-3738s", "Players reach across the table for cards", "Every hand on the table"),
-  photo("fsb-3545s", "The 50 Shades of Blue stand at GAMX", "Our stand at GAMX"),
+  photo("fsb-3545s", "The Fifty Shades of Blue stand at GAMX", "Our stand at GAMX"),
   photo("fsb-3549s", "Blue cards laid out in a column", "Lining up the shades"),
   photo("fsb-3515s", "Every shade of blue laid out across a long table", SORTING),
   photo("fsb-3521s", "A dining table covered in blue cards", SORTING),
-  photo("fsb-4524s", "Stacks of 50 Shades of Blue decks in a box", ASSEMBLY),
+  photo("fsb-4524s", "Stacks of Fifty Shades of Blue decks in a box", ASSEMBLY),
   // Launch packing
   photo("boxes-4529", "Launch edition decks laid out in rows on a table", ASSEMBLY),
   photo("boxes-4531", "Packing launch edition orders at home", ASSEMBLY),

@@ -1,6 +1,6 @@
 export type GameId = "blurt" | "blue";
 
-export const gameNames: Record<GameId, string> = { blurt: "BLURT!", blue: "50 Shades of Blue" };
+export const gameNames: Record<GameId, string> = { blurt: "BLURT!", blue: "Fifty Shades of Blue" };
 
 export type Product = {
   slug: string;
@@ -50,7 +50,7 @@ export const products: Product[] = [
   },
   {
     slug: "fifty-shades-of-blue",
-    name: "50 Shades of Blue",
+    name: "Fifty Shades of Blue",
     tagline: "A matching game with 25 blues that are very nearly the same.",
     price: 999,
     boxes: ["blue"],
@@ -59,7 +59,7 @@ export const products: Product[] = [
     kind: "Colour game",
     meta: "2 to 5 players · 14+ · 15 to 20 minutes",
     images: [
-      { src: "/products/fsb-box.jpg", alt: "The navy and gold 50 Shades of Blue launch-edition box with five cards fanned out beside it" },
+      { src: "/products/fsb-box.jpg", alt: "The navy and gold Fifty Shades of Blue launch-edition box with five cards fanned out beside it" },
       { src: "/products/fsb-row.jpg", alt: "Four shades of blue and a gold-foiled card back laid out in a row, seen from above" },
     ],
     facts: [
@@ -77,7 +77,7 @@ export const products: Product[] = [
   {
     slug: "both-games",
     name: "Both games",
-    tagline: "BLURT! and 50 Shades of Blue together, for a little less. You pick a box number for each.",
+    tagline: "BLURT! and Fifty Shades of Blue together, for a little less. You pick a box number for each.",
     price: 1499,
     boxes: ["blurt", "blue"],
     theme: "bundle",
@@ -85,13 +85,13 @@ export const products: Product[] = [
     kind: "Both games",
     meta: "One numbered box of each",
     images: [
-      { src: "/products/bundle-box.jpg", alt: "The BLURT! and 50 Shades of Blue boxes side by side, with cards from both games fanned in front" },
-      { src: "/products/bundle-row.jpg", alt: "A row of BLURT! cards above a row of 50 Shades of Blue cards, seen from above" },
+      { src: "/products/bundle-box.jpg", alt: "The BLURT! and Fifty Shades of Blue boxes side by side, with cards from both games fanned in front" },
+      { src: "/products/bundle-row.jpg", alt: "A row of BLURT! cards above a row of Fifty Shades of Blue cards, seen from above" },
     ],
     facts: [
-      ["Players", "2 to 8 (BLURT!), 2 to 5 (50 Shades)"],
+      ["Players", "2 to 8 (BLURT!), 2 to 5 (Fifty Shades)"],
       ["Ages", "14+"],
-      ["In the box", "One numbered BLURT! box and one numbered 50 Shades of Blue box"],
+      ["In the box", "One numbered BLURT! box and one numbered Fifty Shades of Blue box"],
     ],
     howItPlays: [
       "One loud game and one quiet, squinting one. Good for a games night that needs both.",

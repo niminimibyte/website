@@ -8,7 +8,7 @@ import styles from "./admin.module.css";
 
 const GAMES: { id: Game; name: string }[] = [
   { id: "blurt", name: "BLURT!" },
-  { id: "blue", name: "50 Shades of Blue" },
+  { id: "blue", name: "Fifty Shades of Blue" },
 ];
 
 type Order = {
@@ -237,7 +237,7 @@ function BoxSheet({ box, claim, order, onClose, onDone }: {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const state = boxState(box);
-  const name = box.game === "blurt" ? "BLURT!" : "50 Shades of Blue";
+  const name = box.game === "blurt" ? "BLURT!" : "Fifty Shades of Blue";
 
   useEffect(() => {
     supabase().from("box_events").select("id, action, remark, number_not_printed, sold_via, buyer_email, created_at")
@@ -464,7 +464,7 @@ function Orders({ orders, onChange }: { orders: Order[]; onChange: () => void })
             </div>
             <p>
               {o.order_items.map((i) =>
-                Object.entries(i.box_numbers).map(([g, n]) => `${g === "blurt" ? "BLURT!" : "50 Shades"} #${n}`).join(" + "),
+                Object.entries(i.box_numbers).map(([g, n]) => `${g === "blurt" ? "BLURT!" : "Fifty Shades"} #${n}`).join(" + "),
               ).join(", ")}
             </p>
             <p className={styles.sub}>

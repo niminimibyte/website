@@ -5,7 +5,7 @@ import JourneyWalk, { BLUE_TRACK, BLURT_TRACK, WalkIntro } from "./card-evolutio
 
 export const metadata: Metadata = {
   title: "Journey",
-  description: "Every version of BLURT! and 50 Shades of Blue on the way to the box, and who makes them.",
+  description: "Every version of BLURT! and Fifty Shades of Blue on the way to the box, and who makes them.",
 };
 
 export default function Journey() {

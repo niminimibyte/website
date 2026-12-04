@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { finePointer, pointer, useMotionOk } from "../fx/use-motion-ok";
 
 /**
- * The mark from the 50 Shades of Blue card back: a dotted ring, two gold rings, and two
+ * The mark from the Fifty Shades of Blue card back: a dotted ring, two gold rings, and two
  * overlapping circles. The circles are the pair. One of them follows your cursor; bring it
  * home and it snaps into place, like laying down a pair. On touch screens it drifts and
  * finds its way back by itself.

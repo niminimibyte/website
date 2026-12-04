@@ -11,7 +11,7 @@ import { business } from "@/lib/business";
 
 export const metadata: Metadata = {
   title: "Shop",
-  description: "Buy BLURT!, 50 Shades of Blue, or both games together.",
+  description: "Buy BLURT!, Fifty Shades of Blue, or both games together.",
 };
 
 export default function Shop() {
@@ -49,7 +49,7 @@ export default function Shop() {
               <p className="le-pill">Launch edition &middot; {p.boxes.length > 1 ? "two numbered boxes" : `only ${EDITION_SIZE} boxes`}</p>
               <h2><Link href={`/shop/${p.slug}`}>{p.name}</Link></h2>
               <p>{p.tagline}</p>
-              {p.slug !== "blurt" && <p className="first-run-pill">50 Shades of Blue: only {FIRST_RUN} boxes in the first run</p>}
+              {p.slug !== "blurt" && <p className="first-run-pill">Fifty Shades of Blue: only {FIRST_RUN} boxes in the first run</p>}
               <p className="shop-meta">{p.meta}</p>
               <p className="price">
                 {rupees(p.price)}
@@ -76,7 +76,7 @@ export default function Shop() {
         <div className="compare-wrap">
           <table className="compare">
             <thead>
-              <tr><th scope="col"><span className="sr-only">Detail</span></th><th scope="col">BLURT!</th><th scope="col">50 Shades of Blue</th><th scope="col">Both games</th></tr>
+              <tr><th scope="col"><span className="sr-only">Detail</span></th><th scope="col">BLURT!</th><th scope="col">Fifty Shades of Blue</th><th scope="col">Both games</th></tr>
             </thead>
             <tbody>
               <tr><th scope="row">Kind of game</th><td>Fast word game</td><td>Colour matching</td><td>One loud, one quiet</td></tr>
@@ -95,13 +95,13 @@ export default function Shop() {
           <h2 id="box-title">What&apos;s in the box</h2>
           <ul>
             <li><strong>BLURT!:</strong> the full deck of rule cards and dark cards, plus a one-page rule sheet.</li>
-            <li><strong>50 Shades of Blue:</strong> 50 cards (25 shades, two of each) with gold-foiled backs, plus a rule sheet.</li>
+            <li><strong>Fifty Shades of Blue:</strong> 50 cards (25 shades, two of each) with gold-foiled backs, plus a rule sheet.</li>
             <li><strong>Launch edition:</strong> the number you chose, printed on the lid.</li>
           </ul>
-          <p className="shop-small">Rules are on each game&apos;s page: <Link href="/blurt#how-to-play">BLURT!</Link> and <Link href="/fifty-shades-of-blue#how-to-play">50 Shades of Blue</Link>.</p>
+          <p className="shop-small">Rules are on each game&apos;s page: <Link href="/blurt#how-to-play">BLURT!</Link> and <Link href="/fifty-shades-of-blue#how-to-play">Fifty Shades of Blue</Link>.</p>
         </div>
         <div className="shop-box-pic">
-          <Image src="/products/bundle-row-sm.jpg" alt="BLURT! cards above a row of 50 Shades of Blue cards" width={800} height={600} />
+          <Image src="/products/bundle-row-sm.jpg" alt="BLURT! cards above a row of Fifty Shades of Blue cards" width={800} height={600} />
         </div>
       </section>
 

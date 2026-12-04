@@ -8,7 +8,7 @@ export default function NumbersLeft() {
   const { taken, loading } = useTakenNumbers(["blurt", "blue"]);
   const rows = [
     ["BLURT!", "blurt", EDITION_SIZE - taken.blurt.size],
-    ["50 Shades of Blue", "blue", EDITION_SIZE - taken.blue.size],
+    ["Fifty Shades of Blue", "blue", EDITION_SIZE - taken.blue.size],
   ] as const;
   return (
     <ul className="left-list" aria-live="polite">

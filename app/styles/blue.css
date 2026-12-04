@@ -1,5 +1,5 @@
 /* =========================================================
-   50 Shades of Blue world (/fifty-shades-of-blue). Quiet and precise:
+   Fifty Shades of Blue world (/fifty-shades-of-blue). Quiet and precise:
    night navy, thin gold foil lines, wide-tracked Jost, slow easing.
    ========================================================= */
 .fw { font-family: var(--body); }
@@ -52,7 +52,7 @@
 .fw-play-copy p:not(.fw-label) { font-size: 19px; color: var(--ink-2); max-width: 24em; }
 .fw-play-box { min-width: 0; }
 
-/* ---------- the 50 Shades mini-game: match the blue, two circles become the pair mark ---------- */
+/* ---------- the Fifty Shades mini-game: match the blue, two circles become the pair mark ---------- */
 .sm {
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(16px, 2.2vw, 24px); padding: clamp(22px, 3vw, 40px); border-radius: 28px;
   background: radial-gradient(ellipse at 50% 35%, #123a80 0%, #0b2658 60%, #081c44 100%);

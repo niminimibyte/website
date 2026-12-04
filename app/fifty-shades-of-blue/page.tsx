@@ -13,9 +13,9 @@ import ShadeWalk from "./shade-walk";
 import { deal, faq, goal, spirit, steps, whirlpool } from "./data";
 
 export const metadata: Metadata = {
-  title: "50 Shades of Blue",
-  description: "50 Shades of Blue is a matching game with 25 blues that are very nearly the same. Match the blue, learn the rules, see all 25 shades.",
-  openGraph: { title: "50 Shades of Blue | Noisy Moves", images: ["/products/fsb-box.jpg"] },
+  title: "Fifty Shades of Blue",
+  description: "Fifty Shades of Blue is a matching game with 25 blues that are very nearly the same. Match the blue, learn the rules, see all 25 shades.",
+  openGraph: { title: "Fifty Shades of Blue | Noisy Moves", images: ["/products/fsb-box.jpg"] },
 };
 
 export default function BlueWorld() {
@@ -92,7 +92,7 @@ export default function BlueWorld() {
 
         <div className="fw-foil">
           <Tilt className="fw-foil-card" max={16}>
-            <Image src="/cards/fsb-back.png" alt="The gold-foiled back of a 50 Shades of Blue card, showing the code name Storm" width={210} height={332} />
+            <Image src="/cards/fsb-back.png" alt="The gold-foiled back of a Fifty Shades of Blue card, showing the code name Storm" width={210} height={332} />
           </Tilt>
           <div data-reveal>
             <h3>The back settles it</h3>

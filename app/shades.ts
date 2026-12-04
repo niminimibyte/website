@@ -1,4 +1,4 @@
-// The 25 shades in the current 50 Shades of Blue deck (names and HEX from the game's colour list, 20 Nov 2026).
+// The 25 shades in the current Fifty Shades of Blue deck (names and HEX from the game's colour list, 20 Nov 2026).
 export const shades: [name: string, hex: string][] = [
   ["Baby", "#97D1F4"], ["Mist", "#89BCD2"], ["Sky", "#60BAEE"], ["Frost", "#9DDFF2"], ["Aqua", "#6BDFF5"],
   ["Topaz", "#4FD7F4"], ["Beach", "#50BFE2"], ["Rain", "#60B3DC"], ["Cyan", "#36B4DB"], ["Reef", "#20A8D3"],

@@ -13,7 +13,7 @@ import { zoneFor } from "./zones";
 
 const navigation = [
   ["BLURT!", "/blurt"],
-  ["50 Shades of Blue", "/fifty-shades-of-blue"],
+  ["Fifty Shades of Blue", "/fifty-shades-of-blue"],
   ["Journey", "/journey"],
   ["Shop", "/shop"],
   ["My orders", "/account"],
@@ -82,7 +82,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
           </div>
           <div className="footer-links">
             <Link href="/blurt">BLURT!</Link>
-            <Link href="/fifty-shades-of-blue">50 Shades of Blue</Link>
+            <Link href="/fifty-shades-of-blue">Fifty Shades of Blue</Link>
             <Link href="/journey">Journey</Link>
             <Link href="/shop">Shop</Link>
             <Link href="/cart">Cart</Link>

@@ -106,7 +106,7 @@ export default function Home() {
         <div className="h-journey-copy" data-reveal>
           <p className="eyebrow">The journey</p>
           <h2 id="teaser-title">Same games, a few names and faces ago.</h2>
-          <p>BLURT! started life as Lost for Words. 50 Shades of Blue was briefly called Squint. See every version on the way to the box.</p>
+          <p>BLURT! started life as Lost for Words. Fifty Shades of Blue was briefly called Squint. See every version on the way to the box.</p>
           <Link className="text-link" href="/journey">Read the journey</Link>
         </div>
       </ScrollScene>
