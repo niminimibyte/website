@@ -34,7 +34,7 @@ export default async function ProductPage({ params }: Props) {
     <main className={`product theme-${p.theme}`}>
       <p className="crumbs"><Link href="/shop">Shop</Link> / {p.name}</p>
       <div className="product-grid">
-        <Gallery images={p.images} />
+        <Gallery images={p.images} boxes={p.boxes.map((g) => (g === "blue" ? "fsob" : "blurt"))} />
         <div className="product-info">
           <p className="eyebrow"><span className="dot" /> No. {p.no} &middot; {p.kind}</p>
           <h1>{p.name}</h1>

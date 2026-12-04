@@ -286,6 +286,15 @@
 .crumbs a { text-underline-offset: 4px; }
 .gallery-main { border-radius: 20px; background: var(--paper-2); }
 .gallery-main img { mix-blend-mode: multiply; }
+.gallery-3d { aspect-ratio: 4 / 3; background: radial-gradient(ellipse 75% 70% at 50% 42%, #fafafa, #e4e5e9 78%) !important; overflow: hidden; }
+.box3d { position: relative; width: 100%; height: 100%; }
+.box3d-canvas { position: absolute; inset: 0; }
+.box3d-hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); margin: 0; padding: 6px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.82); color: #1b2333; font-size: 13px; font-weight: 500; pointer-events: none; white-space: nowrap; transition: opacity 0.4s; }
+.box3d[data-state="ready"] .box3d-hint { animation: box3d-hint 0.4s 4s forwards; }
+@keyframes box3d-hint { to { opacity: 0; } }
+.gallery-thumbs .thumb-3d { position: relative; display: grid; place-items: center; align-content: center; gap: 2px; background: radial-gradient(circle at 50% 40%, #fff, #dfe1e6) !important; color: #1b2333; }
+.thumb-3d-badge { font: 700 17px var(--body); letter-spacing: 0.04em; }
+.thumb-3d-name { font-size: 10.5px; font-weight: 600; }
 .gallery-thumbs button { background: var(--paper-2); border-color: transparent; transition: transform 0.3s var(--ease-spring), border-color 0.2s; }
 .gallery-thumbs button:hover { transform: translateY(-3px); }
 .gallery-thumbs button[aria-pressed="true"] { border-color: var(--ink); box-shadow: none; }
