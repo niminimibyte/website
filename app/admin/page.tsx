@@ -1,6 +1,7 @@
 "use client";
 
 import { business } from "@/lib/business";
+import { billingLine2, isPickupOrder } from "@/lib/pickup";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { isBackendConfigured, supabase } from "@/lib/supabase";
@@ -470,9 +471,8 @@ function Orders({ orders, onChange }: { orders: Order[]; onChange: () => void })
             </p>
             <p className={styles.sub}>
               {o.customer_name} · {o.customer_phone} · {o.customer_email}<br />
-              {o.address_line1 === business.pickup.label
-                ? <strong>{business.pickup.label} (collecting in person, no shipping)</strong>
-                : <>{o.address_line1}{o.address_line2 ? `, ${o.address_line2}` : ""}, {o.city}, {o.state} {o.pincode}</>}<br />
+              {isPickupOrder(o) && <><strong>{business.pickup.label} (collecting in person, no shipping)</strong><br /></>}
+              {isPickupOrder(o) ? "Billing: " : ""}{o.address_line1}{billingLine2(o) ? `, ${billingLine2(o)}` : ""}, {o.city}, {o.state} {o.pincode}<br />
               {new Date(o.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
             </p>
             {o.admin_note && <p className={styles.warn}>{o.admin_note}</p>}

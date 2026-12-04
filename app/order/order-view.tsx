@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import EmailCode from "@/components/email-code";
 import { useSession } from "@/lib/auth";
 import { business } from "@/lib/business";
+import { billingLine2, isPickupOrder } from "@/lib/pickup";
 import { getOrder, inr, longDate, statusLabel, type Order } from "@/lib/orders";
 import { downloadReceipt } from "./receipt-pdf";
 import { gameNames, getProduct, type GameId } from "../products";
@@ -61,7 +62,7 @@ export default function OrderView() {
           ) : (
             <div>
               <h1>Thank you! Order #{order.order_number} is confirmed.</h1>
-              <p>{order.address_line1 === business.pickup.label
+              <p>{isPickupOrder(order)
                 ? <>Your order will be ready to collect at {business.pickup.where}, at {business.pickup.place}. Your payment receipt is below,</>
                 : <>Your boxes ship within {business.dispatchDays}. Your receipt is below,</>} and you can find this order any time under <Link href="/account">My orders</Link>.</p>
             </div>
@@ -98,8 +99,9 @@ function Receipt({ order }: { order: Order }) {
         </div>
       </header>
       <section className="receipt-to">
-        <h2>{order.address_line1 === business.pickup.label ? "Billed to, collecting at " + business.pickup.place : "Billed and shipped to"}</h2>
-        <p>{order.customer_name}<br />{order.address_line1 === business.pickup.label ? <><strong>{business.pickup.label}</strong><br />Ready to collect at {business.pickup.where}<br /></> : <>{order.address_line1}{order.address_line2 ? `, ${order.address_line2}` : ""}<br />{order.city}, {order.state} {order.pincode}<br /></>}{order.customer_phone} · {order.customer_email}</p>
+        <h2>{isPickupOrder(order) ? "Billed to" : "Billed and shipped to"}</h2>
+        <p>{order.customer_name}<br />{order.address_line1}{billingLine2(order) ? `, ${billingLine2(order)}` : ""}<br />{order.city}, {order.state} {order.pincode}<br />{order.customer_phone} · {order.customer_email}</p>
+        {isPickupOrder(order) && <p className="receipt-pickup"><strong>{business.pickup.label}</strong><br />Ready to collect at {business.pickup.where}</p>}
       </section>
       <table className="receipt-table">
         <thead><tr><th>Item</th><th>Box number</th><th>Amount</th></tr></thead>
@@ -116,7 +118,7 @@ function Receipt({ order }: { order: Order }) {
           })}
         </tbody>
         <tfoot>
-          <tr><td colSpan={2}>{order.address_line1 === business.pickup.label ? "Pickup" : "Delivery"}</td><td>Free</td></tr>
+          <tr><td colSpan={2}>{isPickupOrder(order) ? "Pickup" : "Delivery"}</td><td>Free</td></tr>
           <tr className="receipt-total"><td colSpan={2}>Total paid</td><td>{inr(order.total_paise)}</td></tr>
         </tfoot>
       </table>

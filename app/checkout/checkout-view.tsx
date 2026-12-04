@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import EmailCode from "@/components/email-code";
 import { signOut, useSession } from "@/lib/auth";
 import { business } from "@/lib/business";
+import { pickupLine2 } from "@/lib/pickup";
 import { checkout, type Customer } from "@/lib/checkout";
 import { useCart } from "../cart-context";
 import PickupCheck from "../pickup-check";
@@ -94,7 +95,7 @@ export default function CheckoutView() {
     const result = await checkout(
       lines.map((l) => ({ product: l.slug, numbers: l.numbers })),
       pickup
-        ? { name: addr.name, phone: addr.phone, email, address_line1: P.label, address_line2: "", city: P.city, state: P.state, pincode: P.pincode }
+        ? { ...addr, email, address_line2: pickupLine2(addr.address_line2) }
         : { ...addr, email },
       { onOpen: () => setBusy("paying"), onPaid: () => setBusy("confirming") },
     ).catch(() => ({ ok: false as const, error: "Something went wrong. Please try again." }));
@@ -117,7 +118,7 @@ export default function CheckoutView() {
 
   const steps: { id: Step; title: string }[] = [
     { id: "account", title: "Sign in" },
-    { id: "delivery", title: pickup ? "Your details" : "Delivery address" },
+    { id: "delivery", title: pickup ? "Billing address" : "Delivery address" },
     { id: "review", title: "Review and pay" },
   ];
   const order = steps.findIndex((s) => s.id === step);
@@ -149,9 +150,7 @@ export default function CheckoutView() {
                 {state === "done" && s.id === "account" && <p className="co-summary">{email} <span className="verified">Verified</span></p>}
                 {state === "done" && s.id === "delivery" && (
                   <p className="co-summary">
-                    {pickup
-                      ? `${addr.name} · ${addr.phone} · ${P.label}`
-                      : `${addr.name}, ${addr.address_line1}${addr.address_line2 ? `, ${addr.address_line2}` : ""}, ${addr.city}, ${addr.state} ${addr.pincode} · ${addr.phone}`}
+                    {`${addr.name}, ${addr.address_line1}${addr.address_line2 ? `, ${addr.address_line2}` : ""}, ${addr.city}, ${addr.state} ${addr.pincode} · ${addr.phone}${pickup ? ` · ${P.label}` : ""}`}
                   </p>
                 )}
 
@@ -165,12 +164,12 @@ export default function CheckoutView() {
                   <form className="co-body checkout-form" onSubmit={saveDelivery}>
                     <label>Full name<input required autoComplete="name" {...field("name")} /></label>
                     <label>Mobile number<input required type="tel" inputMode="numeric" autoComplete="tel" placeholder={pickup ? "10 digits" : "10 digits, for the courier"} {...field("phone")} /></label>
-                    {pickup ? (
+                    {pickup && (
                       <p className="co-pickup-note">
-                        Your numbers are reserved as soon as you pay. Your order will be ready to collect at <strong>{P.where}</strong>, at {P.place}.
+                        You&apos;re picking up at {P.place}, so nothing is shipped: this address is only for your receipt. Your order will be ready to collect at <strong>{P.where}</strong>.
                       </p>
-                    ) : (<>
-                    <label>Address<input required autoComplete="address-line1" placeholder="Flat, building, street" {...field("address_line1")} /></label>
+                    )}
+                    <label>{pickup ? "Billing address" : "Address"}<input required autoComplete="address-line1" placeholder="Flat, building, street" {...field("address_line1")} /></label>
                     <label>Area or landmark (optional)<input autoComplete="address-line2" {...field("address_line2")} /></label>
                     <div className="checkout-row">
                       <label>City<input required autoComplete="address-level2" {...field("city")} /></label>
@@ -182,7 +181,6 @@ export default function CheckoutView() {
                         {STATES.map((st) => <option key={st}>{st}</option>)}
                       </select>
                     </label>
-                    </>)}
                     {error && <p className="checkout-error" role="alert">{error}</p>}
                     <button type="submit" className="btn btn-wide">Save and continue</button>
                   </form>
@@ -201,7 +199,8 @@ export default function CheckoutView() {
                     </ul>
                     <dl className="review-details">
                       {pickup ? (<>
-                        <dt>Name</dt><dd>{addr.name}</dd>
+                        <dt>Billing address</dt>
+                        <dd>{addr.name}<br />{addr.address_line1}{addr.address_line2 ? <>, {addr.address_line2}</> : null}<br />{addr.city}, {addr.state} {addr.pincode}</dd>
                         <dt>Pickup</dt><dd><Image src={P.logo} alt={P.place} width={383} height={97} className="ttox-logo" /><br /><small>Ready to collect at {P.where}.</small></dd>
                       </>) : (<>
                         <dt>Deliver to</dt>
@@ -214,7 +213,7 @@ export default function CheckoutView() {
                     <label className="review-agree">
                       <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} disabled={!!busy} />
                       <span>
-                        My box numbers and {pickup ? "details" : "address"} are correct, and I agree to the <Link href="/terms">terms</Link> and{" "}
+                        My box numbers and {pickup ? "billing address" : "address"} are correct, and I agree to the <Link href="/terms">terms</Link> and{" "}
                         <Link href="/refunds">refund policy</Link>.
                       </span>
                     </label>

@@ -556,3 +556,7 @@
 .pickup-check span { display: grid; gap: 4px; }
 .pickup-check small { font-size: 13px; line-height: 1.45; opacity: .8; }
 .pickup-check b { font-weight: 700; }
+.receipt-pickup { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(0,0,0,.05); }
+/* keep the checkout inside the phone screen (the long state names in the select widened the grid column) */
+.checkout-grid > * { min-width: 0; }
+.checkout-form select, .checkout-form input { max-width: 100%; min-width: 0; }
