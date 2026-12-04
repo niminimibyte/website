@@ -20,7 +20,7 @@ export function JourneyEnd() {
           </p>
           <p>
             Noisy Moves is me trying to cause that on purpose. I design the games, test them on anyone who&apos;ll sit
-            down, and get them printed. If one of my games gives you a night like that, I&apos;ve done my job.
+            down, again and again, at home and at game conventions, and only then get them printed. If one of my games gives you a night like that, I&apos;ve done my job.
           </p>
           <p className="about-sign">Nimisha</p>
         </div>

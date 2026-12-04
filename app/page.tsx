@@ -1,5 +1,4 @@
 import EditionDial from "./edition-dial";
-import Image from "next/image";
 import Link from "next/link";
 import { getProduct, rupees } from "./products";
 import { EDITION_SIZE } from "./stock";
@@ -31,7 +30,7 @@ export default function Home() {
         <div className="h-foot">
           <p className="h-lede" data-reveal>
             I make these games for the evenings that run late: everyone leaning in, laughing too loudly, nobody
-            wanting to be the first to go home. I hope they find their way to your table.
+            wanting to be the first to go home. Each one was played at a lot of tables before it got anywhere near yours.
           </p>
           <div className="h-actions" data-reveal>
             <a className="btn" href="#games">Meet the games <span className="arrow" aria-hidden="true">↓</span></a>
@@ -83,7 +82,7 @@ export default function Home() {
           <p className="eyebrow">Launch edition</p>
           <h2 id="edition-title">A small first edition, every box numbered.</h2>
           <p>
-            I&apos;m printing very few copies of this launch edition. Every box has its own number, from 1
+            I&apos;m printing very few copies of this launch edition, after more playtests than I can count. Every box has its own number, from 1
             to {EDITION_SIZE}. When you order, I set aside the box with your number and pack it myself. Noisy Moves is a small business, and the people who
             back it first deserve that care. Choose your number: a birthday, a lucky one, or No. 1 if you&apos;re quick.
           </p>
@@ -93,21 +92,6 @@ export default function Home() {
           <span className="h-no">No.</span>
           <EditionDial to={EDITION_SIZE} />
           <span className="h-of">of {EDITION_SIZE}, and one is yours</span>
-        </div>
-      </ScrollScene>
-
-      {/* ---------- journey teaser: three cards fan out as you scroll ---------- */}
-      <ScrollScene as="section" className="h-journey" aria-labelledby="teaser-title">
-        <div className="h-journey-cards" aria-hidden="true">
-          <span className="hj-card hj-sketch"><Image src="/journey/evo/lfw-rhyme.png" alt="" width={210} height={332} /></span>
-          <span className="hj-card hj-proto"><Image src="/journey/evo/orange-rhyme.png" alt="" width={210} height={332} /></span>
-          <span className="hj-card hj-final"><Image src="/cards/blurt-first.png" alt="" width={210} height={332} /></span>
-        </div>
-        <div className="h-journey-copy" data-reveal>
-          <p className="eyebrow">The journey</p>
-          <h2 id="teaser-title">Same games, a few names and faces ago.</h2>
-          <p>BLURT! started life as Lost for Words. Fifty Shades of Blue was briefly called Squint. See every version on the way to the box.</p>
-          <Link className="text-link" href="/journey">Read the journey</Link>
         </div>
       </ScrollScene>
 

@@ -19,7 +19,7 @@ export const BLURT_TRACK: Track = {
   kind: "Card fronts",
   title: "BLURT!, from Lost for Words to the box",
   intro:
-    "BLURT! is a word game where a rule card changes how you're allowed to answer: rhyme it, start with the same letter, sneeze it out. It began under a different name and went through five looks before it reached the box.",
+    "BLURT! is a word game where a rule card changes how you're allowed to answer: rhyme it, start with the same letter, sneeze it out. It began under a different name and went through five looks before it reached the box, and every one of them was played to death first.",
   stages: [
     {
       name: "Lost for Words", when: "First",
@@ -56,7 +56,7 @@ export const BLUE_TRACK: Track = {
   kind: "Card backs",
   title: "Fifty Shades of Blue, and a detour called Squint",
   intro:
-    "The fronts of Fifty Shades of Blue were always the blues themselves, 25 shades with two of each. So all the design went into the back, the side everyone stares at while you play. It took four goes and one change of name to get it right.",
+    "The fronts of Fifty Shades of Blue were always the blues themselves, 25 shades with two of each. So all the design went into the back, the side everyone stares at while you play. It took four goes, one change of name and a lot of squinting players to get it right.",
   stages: [
     {
       name: "Fifty Shades of Blue", when: "First",

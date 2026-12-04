@@ -56,7 +56,7 @@ export const products: Product[] = [
     boxes: ["blue"],
     theme: "blue",
     no: "02",
-    kind: "Colour game",
+    kind: "Blue game",
     meta: "2 to 5 players · 14+ · 15 to 20 minutes",
     images: [
       { src: "/products/fsb-studio-box.jpg", alt: "The navy and gold Fifty Shades of Blue launch-edition box on a warm sand backdrop" },
@@ -85,6 +85,7 @@ export const products: Product[] = [
     kind: "Both games",
     meta: "One numbered box of each",
     images: [
+      { src: "/products/bundle-studio-boxes.jpg", alt: "The BLURT! and Fifty Shades of Blue launch-edition boxes side by side" },
       { src: "/products/blurt-studio-box.jpg", alt: "The yellow BLURT! launch-edition box on a soft coral backdrop" },
       { src: "/products/blurt-studio-cards.jpg", alt: "The BLURT! box beside a deck and a fan of BLURT! cards, backs up" },
       { src: "/products/blurt-studio-backs.jpg", alt: "A deck and a fan of BLURT! cards, showing the yellow card backs" },

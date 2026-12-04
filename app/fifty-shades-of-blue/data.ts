@@ -1,6 +1,14 @@
 // Rules shortened from the printed rule cards (Nimisha's PDF, 2 Dec 2026).
 
-export const goal = "Find two cards of exactly the same shade, lay them down as a pair, and be the first to empty your hand.";
+export const goal = "Find two cards of exactly the same shade, and be the first with an empty hand. That's all we're saying.";
+
+/** A few hints for the game page. The full rules stay in the box. */
+export const hints: { title: string; line: string }[] = [
+  { title: "Two of each", line: "Twenty-five blues, two of every one. Some pairs jump out at you. Most don't." },
+  { title: "Nothing is safe", line: "Not the cards on the table, and not the ones in your hand." },
+  { title: "Trust, then check", line: "Think someone's pair is a lie? Call it. The gold backs never lie." },
+  { title: "The whirlpool", line: "Once a game, every player gets to cause a little chaos. Use it well." },
+];
 
 export const deal: [players: number, cards: number][] = [[2, 9], [3, 8], [4, 6], [5, 5]];
 

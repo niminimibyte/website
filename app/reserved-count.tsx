@@ -16,7 +16,7 @@ export default function ReservedCount({ className = "" }: { className?: string }
   return (
     <span className={`reserved ${className}`} role="status" aria-live="polite">
       <span className="reserved-dot" aria-hidden="true" />
-      <b>{n}</b> of {FIRST_RUN} reserved{n < FIRST_RUN ? ` · ${left} left` : ""}
+      <b>{n}</b>&nbsp;of {FIRST_RUN} reserved{n < FIRST_RUN ? `, ${left} left` : ""}
     </span>
   );
 }

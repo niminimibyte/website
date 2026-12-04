@@ -43,23 +43,20 @@ export default function Shop() {
         {products.map((p) => (
           <li key={p.slug} className={`shop-item theme-${p.theme}`} data-reveal>
             <Link href={`/shop/${p.slug}`} className="shop-photo photo-soft">
-              {p.theme === "bundle" ? (
-                // Both games: each box in its own picture, side by side, never one combined image.
-                <span className="shop-photo-pair">
-                  {[p.images[0], p.images[3]].map((img) => (
-                    <Image key={img.src} src={img.src.replace(".jpg", "-sm.jpg")} alt={img.alt} width={800} height={600} sizes="(max-width: 860px) 50vw, 25vw" />
-                  ))}
-                </span>
-              ) : (
-                <Image src={p.images[0].src.replace(".jpg", "-sm.jpg")} alt={p.images[0].alt} width={800} height={600} sizes="(max-width: 860px) 100vw, 50vw" />
-              )}
+              <Image src={p.images[0].src.replace(".jpg", "-sm.jpg")} alt={p.images[0].alt} width={800} height={600} sizes="(max-width: 860px) 100vw, 50vw" />
             </Link>
             <div className="shop-info">
               <p className="eyebrow"><span className="dot" /> No. {p.no} &middot; {p.kind}</p>
               <p className="le-pill">Launch edition &middot; {p.boxes.length > 1 ? "two numbered boxes" : `only ${EDITION_SIZE} boxes`}</p>
               <h2><Link href={`/shop/${p.slug}`}>{p.name}</Link></h2>
               <p>{p.tagline}</p>
-              {p.slug !== "blurt" && <p className="first-run-pill">Fifty Shades of Blue: only {FIRST_RUN} boxes in the first run <ReservedCount className="reserved-inline" /></p>}
+              {p.slug !== "blurt" && (
+                <p className="first-run-line">
+                  <span>{p.theme === "bundle" ? "Fifty Shades: first run of " : "First run of "}{FIRST_RUN} boxes</span>
+                  <span>Choose any number from 1 to {EDITION_SIZE}</span>
+                  <ReservedCount className="reserved-inline" />
+                </p>
+              )}
               <p className="shop-meta">{p.meta}</p>
               <p className="price">
                 {rupees(p.price)}

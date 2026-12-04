@@ -7,11 +7,9 @@ export { FIRST_RUN };
 export default function FirstRunNote({ className = "" }: { className?: string }) {
   return (
     <aside className={`first-run ${className}`}>
-      <strong>Only {FIRST_RUN} boxes in the first run.</strong>
+      <strong>A first run of just {FIRST_RUN} boxes.</strong>
       <ReservedCount />
-      
-      I&apos;m custom making just {FIRST_RUN} boxes of Fifty Shades of Blue to start. Choose your number from 1 to{" "}
-      {EDITION_SIZE} now, before the first {FIRST_RUN} are gone.
+      I&apos;m making {FIRST_RUN} boxes of Fifty Shades of Blue to start, and they can carry any number from 1 to {EDITION_SIZE}. Pick yours now.
     </aside>
   );
 }

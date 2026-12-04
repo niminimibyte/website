@@ -10,7 +10,7 @@ import ScrollScene from "../fx/scroll-scene";
 import Tilt from "../fx/tilt";
 import PairMark from "./pair-mark";
 import ShadeWalk from "./shade-walk";
-import { deal, faq, goal, spirit, steps, whirlpool } from "./data";
+import { faq, goal, hints, spirit } from "./data";
 
 export const metadata: Metadata = {
   title: "Fifty Shades of Blue",
@@ -25,7 +25,7 @@ export default function BlueWorld() {
       {/* ---------- hero: the pair from the card back, one circle follows you ---------- */}
       <ScrollScene as="section" className="fw-hero" aria-labelledby="fw-title">
         <div className="fw-hero-text">
-          <p className="fw-kicker">No. 02 · A colour game by Noisy Moves</p>
+          <p className="fw-kicker">No. 02 · A blue game by Noisy Moves</p>
           <h1 id="fw-title" className="fw-title">
             <span className="fw-title-a">Fifty</span>
             <span className="fw-title-b">Shades of Blue</span>
@@ -58,37 +58,21 @@ export default function BlueWorld() {
       {/* ---------- how to play ---------- */}
       <section id="how-to-play" className="fw-how" aria-labelledby="fw-how-title">
         <header className="fw-how-head" data-reveal>
-          <p className="fw-label">How to play · 2 to 5 players</p>
+          <p className="fw-label">How it plays · 2 to 5 players</p>
           <h2 id="fw-how-title">Sounds easy. Your eyes will disagree.</h2>
           <p className="fw-goal">{goal}</p>
         </header>
 
-        <ol className="fw-steps">
-          {steps.map((st, i) => (
-            <li key={st.title} data-reveal style={{ ["--i" as string]: i }}>
-              <span className="fw-step-no" aria-hidden="true">{["I", "II", "III", "IV", "V"][i]}</span>
-              <h3>{st.title}</h3>
-              {st.lines.map((l) => <p key={l}>{l}</p>)}
-              {i === 0 && (
-                <table className="fw-deal">
-                  <caption className="sr-only">Cards dealt to each player</caption>
-                  <tbody>
-                    <tr><th scope="row">Players</th>{deal.map(([n]) => <td key={n}>{n}</td>)}</tr>
-                    <tr><th scope="row">Cards each</th>{deal.map(([n, c]) => <td key={n}>{c}</td>)}</tr>
-                  </tbody>
-                </table>
-              )}
+        <ol className="fw-steps fw-hints">
+          {hints.map((h, i) => (
+            <li key={h.title} data-reveal style={{ ["--i" as string]: i }}>
+              <span className="fw-step-no" aria-hidden="true">{["I", "II", "III", "IV"][i]}</span>
+              <h3>{h.title}</h3>
+              <p>{h.line}</p>
             </li>
           ))}
         </ol>
-
-        <div className="fw-whirl" data-reveal>
-          <span className="fw-whirl-mark" aria-hidden="true" />
-          <div>
-            <h3>The whirlpool</h3>
-            <p>{whirlpool}</p>
-          </div>
-        </div>
+        <p className="fw-small fw-rules-note" data-reveal>The full rules are in the box. Half the fun is finding out.</p>
 
         <div className="fw-foil">
           <Tilt className="fw-foil-card" max={16}>
@@ -126,7 +110,7 @@ export default function BlueWorld() {
         <div data-reveal>
           <p className="fw-label">Launch edition · only {EDITION_SIZE} boxes</p>
           <h2 id="fw-buy-title">Keep one for yourself.</h2>
-          <p>A small first edition. Every box has its own number. Pick yours, and I'll set that box aside and pack it myself.</p>
+          <p>A small first edition. Every box has its own number. Pick yours, and I&apos;ll set that box aside and pack it myself.</p>
           <p className="fw-price">{rupees(p.price)}</p>
           <EditionStamp className="stamp-cta" />
           <FirstRunNote />
