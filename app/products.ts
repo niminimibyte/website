@@ -37,7 +37,7 @@ export const products: Product[] = [
     meta: "2 to 8 players · 14+ · 10 minutes",
     cover: { src: "/products/blurt-box-photo.jpg", alt: "A BLURT! launch-edition box, No. 85, held in the hand" },
     images: [
-      { src: "/products/blurt-box-video.jpg", video: "/products/blurt-box-video.mp4", alt: "Turning a BLURT! box in the hand" },
+      { src: "/products/blurt-box-video.jpg", video: "/products/blurt-box-video.mp4", alt: "Turning an unwrapped BLURT! box in the hand" },
       { src: "/products/blurt-cards-photo-1.jpg", alt: "A hand of BLURT! cards: Dis Con, Connect and Shrtr" },
       { src: "/products/blurt-cards-photo-2.jpg", alt: "BLURT! cards in the hand: Achoo! and First Letter" },
     ],
@@ -91,7 +91,7 @@ export const products: Product[] = [
     cover: { src: "/products/bundle-boxes-sq.jpg", alt: "The BLURT! and Fifty Shades of Blue launch-edition boxes side by side" },
     images: [
       { src: "/products/bundle-boxes-sq.jpg", alt: "The BLURT! and Fifty Shades of Blue launch-edition boxes side by side" },
-      { src: "/products/blurt-box-video.jpg", video: "/products/blurt-box-video.mp4", alt: "Turning a BLURT! box in the hand" },
+      { src: "/products/blurt-box-video.jpg", video: "/products/blurt-box-video.mp4", alt: "Turning an unwrapped BLURT! box in the hand" },
       { src: "/products/blurt-cards-photo-1.jpg", alt: "A hand of BLURT! cards: Dis Con, Connect and Shrtr" },
       { src: "/products/blurt-cards-photo-2.jpg", alt: "BLURT! cards in the hand: Achoo! and First Letter" },
       { src: "/products/fsb-box-video.jpg", video: "/products/fsb-box-video.mp4", alt: "Turning a Fifty Shades of Blue box over a pool" },
