@@ -35,7 +35,7 @@ export const products: Product[] = [
     images: [
       { src: "/products/blurt-studio-box.jpg", alt: "The yellow BLURT! launch-edition box on a soft coral backdrop" },
       { src: "/products/blurt-studio-cards.jpg", alt: "The BLURT! box beside a deck and a fan of BLURT! cards, backs up" },
-      { src: "/products/blurt-studio-fronts.jpg", alt: "The BLURT! box among a spread of face-up cards: First Letter, Last Letter, Shrtr and ACHOO!" },
+      { src: "/products/blurt-studio-fronts.jpg", alt: "A stack of BLURT! cards among face-up Rhyme, First Letter and Connect cards" },
     ],
     facts: [
       ["Players", "2 to 8"],
@@ -88,7 +88,7 @@ export const products: Product[] = [
       { src: "/products/bundle-studio-boxes.jpg", alt: "The BLURT! and Fifty Shades of Blue launch-edition boxes side by side" },
       { src: "/products/blurt-studio-box.jpg", alt: "The yellow BLURT! launch-edition box on a soft coral backdrop" },
       { src: "/products/blurt-studio-cards.jpg", alt: "The BLURT! box beside a deck and a fan of BLURT! cards, backs up" },
-      { src: "/products/blurt-studio-fronts.jpg", alt: "The BLURT! box among a spread of face-up cards: First Letter, Last Letter, Shrtr and ACHOO!" },
+      { src: "/products/blurt-studio-fronts.jpg", alt: "A stack of BLURT! cards among face-up Rhyme, First Letter and Connect cards" },
       { src: "/products/fsb-studio-box.jpg", alt: "The navy and gold Fifty Shades of Blue launch-edition box on a warm sand backdrop" },
       { src: "/products/fsb-studio-cards.jpg", alt: "The Fifty Shades of Blue box beside a deck and a fan of cards, gold-foiled backs up" },
       { src: "/products/fsb-studio-fronts.jpg", alt: "The Fifty Shades of Blue box among a spread of face-up cards in many shades of blue" },

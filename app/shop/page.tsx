@@ -109,7 +109,7 @@ export default function Shop() {
         </div>
         <div className="shop-box-pic">
           <span className="shop-photo-pair">
-            <Image src="/products/blurt-studio-fronts-sm.jpg" alt="The BLURT! box among face-up BLURT! cards" width={800} height={600} />
+            <Image src="/products/blurt-studio-fronts-sm.jpg" alt="A stack of BLURT! cards among face-up cards" width={800} height={600} />
             <Image src="/products/fsb-studio-fronts-sm.jpg" alt="The Fifty Shades of Blue box among face-up cards in many shades of blue" width={800} height={600} />
           </span>
         </div>
