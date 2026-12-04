@@ -2,6 +2,7 @@
 // checked here, so a faked success can't mark an order paid.
 import { adminClient, cors, json } from "../_shared/common.ts";
 import { getGateway } from "../_shared/gateway.ts";
+import { notifyNewOrder } from "../_shared/notify.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
@@ -12,9 +13,11 @@ Deno.serve(async (req) => {
   const verified = await getGateway().verifyClientPayment(body);
   if (!verified) return json(req, { error: "Payment could not be verified." }, 400);
 
-  const { data, error } = await adminClient().rpc("confirm_payment", {
+  const db = adminClient();
+  const { data, error } = await db.rpc("confirm_payment", {
     p_gateway_order_id: verified.gatewayOrderId, p_gateway_payment_id: verified.paymentId,
   });
   if (error) return json(req, { error: "We received your payment but couldn't update the order. We'll email you." }, 500);
+  await notifyNewOrder(db, verified.gatewayOrderId); // emails the admins once per order
   return json(req, { status: data }); // 'paid' | 'already_paid' | 'needs_refund'
 });

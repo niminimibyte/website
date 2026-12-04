@@ -29,7 +29,9 @@ lives in Supabase:
 5. Deploy the functions: `supabase functions deploy checkout confirm-payment payment-webhook`
 6. Function secrets (Supabase dashboard > Edge Functions > Secrets, entered by the owner):
    `PAYMENT_GATEWAY=razorpay`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`,
-   `RAZORPAY_WEBHOOK_SECRET`, `ALLOWED_ORIGINS=https://noisymoves.com`
+   `RAZORPAY_WEBHOOK_SECRET`, `ALLOWED_ORIGINS=https://noisymoves.com`,
+   `ORDER_ALERT_URL` (order alert emails: the Google Apps Script web app in
+   `order-alert/Code.gs`, which emails the owner's own Gmail when an order is paid)
 7. Razorpay dashboard > Webhooks: URL
    `https://<project>.supabase.co/functions/v1/payment-webhook`, events
    `order.paid` and `payment.captured`, same webhook secret as above.
