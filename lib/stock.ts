@@ -24,6 +24,8 @@ export async function getTakenNumbers(game: Game): Promise<number[]> {
   return (data as Box[]).filter((b) => !isFree(b)).map((b) => b.number);
 }
 
+let channelSeq = 0;
+
 /** Live list of all boxes for the given games; updates as soon as anything changes. */
 export function useBoxes(games: Game[] = ["blurt", "blue"]) {
   const [boxes, setBoxes] = useState<Box[] | null>(() => (isBackendConfigured() ? null : []));
@@ -43,7 +45,8 @@ export function useBoxes(games: Game[] = ["blurt", "blue"]) {
     load();
 
     const channel = db
-      .channel(`boxes-${key}`)
+      // Each hook gets its own channel: two on one page (picker and counter) can't share a name.
+      .channel(`boxes-${key}-${++channelSeq}`)
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "boxes" }, (payload) => {
         const next = payload.new as Box;
         setBoxes((prev) => prev?.map((b) => (b.game === next.game && b.number === next.number ? next : b)) ?? prev);
