@@ -11,4 +11,16 @@ export const business = {
   lastUpdated: "30 November 2026",
   dispatchDays: "2 working days",
   deliveryDays: "3 to 7 working days",
+  /**
+   * Buyers can reserve online and collect at TTOX. The order is saved with the label as its address line;
+   * the city, state and PIN below are only there because every order row needs them, and are never shown.
+   */
+  pickup: {
+    label: "Pick up at TTOX",
+    place: "TTOX",
+    logo: "/brand/ttox.svg",
+    city: "Mumbai",
+    state: "Maharashtra",
+    pincode: "400080",
+  },
 } as const;

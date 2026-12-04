@@ -44,12 +44,13 @@ export async function downloadReceipt(order: Order) {
   y += 22;
 
   // Billed and shipped to.
-  text("BILLED AND SHIPPED TO", M, 8, "bold");
+  text(order.address_line1 === business.pickup.label ? `BILLED TO, COLLECTING AT ${business.pickup.place.toUpperCase()}` : "BILLED AND SHIPPED TO", M, 8, "bold");
   y += 15;
   [
     order.customer_name,
-    order.address_line1 + (order.address_line2 ? `, ${order.address_line2}` : ""),
-    `${order.city}, ${order.state} ${order.pincode}`,
+    ...(order.address_line1 === business.pickup.label
+      ? [business.pickup.label]
+      : [order.address_line1 + (order.address_line2 ? `, ${order.address_line2}` : ""), `${order.city}, ${order.state} ${order.pincode}`]),
     `${order.customer_phone} · ${order.customer_email}`,
   ].forEach((l) => { text(l, M, 10); y += 14; });
   y += 14;
@@ -72,7 +73,7 @@ export async function downloadReceipt(order: Order) {
     doc.setDrawColor(210); rule(0.4); doc.setDrawColor(0);
     y += 16;
   });
-  text("Delivery", M, 10); text("Free", cAmt, 10, "normal", "right");
+  text(order.address_line1 === business.pickup.label ? "Pickup" : "Delivery", M, 10); text("Free", cAmt, 10, "normal", "right");
   y += 8; rule(1); y += 18;
   text("Total paid", M, 12, "bold"); text(rs(order.total_paise), cAmt, 12, "bold", "right");
   y += 36;

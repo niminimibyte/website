@@ -96,8 +96,8 @@ function Receipt({ order }: { order: Order }) {
         </div>
       </header>
       <section className="receipt-to">
-        <h2>Billed and shipped to</h2>
-        <p>{order.customer_name}<br />{order.address_line1}{order.address_line2 ? `, ${order.address_line2}` : ""}<br />{order.city}, {order.state} {order.pincode}<br />{order.customer_phone} · {order.customer_email}</p>
+        <h2>{order.address_line1 === business.pickup.label ? "Billed to, collecting at " + business.pickup.place : "Billed and shipped to"}</h2>
+        <p>{order.customer_name}<br />{order.address_line1 === business.pickup.label ? <>{business.pickup.label}<br /></> : <>{order.address_line1}{order.address_line2 ? `, ${order.address_line2}` : ""}<br />{order.city}, {order.state} {order.pincode}<br /></>}{order.customer_phone} · {order.customer_email}</p>
       </section>
       <table className="receipt-table">
         <thead><tr><th>Item</th><th>Box number</th><th>Amount</th></tr></thead>
@@ -114,7 +114,7 @@ function Receipt({ order }: { order: Order }) {
           })}
         </tbody>
         <tfoot>
-          <tr><td colSpan={2}>Delivery</td><td>Free</td></tr>
+          <tr><td colSpan={2}>{order.address_line1 === business.pickup.label ? "Pickup" : "Delivery"}</td><td>Free</td></tr>
           <tr className="receipt-total"><td colSpan={2}>Total paid</td><td>{inr(order.total_paise)}</td></tr>
         </tfoot>
       </table>

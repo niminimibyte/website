@@ -531,3 +531,22 @@
 .pt-game.is-blurt { background: #FFD60A; color: #111; }
 .pt-game.is-blue { background: #14306E; color: #F1E3BF; }
 @media (max-width: 760px) { .pt-event-head { grid-template-columns: 1fr; } }
+
+/* Delivery or pickup choice (cart and checkout) */
+.fulfil { border: 0; margin: 14px 0 6px; padding: 0; display: grid; gap: 8px; }
+.fulfil legend { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .7; margin-bottom: 8px; padding: 0; }
+.fulfil-opt { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1.5px solid rgba(0,0,0,.14); border-radius: 12px; cursor: pointer; background: rgba(255,255,255,.5); transition: border-color .15s, background .15s; }
+.fulfil-opt.on { border-color: currentColor; background: #fff; }
+.fulfil-opt input { margin-top: 3px; accent-color: #d9452b; flex: none; }
+.fulfil-opt span { display: grid; gap: 2px; }
+.fulfil-opt small { font-size: 13px; opacity: .75; line-height: 1.4; }
+.fulfil-inline { grid-template-columns: 1fr 1fr; margin: 0 0 8px; }
+.fulfil-inline .fulfil-opt { align-items: center; }
+@media (max-width: 480px) { .fulfil-inline { grid-template-columns: 1fr; } }
+.co-pickup-note { margin: 4px 0 8px; padding: 12px 14px; border-radius: 12px; background: rgba(0,0,0,.04); font-size: 14px; line-height: 1.5; }
+.fulfil-brand { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.ttox-logo { height: 17px; width: auto; display: inline-block; vertical-align: middle; }
+.review-details .ttox-logo { height: 20px; }
+.checkout-form .fulfil-opt { display: flex; flex-direction: row; align-items: center; font-weight: 400; }
+.checkout-form .fulfil-opt input { width: auto; margin: 0; padding: 0; min-height: 0; }
+.co-totals .ttox-logo { height: 16px; }
