@@ -45,7 +45,7 @@ export default async function ProductPage({ params }: Props) {
           </p>
           <div className="edition-row">
             <EditionStamp follow />
-            <p>A small first run. Every box is labelled by hand with its own number and packed by me. Pick yours below.</p>
+            <p>A small first run. Every box has its own number. Pick yours below, and I'll set that box aside and pack it myself.</p>
           </div>
           {p.slug !== "blurt" && <FirstRunNote />}
           <BoxPicker slug={p.slug} />

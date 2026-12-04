@@ -27,12 +27,12 @@ export default function Shop() {
           <p className="eyebrow">Only {EDITION_SIZE} of each game</p>
           <h2 id="edition-hero-title">The launch edition.</h2>
           <p>
-            This is the first run, and it&apos;s small. I label every box by hand with its own number, then pick and
-            pack it myself. No two boxes are the same, and once a number is gone, it&apos;s gone.
+            This is the first run, and it&apos;s small. Every box has its own number. When you order, I set aside the
+            box with your number and pack it myself. No two boxes are the same, and once a number is gone, it&apos;s gone.
           </p>
           <ul className="edition-points">
             <li><strong>{EDITION_SIZE}</strong> boxes per game</li>
-            <li><strong>1 of 1</strong> numbers, labelled by hand</li>
+            <li><strong>1 of 1</strong> numbers, packed by me</li>
             <li><strong>You</strong> choose your number</li>
           </ul>
         </div>
@@ -67,7 +67,7 @@ export default function Shop() {
 
       <section data-reveal className="shop-block" aria-labelledby="left-title">
         <h2 id="left-title">Launch edition numbers left</h2>
-        <p>Every box is numbered 1 to {EDITION_SIZE} and labelled by hand. Once a number is taken, it&apos;s someone else&apos;s.</p>
+        <p>Every box is numbered 1 to {EDITION_SIZE}. Once a number is taken, it&apos;s someone else&apos;s.</p>
         <NumbersLeft />
       </section>
 

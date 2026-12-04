@@ -8,7 +8,7 @@ import { EDITION_SIZE } from "./stock";
 export const PICK_EVENT = "nm:picked-number";
 
 /**
- * A hand-written box number that keeps changing: every box gets its own. Holds on "?" with reduced motion.
+ * A box number in a handwriting font that keeps changing: every box gets its own. Holds on "?" with reduced motion.
  * With `follow`, it stops rolling and shows the number picked in the box picker on the same page.
  */
 export default function StampNumber({ follow = false }: { follow?: boolean }) {

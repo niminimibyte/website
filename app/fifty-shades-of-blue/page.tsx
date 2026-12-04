@@ -126,7 +126,7 @@ export default function BlueWorld() {
         <div data-reveal>
           <p className="fw-label">Launch edition · only {EDITION_SIZE} boxes</p>
           <h2 id="fw-buy-title">Keep one for yourself.</h2>
-          <p>A small first edition. Every box is labelled by hand with its own number and packed by me. Pick yours.</p>
+          <p>A small first edition. Every box has its own number. Pick yours, and I'll set that box aside and pack it myself.</p>
           <p className="fw-price">{rupees(p.price)}</p>
           <EditionStamp className="stamp-cta" />
           <FirstRunNote />

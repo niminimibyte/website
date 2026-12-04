@@ -81,10 +81,10 @@ export default function Home() {
       <ScrollScene as="section" className="h-edition" aria-labelledby="edition-title">
         <div className="h-edition-copy" data-reveal>
           <p className="eyebrow">Launch edition</p>
-          <h2 id="edition-title">A small first edition, numbered by hand.</h2>
+          <h2 id="edition-title">A small first edition, every box numbered.</h2>
           <p>
-            I&apos;m printing very few copies of this launch edition. I label every box with its own number, from 1
-            to {EDITION_SIZE}, and I pick and pack each one myself. Noisy Moves is a small business, and the people who
+            I&apos;m printing very few copies of this launch edition. Every box has its own number, from 1
+            to {EDITION_SIZE}. When you order, I set aside the box with your number and pack it myself. Noisy Moves is a small business, and the people who
             back it first deserve that care. Choose your number: a birthday, a lucky one, or No. 1 if you&apos;re quick.
           </p>
           <Link className="btn btn-line" href="/shop">Pick your number <span className="arrow" aria-hidden="true">→</span></Link>
@@ -92,7 +92,7 @@ export default function Home() {
         <div className="h-edition-dial" aria-hidden="false">
           <span className="h-no">No.</span>
           <EditionDial to={EDITION_SIZE} />
-          <span className="h-of">of {EDITION_SIZE}, labelled by hand</span>
+          <span className="h-of">of {EDITION_SIZE}, and one is yours</span>
         </div>
       </ScrollScene>
 

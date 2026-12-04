@@ -2,7 +2,7 @@ import StampNumber from "./stamp-number";
 import { EDITION_SIZE } from "./stock";
 
 /**
- * The launch-edition tag: looks like the hand-written number label on the lid.
+ * The launch-edition tag: shows the box number in a handwriting style.
  * With `follow` it shows the number picked in the box picker on the page.
  * It takes its colours and font from the zone it sits in.
  */

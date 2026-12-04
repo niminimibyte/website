@@ -120,7 +120,7 @@ export default function BlurtWorld() {
         <div data-reveal>
           <p className="bw-label">Launch edition · only {EDITION_SIZE} boxes</p>
           <h2 id="bw-buy-title">Get your box.</h2>
-          <p>A small first edition. Every box is labelled by hand with its own number and packed by me. Pick yours.</p>
+          <p>A small first edition. Every box has its own number. Pick yours, and I'll set that box aside and pack it myself.</p>
           <p className="bw-price">{rupees(p.price)}</p>
           <EditionStamp className="stamp-cta" />
           <Link className="bw-btn" href="/shop/blurt">Choose your number</Link>
