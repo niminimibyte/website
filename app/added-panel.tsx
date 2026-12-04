@@ -31,7 +31,7 @@ export default function AddedPanel() {
   return (
     <div className="added-panel" role="status" key={lastAdded.key}>
       <div className="added-thumb">
-        <Image src={p.images[0].src.replace(".jpg", "-sm.jpg")} alt="" width={120} height={90} sizes="96px" />
+        <Image src={p.cover.src.replace(".jpg", "-sm.jpg")} alt="" width={120} height={120} sizes="96px" />
       </div>
       <div className="added-text">
         <p className="added-title"><span className="added-check" aria-hidden="true">✓</span> Added to your cart</p>

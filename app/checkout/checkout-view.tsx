@@ -239,7 +239,7 @@ export default function CheckoutView() {
               const p = getProduct(l.slug)!;
               return (
                 <li key={l.id}>
-                  <span className="co-thumb"><Image src={p.images[0].src.replace(".jpg", "-sm.jpg")} alt="" width={120} height={90} sizes="72px" /></span>
+                  <span className="co-thumb"><Image src={p.cover.src.replace(".jpg", "-sm.jpg")} alt="" width={120} height={120} sizes="72px" /></span>
                   <span className="co-item-name">{p.name}<small>{boxText(l.slug, l.numbers)}</small></span>
                   <span className="co-item-price">{rupees(p.price)}</span>
                 </li>

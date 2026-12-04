@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     title: "Noisy Moves",
     description: "Small card games from Bangalore: BLURT! and Fifty Shades of Blue.",
     type: "website",
-    images: ["/products/fsb-studio-box.jpg"],
+    images: ["/products/fsb-box-photo.jpg"],
   },
   icons: {
     icon: [{ url: "/assets/favicon.svg", type: "image/svg+xml" }],

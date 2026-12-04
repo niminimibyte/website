@@ -43,7 +43,7 @@ export default function Shop() {
         {products.map((p) => (
           <li key={p.slug} className={`shop-item theme-${p.theme}`} data-reveal>
             <Link href={`/shop/${p.slug}`} className="shop-photo photo-soft">
-              <Image src={p.images[0].src.replace(".jpg", "-sm.jpg")} alt={p.images[0].alt} width={800} height={600} sizes="(max-width: 860px) 100vw, 50vw" />
+              <Image src={p.cover.src} alt={p.cover.alt} width={1400} height={1400} sizes="(max-width: 860px) 100vw, 50vw" />
             </Link>
             <div className="shop-info">
               <p className="eyebrow"><span className="dot" /> No. {p.no} &middot; {p.kind}</p>
@@ -109,8 +109,8 @@ export default function Shop() {
         </div>
         <div className="shop-box-pic">
           <span className="shop-photo-pair">
-            <Image src="/products/blurt-studio-fronts-sm.jpg" alt="A stack of BLURT! cards among face-up cards" width={800} height={600} />
-            <Image src="/products/fsb-studio-fronts-sm.jpg" alt="The Fifty Shades of Blue box among face-up cards in many shades of blue" width={800} height={600} />
+            <Image src="/products/blurt-cards-photo-sm.jpg" alt="Stacks of BLURT! cards on a table" width={400} height={400} />
+            <Image src="/products/fsb-cards-photo-sm.jpg" alt="A hand of Fifty Shades of Blue cards in five shades" width={400} height={400} />
           </span>
         </div>
       </section>

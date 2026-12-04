@@ -5,12 +5,12 @@ import { useState } from "react";
 import type { BoxModel } from "@/lib/vendor/box-viewer";
 import Box3D from "./box-3d";
 
-type Item = { kind: "3d"; model: BoxModel; label: string } | { kind: "photo"; src: string; alt: string };
+type Item = { kind: "3d"; model: BoxModel; label: string } | { kind: "photo"; src: string; alt: string; video?: string };
 
 const LABEL: Record<BoxModel, string> = { blurt: "BLURT!", fsob: "Fifty Shades" };
 
-/** The product gallery: the box in 3D first (one per game), then the photos. */
-export default function Gallery({ images, boxes = [] }: { images: { src: string; alt: string }[]; boxes?: BoxModel[] }) {
+/** The product gallery: the box in 3D first (one per game), then Nimisha's own photos and videos. */
+export default function Gallery({ images, boxes = [] }: { images: { src: string; alt: string; video?: string }[]; boxes?: BoxModel[] }) {
   const [failed, setFailed] = useState<BoxModel[]>([]);
   const items: Item[] = [
     ...boxes.filter((b) => !failed.includes(b)).map((model) => ({ kind: "3d" as const, model, label: LABEL[model] })),
@@ -24,8 +24,10 @@ export default function Gallery({ images, boxes = [] }: { images: { src: string;
       <div className={`gallery-main${cur.kind === "3d" ? " gallery-3d" : ""}`}>
         {cur.kind === "3d" ? (
           <Box3D key={cur.model} model={cur.model} onFail={() => { setFailed((f) => [...f, cur.model]); setI(0); }} />
+        ) : cur.video ? (
+          <video key={cur.video} className="gallery-video" src={cur.video} poster={cur.src} autoPlay muted loop playsInline preload="metadata" aria-label={cur.alt} />
         ) : (
-          <Image src={cur.src} alt={cur.alt} width={1600} height={1200} priority sizes="(max-width: 860px) 100vw, 55vw" />
+          <Image src={cur.src} alt={cur.alt} width={1400} height={1400} priority sizes="(max-width: 860px) 100vw, 55vw" />
         )}
       </div>
       <div className="gallery-thumbs" role="group" aria-label="Views of the box">
@@ -36,8 +38,9 @@ export default function Gallery({ images, boxes = [] }: { images: { src: string;
               {boxes.length > 1 && <span className="thumb-3d-name">{it.label}</span>}
             </button>
           ) : (
-            <button key={it.src} type="button" aria-pressed={n === i} aria-label={`Photo: ${it.alt}`} onClick={() => setI(n)}>
-              <Image src={it.src.replace(".jpg", "-sm.jpg")} alt="" width={160} height={120} sizes="96px" />
+            <button key={`${it.src}-${n}`} type="button" className={it.video ? "thumb-video" : undefined} aria-pressed={n === i} aria-label={`${it.video ? "Video" : "Photo"}: ${it.alt}`} onClick={() => setI(n)}>
+              <Image src={it.src.replace(".jpg", "-sm.jpg")} alt="" width={200} height={200} sizes="96px" />
+              {it.video && <span className="thumb-play" aria-hidden="true">▶</span>}
             </button>
           ),
         )}

@@ -14,7 +14,7 @@ import { chain, faq, houseRules, steps } from "./data";
 export const metadata: Metadata = {
   title: "BLURT!",
   description: "BLURT! is a fast word game: say the next word before you've thought about it. Play a round and learn the rules.",
-  openGraph: { title: "BLURT! | Noisy Moves", images: ["/products/blurt-studio-box.jpg"] },
+  openGraph: { title: "BLURT! | Noisy Moves", images: ["/products/blurt-box-photo.jpg"] },
 };
 
 // Things people blurt mid-round. Deliberately not the cards: the deck stays a surprise for the box.
@@ -115,7 +115,7 @@ export default function BlurtWorld() {
       {/* ---------- buy ---------- */}
       <section className="bw-buy" aria-labelledby="bw-buy-title">
         <Tilt className="bw-buy-photo" max={6}>
-          <Image src="/products/blurt-studio-box.jpg" alt={p.images[0].alt} width={1600} height={1200} sizes="(max-width: 860px) 100vw, 50vw" />
+          <Image src="/products/blurt-box-photo.jpg" alt={p.cover.alt} width={1400} height={1400} sizes="(max-width: 860px) 100vw, 50vw" />
         </Tilt>
         <div data-reveal>
           <p className="bw-label">Launch edition · only {EDITION_SIZE} boxes</p>

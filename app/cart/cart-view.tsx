@@ -34,7 +34,7 @@ export default function CartView() {
           return (
             <li key={l.id}>
               <Link href={`/shop/${p.slug}`} className="cart-thumb">
-                <Image src={p.images[0].src.replace(".jpg", "-sm.jpg")} alt="" width={160} height={120} sizes="120px" />
+                <Image src={p.cover.src.replace(".jpg", "-sm.jpg")} alt="" width={160} height={160} sizes="120px" />
               </Link>
               <div className="cart-name">
                 <Link href={`/shop/${p.slug}`}>{p.name}</Link>
