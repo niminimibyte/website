@@ -38,9 +38,8 @@ export const products: Product[] = [
     cover: { src: "/products/blurt-box-photo.jpg", alt: "A BLURT! launch-edition box, No. 85, held in the hand" },
     images: [
       { src: "/products/blurt-box-video.jpg", video: "/products/blurt-box-video.mp4", alt: "Turning a BLURT! box in the hand" },
-      { src: "/products/blurt-box-photo.jpg", alt: "A BLURT! launch-edition box, No. 85, held in the hand" },
-      { src: "/products/blurt-cards-photo.jpg", alt: "Stacks of BLURT! cards on a table: Rhyme, Last Letter and Shrtr" },
-      { src: "/products/blurt-cards-video.jpg", video: "/products/blurt-cards-video.mp4", alt: "Moving over stacks of BLURT! cards, Looonger and Last Letter on top" },
+      { src: "/products/blurt-cards-photo-1.jpg", alt: "A hand of BLURT! cards: Dis Con, Connect and Shrtr" },
+      { src: "/products/blurt-cards-photo-2.jpg", alt: "BLURT! cards in the hand: Achoo! and First Letter" },
     ],
     facts: [
       ["Players", "2 to 8"],
@@ -66,8 +65,6 @@ export const products: Product[] = [
     cover: { src: "/products/fsb-box-photo.jpg", alt: "A Fifty Shades of Blue launch-edition box, No. 58, held up over a pool" },
     images: [
       { src: "/products/fsb-box-video.jpg", video: "/products/fsb-box-video.mp4", alt: "Turning a Fifty Shades of Blue box over a pool" },
-      { src: "/products/fsb-box-photo.jpg", alt: "A Fifty Shades of Blue launch-edition box, No. 58, held up over a pool" },
-      { src: "/products/fsb-cards-photo.jpg", alt: "A hand of Fifty Shades of Blue cards in five shades of blue, over a pool" },
       { src: "/products/fsb-cards-video.jpg", video: "/products/fsb-cards-video.mp4", alt: "Fanning Fifty Shades of Blue cards, from blue faces to the gold-foiled backs" },
     ],
     facts: [
@@ -95,12 +92,9 @@ export const products: Product[] = [
     images: [
       { src: "/products/bundle-boxes-sq.jpg", alt: "The BLURT! and Fifty Shades of Blue launch-edition boxes side by side" },
       { src: "/products/blurt-box-video.jpg", video: "/products/blurt-box-video.mp4", alt: "Turning a BLURT! box in the hand" },
-      { src: "/products/blurt-box-photo.jpg", alt: "A BLURT! launch-edition box, No. 85, held in the hand" },
-      { src: "/products/blurt-cards-photo.jpg", alt: "Stacks of BLURT! cards on a table: Rhyme, Last Letter and Shrtr" },
-      { src: "/products/blurt-cards-video.jpg", video: "/products/blurt-cards-video.mp4", alt: "Moving over stacks of BLURT! cards, Looonger and Last Letter on top" },
+      { src: "/products/blurt-cards-photo-1.jpg", alt: "A hand of BLURT! cards: Dis Con, Connect and Shrtr" },
+      { src: "/products/blurt-cards-photo-2.jpg", alt: "BLURT! cards in the hand: Achoo! and First Letter" },
       { src: "/products/fsb-box-video.jpg", video: "/products/fsb-box-video.mp4", alt: "Turning a Fifty Shades of Blue box over a pool" },
-      { src: "/products/fsb-box-photo.jpg", alt: "A Fifty Shades of Blue launch-edition box, No. 58, held up over a pool" },
-      { src: "/products/fsb-cards-photo.jpg", alt: "A hand of Fifty Shades of Blue cards in five shades of blue, over a pool" },
       { src: "/products/fsb-cards-video.jpg", video: "/products/fsb-cards-video.mp4", alt: "Fanning Fifty Shades of Blue cards, from blue faces to the gold-foiled backs" },
     ],
     facts: [
