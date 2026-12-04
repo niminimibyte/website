@@ -1,11 +1,14 @@
-// Noisy Moves order alerts: paste this into a new Google Apps Script project
-// (script.google.com) signed in as the Gmail account that should send and get
-// the alerts. Deploy > New deployment > Web app, "Execute as: Me",
-// "Who has access: Anyone". Put the /exec URL in the Supabase secret
-// ORDER_ALERT_URL.
-//
-// It only ever emails the account that owns the script, so the URL can't be
-// used to send mail to anyone else.
+// Noisy Moves order alerts. Emails new paid orders on noisymoves.com to the
+// account that owns this script (and only that account).
+// Deployed as a web app (Execute as: Me, Who has access: Anyone); its /exec URL
+// is the Supabase secret ORDER_ALERT_URL. Source: supabase/order-alert/Code.gs
+
+// Run once from the editor to allow Gmail access and send a test email.
+function testAlert() {
+  GmailApp.sendEmail(Session.getEffectiveUser().getEmail(), "Noisy Moves order alerts are set up",
+    "New orders on noisymoves.com will arrive like this.", { name: "Noisy Moves orders" });
+}
+
 function doPost(e) {
   var data = JSON.parse(e.postData.contents);
   var me = Session.getEffectiveUser().getEmail();
@@ -14,11 +17,4 @@ function doPost(e) {
   if (data.replyTo) options.replyTo = String(data.replyTo);
   GmailApp.sendEmail(me, subject, String(data.text || ""), options);
   return ContentService.createTextOutput("sent");
-}
-
-// Run this once from the editor (select testAlert, click Run) to allow Gmail
-// access and check that an email arrives.
-function testAlert() {
-  GmailApp.sendEmail(Session.getEffectiveUser().getEmail(), "Noisy Moves order alerts are set up",
-    "New orders on noisymoves.com will arrive like this.", { name: "Noisy Moves orders" });
 }
