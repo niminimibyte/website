@@ -17,7 +17,7 @@ const all = Array.from({ length: EDITION_SIZE }, (_, i) => i + 1);
 /**
  * Choose how many launch-edition boxes to buy and the number on each one.
  * Every copy gets its own lid with a number you can roll, type or lucky-dip,
- * and a ruler underneath shows the whole run of 1 to 125 at a glance.
+ * and a ruler underneath shows the whole run of 1 to 100 at a glance.
  */
 export default function BoxPicker({ slug }: { slug: string }) {
   const product = getProduct(slug)!;
@@ -196,7 +196,7 @@ export default function BoxPicker({ slug }: { slug: string }) {
                   onLucky={() => lucky(i, g)}
                   onType={(n) => {
                     if (isFree(g, n, copies, i)) { choose(i, g, n); return null; }
-                    if (taken[g].has(n)) return `No. ${pad(n)} is sold.`;
+                    if (taken[g].has(n)) return `No. ${pad(n)} is unavailable.`;
                     if (inCart[g].includes(n)) return `No. ${pad(n)} is already in your cart.`;
                     if (n >= 1 && n <= EDITION_SIZE) return `No. ${pad(n)} is on another box above.`;
                     return `Pick a number from 1 to ${EDITION_SIZE}.`;
@@ -233,7 +233,7 @@ export default function BoxPicker({ slug }: { slug: string }) {
                   tabIndex={-1}
                   data-state={state}
                   disabled={sold || mine}
-                  title={`No. ${pad(n)}${sold ? ", sold" : mine ? ", in your cart" : ""}`}
+                  title={`No. ${pad(n)}${sold ? ", unavailable" : mine ? ", in your cart" : ""}`}
                   onClick={() => choose(active.copy, g, n)}
                 />
               );
@@ -243,7 +243,7 @@ export default function BoxPicker({ slug }: { slug: string }) {
         </div>
       ))}
       <p className="ruler-key" aria-hidden="true">
-        <span className="k k-free" /> available <span className="k k-on" /> yours <span className="k k-sold" /> sold
+        <span className="k k-free" /> available <span className="k k-on" /> yours <span className="k k-sold" /> unavailable
       </p>
 
       <div className="picker-foot">

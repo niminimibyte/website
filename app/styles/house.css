@@ -318,7 +318,9 @@
 }
 .stamp-top { font: 600 11px/1 var(--body, sans-serif); letter-spacing: 0.2em; text-transform: uppercase; }
 .stamp-no { display: flex; align-items: baseline; gap: 6px; font: 650 30px/1 var(--display); }
-.stamp-blank { display: inline-block; width: 2.4em; border-bottom: 2px dashed currentColor; align-self: flex-end; margin-bottom: 4px; }
+.stamp-num { display: inline-block; min-width: 1.5em; text-align: center; font: 600 1.15em/1 "Caveat", cursive; color: var(--stamp-ink, currentColor); border-bottom: 1.5px solid currentColor; padding: 0 0.12em; overflow: hidden; height: 1.05em; }
+.stamp-num-in { display: inline-block; animation: stamp-roll 0.45s var(--ease-out) both; }
+@keyframes stamp-roll { from { transform: translateY(70%); opacity: 0; } }
 .stamp-of { font-size: 0.55em; font-weight: 500; opacity: 0.8; }
 .stamp-foot { font-size: 13px; font-style: italic; opacity: 0.85; }
 .stamp-lg { padding: 24px 30px 20px; gap: 10px; border-width: 2px; box-shadow: 8px 8px 0 var(--stamp-ink); transform: rotate(-3deg); }
@@ -355,7 +357,7 @@
 [data-zone="blue"] .stamp { --stamp-ink: var(--f-gold); --stamp-bg: var(--f-deep); color: var(--ink); box-shadow: none; transform: none; border-radius: 4px; outline: 1px solid rgba(200, 164, 93, 0.4); outline-offset: 4px; }
 [data-zone="blue"] .stamp-top { color: var(--f-gold); letter-spacing: 0.3em; font-weight: 400; }
 [data-zone="blue"] .stamp-no { font-weight: 300; }
-[data-zone="blue"] .stamp-blank { border-bottom-color: var(--f-gold); }
+[data-zone="blue"] .stamp-num { color: var(--f-gold); border-bottom-color: rgba(200, 164, 93, 0.6); }
 [data-zone="blue"] .le-pill { background: var(--f-gold); color: var(--f-night); }
 .shop-info .le-pill { display: block; width: max-content; font-size: 11px; margin: 0 0 12px; }
 @media (max-width: 760px) {
@@ -396,11 +398,17 @@
 .jw-game span { font-weight: 400; color: var(--ink-2); }
 .jw-name { font-size: clamp(44px, 6vw, 96px); line-height: 0.92; letter-spacing: -0.035em; margin: 0; }
 .jw-when { display: inline-block; margin: 18px 0 12px; padding: 4px 12px; border: 1px solid var(--ink); border-radius: 999px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
-.jw-note { font-size: 19px; color: var(--ink-2); max-width: 22em; margin: 0; }
+.jw-note { font-size: 21px; font-weight: 500; max-width: 22em; margin: 0; }
+.jw-more { font-size: 17px; line-height: 1.55; color: var(--ink-2); max-width: 28em; margin: 12px 0 0; }
+.jw-title span { color: var(--ink-2); opacity: 0.7; }
+.jw-intro { padding: clamp(56px, 9vw, 120px) var(--pad) clamp(16px, 3vw, 32px); border-top: 1px solid var(--line); }
+.jw-intro > * { max-width: 1000px; }
+.jw-intro h2 { font-size: clamp(34px, 5vw, 72px); line-height: 0.95; letter-spacing: -0.035em; margin: 10px 0 18px; max-width: 14em; }
+.jw-intro p:last-child { font-size: 19px; line-height: 1.55; color: var(--ink-2); max-width: 36em; margin: 0; }
+.jw-intro + .jw { border-top: 0; }
 .jw-strip { list-style: none; display: flex; gap: 6px; margin: 0; padding: 0; }
 .jw-strip li { flex: 1; height: 3px; border-radius: 2px; background: var(--line); transition: background 0.4s; }
 .jw-strip li[data-done], .jw-strip li[data-on] { background: var(--ink); }
-.jw-strip li[data-split] { margin-left: 14px; }
 .jw-all { display: none; list-style: none; margin: 0; padding: 32px var(--pad); }
 .jw[data-still] { height: auto !important; }
 .jw[data-still] .jw-stick { display: none; }
@@ -411,7 +419,9 @@
   .jw-body { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 20px; }
   .jw-cards { height: 38vh; }
   .jw-name { font-size: 40px; }
-  .jw-note { font-size: 16px; }
+  .jw-note { font-size: 17px; }
+  .jw-more { font-size: 14.5px; margin-top: 8px; }
+  .jw-intro p:last-child { font-size: 17px; }
   .jw-when { margin: 10px 0 8px; }
 }
 
@@ -461,3 +471,18 @@
   .mo-card figcaption { font-size: 12px; padding: 3px 1px 4px; }
   .mo-snd { width: 24px; height: 24px; right: 4px; top: 4px; }
 }
+
+/* 50 Shades of Blue first run: only 30 boxes made to start */
+.first-run { margin: 4px 0 22px; padding: 14px 18px; border-left: 4px solid #1256C5; background: rgba(18, 86, 197, 0.08); border-radius: 0 10px 10px 0; font-size: 15px; line-height: 1.5; max-width: 34em; }
+.first-run strong { display: block; font-size: 17px; margin-bottom: 2px; color: inherit; }
+[data-zone="blue"] .first-run { border-left-color: var(--f-gold); background: rgba(200, 164, 93, 0.12); color: inherit; }
+.first-run-pill { display: inline-block; margin: 4px 0 10px; padding: 5px 12px; border-radius: 999px; background: rgba(18, 86, 197, 0.1); color: #0E306D; font-size: 14px; font-weight: 600; }
+
+/* Instagram handle */
+.insta { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; text-decoration: none; }
+.insta svg { flex: none; }
+.insta span { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size 0.35s var(--ease-out); }
+.insta:hover span { background-size: 100% 1.5px; }
+.footer-insta { margin: 18px 0 0; color: #c9c5bd; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.footer-insta .insta { color: #fff; }
+.contact dd .insta svg { width: 0.9em; height: 0.9em; }

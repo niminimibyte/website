@@ -1,4 +1,5 @@
 import Image from "next/image";
+import InstaLink from "../insta-link";
 
 /** Nimisha's note and the contact details, shown at the end of the Journey page. */
 export function JourneyEnd() {
@@ -34,6 +35,10 @@ export function JourneyEnd() {
           <div>
             <dt>Shops, events and everything else</dt>
             <dd><a href="mailto:nimisha@noisymoves.com">nimisha@noisymoves.com</a></dd>
+          </div>
+          <div>
+            <dt>Follow along on Instagram</dt>
+            <dd><InstaLink /></dd>
           </div>
         </dl>
       </section>

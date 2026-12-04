@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import EditionStamp from "../edition-stamp";
+import FirstRunNote from "../first-run-note";
 import Image from "next/image";
 import Link from "next/link";
 import ShadeMatch from "../play/shade-match";
@@ -128,6 +129,7 @@ export default function BlueWorld() {
           <p>A small first edition. Every box is labelled by hand with its own number and packed by me. Pick yours.</p>
           <p className="fw-price">{rupees(p.price)}</p>
           <EditionStamp className="stamp-cta" />
+          <FirstRunNote />
           <Link className="fw-btn" href="/shop/fifty-shades-of-blue">Choose your number</Link>
         </div>
       </section>

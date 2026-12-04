@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/legal-page";
 import { business } from "@/lib/business";
+import { INSTAGRAM } from "@/app/insta-link";
 
 export const metadata: Metadata = { title: "Contact | Noisy Moves" };
 
@@ -15,6 +16,9 @@ export default function Contact() {
       <p>
         For shops, distributors and collaborations:{" "}
         <a href={`mailto:${business.businessEmail}`}>{business.businessEmail}</a>.
+      </p>
+      <p>
+        On Instagram: <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer">@noisymoves</a>.
       </p>
 
       <h2>Business details</h2>

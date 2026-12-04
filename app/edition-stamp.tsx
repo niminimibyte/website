@@ -1,3 +1,4 @@
+import StampNumber from "./stamp-number";
 import { EDITION_SIZE } from "./stock";
 
 /**
@@ -9,7 +10,7 @@ export default function EditionStamp({ className = "" }: { className?: string })
     <p className={`stamp ${className}`}>
       <span className="stamp-top">Launch edition</span>
       <span className="stamp-no">
-        No.<span className="stamp-blank" aria-hidden="true" /><span className="stamp-of">of {EDITION_SIZE}</span>
+        <span className="sr-only">Numbered box, 1 to {EDITION_SIZE}. </span><span aria-hidden="true">No.</span><StampNumber /><span className="stamp-of" aria-hidden="true">of {EDITION_SIZE}</span>
       </span>
       <span className="stamp-foot">Every box is unique</span>
     </p>

@@ -1,5 +1,6 @@
 "use client";
 
+import InstaLink from "./insta-link";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -75,7 +76,10 @@ export default function SiteShell({ children }: { children: ReactNode }) {
 
       <footer className="site-footer">
         <div className="footer-top">
-          <p className="footer-line">Made for the nights you&apos;ll still be talking about. By Nimisha Modi, in Bangalore.</p>
+          <div>
+            <p className="footer-line">Made for the nights you&apos;ll still be talking about. By Nimisha Modi, in Bangalore.</p>
+            <p className="footer-insta">Game nights, new cards and behind the scenes: <InstaLink /></p>
+          </div>
           <div className="footer-links">
             <Link href="/blurt">BLURT!</Link>
             <Link href="/fifty-shades-of-blue">50 Shades of Blue</Link>
