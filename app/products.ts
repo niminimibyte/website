@@ -43,9 +43,8 @@ export const products: Product[] = [
       ["In the box", "70 cards and the rule cards, in a numbered launch-edition box"],
     ],
     howItPlays: [
-      "Someone starts with a word. The next player blurts a word that fits the card in play: one that rhymes, one that ends on the same letter, one that's longer, one that has nothing to do with it.",
-      "SMART becomes FART (rhyme), FART becomes GAS (connect), GAS becomes UNICORN (longer). It goes downhill quickly.",
-      "Black cards hit the whole table at once. When ACHOO! lands, don't be the last one to say “Bless you.”",
+      "One word goes round the table, and every card changes the rule for the next one. Rhyme it, connect it, stretch it out. Hesitate and you're done.",
+      "SMART becomes FART, FART becomes GAS. It goes downhill quickly. And when ACHOO! lands, don't be the last one to say “Bless you.”",
     ],
   },
   {
@@ -69,9 +68,8 @@ export const products: Product[] = [
       ["In the box", "50 cards (25 shades, two of each) and the rule cards, in a numbered launch-edition box"],
     ],
     howItPlays: [
-      "Every card is a single shade of blue, and there are two of each. Some pairs are easy. Some are cruel.",
-      "On your turn, swap a card from your hand with one on the table. When you think you're holding a pair, turn them over: the code name on the back tells you if you were right.",
-      "Right, and the pair is out of your hand. Wrong, and you pick up more. First to an empty hand wins.",
+      "Twenty-five shades of blue, two of each. Some pairs are easy. Some are cruel.",
+      "Find your pairs before anyone else does, and keep a close eye on your hand. When eyes disagree, the gold back settles it.",
     ],
   },
   {
