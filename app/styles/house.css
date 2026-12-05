@@ -481,20 +481,6 @@
   .mo-snd { width: 24px; height: 24px; right: 4px; top: 4px; }
 }
 
-/* Fifty Shades of Blue first run: only 30 boxes made to start */
-.first-run { margin: 4px 0 22px; padding: 14px 18px; border-left: 4px solid #1256C5; background: rgba(18, 86, 197, 0.08); border-radius: 0 10px 10px 0; font-size: 15px; line-height: 1.5; max-width: 34em; }
-.first-run strong { display: block; font-size: 17px; margin-bottom: 2px; color: inherit; }
-[data-zone="blue"] .first-run { border-left-color: var(--f-gold); background: rgba(200, 164, 93, 0.12); color: inherit; }
-.reserved { display: inline-flex; align-items: center; gap: 7px; margin: 2px 0 6px; padding: 3px 11px 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.55); font-size: 13.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
-.reserved b { font-weight: 700; }
-.first-run .reserved { display: flex; width: fit-content; margin: 6px 0 8px; }
-.reserved-dot { width: 8px; height: 8px; border-radius: 50%; background: #2BB673; box-shadow: 0 0 0 0 rgba(43, 182, 115, 0.5); animation: reserved-pulse 2s infinite; }
-@keyframes reserved-pulse { 70% { box-shadow: 0 0 0 7px rgba(43, 182, 115, 0); } 100% { box-shadow: 0 0 0 0 rgba(43, 182, 115, 0); } }
-@media (prefers-reduced-motion: reduce) { .reserved-dot { animation: none; } }
-[data-zone="blue"] .reserved { background: rgba(255, 255, 255, 0.1); }
-.reserved-inline { display: flex; width: fit-content; margin: 3px 0 0; padding: 0; background: none; border-radius: 0; font-size: 13px; font-weight: 500; }
-.first-run-pill { display: inline-block; margin: 4px 0 10px; padding: 5px 12px; border-radius: 999px; background: rgba(18, 86, 197, 0.1); color: #0E306D; font-size: 14px; font-weight: 600; }
-
 /* Instagram handle */
 .insta { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; text-decoration: none; }
 .insta svg { flex: none; }
@@ -506,13 +492,6 @@
 
 .shop-photo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; height: 100%; }
 .shop-photo-pair img { width: 100%; height: 100%; object-fit: cover; }
-
-/* Shop list: Fifty Shades first-run note, dressed like the launch-edition pill */
-.first-run-line { display: grid; gap: 3px; width: fit-content; max-width: 100%; margin: -2px 0 14px; padding: 8px 14px; border: 1px solid var(--ink); border-radius: 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.35; }
-.shop-info .first-run-line > span:first-child { font-size: 12px; }
-.shop-info .first-run-line > span:nth-child(2) { font-size: 10.5px; color: var(--ink-2); letter-spacing: 0.08em; }
-.first-run-line .reserved-inline { display: inline-flex; margin: 2px 0 0; padding: 0; background: none; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: none; gap: 6px; }
-.first-run-line .reserved-inline .reserved-dot { width: 7px; height: 7px; }
 
 /* Journey: playtesting */
 .pt { border-top: 1px solid var(--line); padding-bottom: clamp(48px, 7vw, 96px); }
