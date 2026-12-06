@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import EditionStamp from "../../edition-stamp";
-import FirstRunNote from "../../first-run-note";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { bundleSaving, getProduct, products, rupees } from "../../products";
@@ -47,7 +46,6 @@ export default async function ProductPage({ params }: Props) {
             <EditionStamp follow />
             <p>A small first run. Every box has its own number. Pick yours below, and I&apos;ll set that box aside and pack it myself.</p>
           </div>
-          {p.slug !== "blurt" && <FirstRunNote />}
           <BoxPicker slug={p.slug} />
           <dl className="facts">
             {p.facts.map(([k, v]) => (

@@ -4,9 +4,7 @@ import Link from "next/link";
 import { bundleSaving, products, rupees } from "../products";
 import { EDITION_SIZE } from "../stock";
 import EditionStamp from "../edition-stamp";
-import { FIRST_RUN } from "../first-run-note";
 import NumbersLeft from "./numbers-left";
-import ReservedCount from "../reserved-count";
 import LiveLetters from "../fx/live-letters";
 import { business } from "@/lib/business";
 
@@ -50,13 +48,6 @@ export default function Shop() {
               <p className="le-pill">Launch edition &middot; {p.boxes.length > 1 ? "two numbered boxes" : `only ${EDITION_SIZE} boxes`}</p>
               <h2><Link href={`/shop/${p.slug}`}>{p.name}</Link></h2>
               <p>{p.tagline}</p>
-              {p.slug !== "blurt" && (
-                <p className="first-run-line">
-                  <span>{p.theme === "bundle" ? "Fifty Shades: first run of " : "First run of "}{FIRST_RUN} boxes</span>
-                  <span>Choose any number from 1 to {EDITION_SIZE}</span>
-                  <ReservedCount className="reserved-inline" />
-                </p>
-              )}
               <p className="shop-meta">{p.meta}</p>
               <p className="price">
                 {rupees(p.price)}
