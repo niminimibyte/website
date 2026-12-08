@@ -21,7 +21,7 @@ Do not run a live Wrangler deployment manually unless the user explicitly reques
 
 ## Constraints
 
-- Do not add OpenNext or `WORKER_SELF_REFERENCE`; this static site needs no server bindings.
+- Do not add OpenNext or `WORKER_SELF_REFERENCE`. The only Worker code is `worker/index.js`, which proxies `/sb/*` to Supabase (some Indian networks block `*.supabase.co`); everything else is served from the static export.
 - Preserve the generic company design with no people imagery.
 - Preserve the work email address: `nimisha@noisymoves.com`.
 - Keep secrets, environment files, build output, and dependency directories uncommitted.
