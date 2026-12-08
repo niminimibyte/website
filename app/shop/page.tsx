@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { bundleSaving, products, rupees } from "../products";
-import { BOX_COUNTS } from "../stock";
+import { BOX_COUNTS, MAX_BOX } from "../stock";
 import EditionStamp from "../edition-stamp";
 import NumbersLeft from "./numbers-left";
 import LiveLetters from "../fx/live-letters";
@@ -23,14 +23,14 @@ export default function Shop() {
       </header>
       <section className="edition-hero" aria-labelledby="edition-hero-title" data-reveal>
         <div className="edition-hero-copy">
-          <p className="eyebrow">Only {BOX_COUNTS.blurt} BLURT! and {BOX_COUNTS.blue} Fifty Shades boxes</p>
+          <p className="eyebrow">Only {MAX_BOX} of each game</p>
           <h2 id="edition-hero-title">The launch edition.</h2>
           <p>
             This is the first run, and it&apos;s small. Every box has its own number. When you order, I set aside the
             box with your number and pack it myself. No two boxes are the same, and once a number is gone, it&apos;s gone.
           </p>
           <ul className="edition-points">
-            <li><strong>{BOX_COUNTS.blurt} + {BOX_COUNTS.blue}</strong> boxes, BLURT! and Fifty Shades</li>
+            <li><strong>{MAX_BOX}</strong> boxes per game</li>
             <li><strong>1 of 1</strong> numbers, packed by me</li>
             <li><strong>You</strong> choose your number</li>
           </ul>
@@ -65,7 +65,7 @@ export default function Shop() {
 
       <section data-reveal className="shop-block" aria-labelledby="left-title">
         <h2 id="left-title">Launch edition numbers left</h2>
-        <p>BLURT! boxes are numbered 1 to {BOX_COUNTS.blurt} and Fifty Shades of Blue boxes 1 to {BOX_COUNTS.blue}. Once a number is taken, it&apos;s someone else&apos;s.</p>
+        <p>Every box is numbered 1 to {MAX_BOX}. Once a number is taken, it&apos;s someone else&apos;s.</p>
         <NumbersLeft />
       </section>
 
