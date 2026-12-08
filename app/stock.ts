@@ -1,5 +1,5 @@
 /**
- * Launch edition: every box is numbered from 1 to 100, and each number is sold once.
+ * Launch edition: BLURT! boxes are numbered 1 to 100 and Fifty Shades of Blue boxes 1 to 120. Each number is sold once.
  * Live taken numbers come from the order database: see useTakenNumbers in lib/stock.ts.
  */
-export { BOX_COUNT as EDITION_SIZE } from "@/lib/edition";
+export { BOX_COUNTS, MAX_BOX } from "@/lib/edition";

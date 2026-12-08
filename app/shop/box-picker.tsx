@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, type PointerEvent as RPointerEvent } from "react";
 import { useCart } from "../cart-context";
 import { getProduct, rupees, type GameId } from "../products";
-import { EDITION_SIZE } from "../stock";
+import { BOX_COUNTS } from "../stock";
 import { useTakenNumbers } from "@/lib/stock";
 import { PICK_EVENT } from "../stamp-number";
 
@@ -13,12 +13,12 @@ const MAX_COPIES = 10;
 const short: Record<GameId, string> = { blurt: "BLURT!", blue: "Fifty Shades" };
 const pad = (n: number) => String(n).padStart(3, "0");
 const randomIndex = (n: number) => Math.floor(Math.random() * n);
-const all = Array.from({ length: EDITION_SIZE }, (_, i) => i + 1);
+const numbersFor = (g: GameId) => Array.from({ length: BOX_COUNTS[g] }, (_, i) => i + 1);
 
 /**
  * Choose how many launch-edition boxes to buy and the number on each one.
  * Every copy gets its own lid with a number you can roll, type or lucky-dip,
- * and a ruler underneath shows the whole run of 1 to 100 at a glance.
+ * and a ruler underneath shows the whole run (1 to 100, or 1 to 120 for Fifty Shades) at a glance.
  */
 export default function BoxPicker({ slug }: { slug: string }) {
   const product = getProduct(slug)!;
@@ -47,17 +47,18 @@ export default function BoxPicker({ slug }: { slug: string }) {
 
   /** Is `n` free for `game`, ignoring the copy at `except` (so a copy can keep its own number)? */
   const isFree = (game: GameId, n: number, list: Pick[], except = -1) =>
-    n >= 1 && n <= EDITION_SIZE && !taken[game].has(n) && !inCart[game].includes(n) &&
+    n >= 1 && n <= BOX_COUNTS[game] && !taken[game].has(n) && !inCart[game].includes(n) &&
     !list.some((c, i) => i !== except && c[game] === n);
 
-  const freeCount = (game: GameId) => all.filter((n) => !taken[game].has(n) && !inCart[game].includes(n)).length;
+  const freeCount = (game: GameId) => numbersFor(game).filter((n) => !taken[game].has(n) && !inCart[game].includes(n)).length;
   const maxCopies = Math.max(0, Math.min(MAX_COPIES, ...games.map(freeCount)));
 
   /** First free number at or after `from` (wrapping), for every game in this product when matching. */
   const nextFree = (list: Pick[], except: number, from: number, dir: 1 | -1, only?: GameId): Pick | null => {
     const want = only ? [only] : games;
-    for (let k = 0; k < EDITION_SIZE; k++) {
-      const n = ((from - 1 + dir * k + EDITION_SIZE * 2) % EDITION_SIZE) + 1;
+    const size = Math.max(...want.map((g) => BOX_COUNTS[g]));
+    for (let k = 0; k < size; k++) {
+      const n = ((((from - 1 + dir * k) % size) + size) % size) + 1;
       if (want.every((g) => isFree(g, n, list, except))) return Object.fromEntries(want.map((g) => [g, n]));
     }
     if (!only && pair) {
@@ -118,16 +119,17 @@ export default function BoxPicker({ slug }: { slug: string }) {
   };
 
   const lucky = (copy: number, game: GameId) => {
-    const options = all.filter((n) => (match && pair ? games : [game]).every((g) => isFree(g, n, copies, copy)));
-    const pool = options.length ? options : all.filter((n) => isFree(game, n, copies, copy));
+    const options = numbersFor(game).filter((n) => (match && pair ? games : [game]).every((g) => isFree(g, n, copies, copy)));
+    const pool = options.length ? options : numbersFor(game).filter((n) => isFree(game, n, copies, copy));
     if (pool.length) choose(copy, game, pool[randomIndex(pool.length)]);
   };
 
   /** Pick the free number under the finger, or the nearest free one to it. */
   const scrub = (e: RPointerEvent<HTMLElement>, game: GameId) => {
     const r = e.currentTarget.getBoundingClientRect();
-    const at = Math.min(EDITION_SIZE, Math.max(1, Math.ceil(((e.clientX - r.left) / r.width) * EDITION_SIZE)));
-    for (let d = 0; d < EDITION_SIZE; d++) {
+    const size = BOX_COUNTS[game];
+    const at = Math.min(size, Math.max(1, Math.ceil(((e.clientX - r.left) / r.width) * size)));
+    for (let d = 0; d < size; d++) {
       for (const n of [at - d, at + d]) {
         if (isFree(game, n, copies, active.copy)) {
           if (copies[active.copy]?.[game] !== n) choose(active.copy, game, n);
@@ -161,7 +163,7 @@ export default function BoxPicker({ slug }: { slug: string }) {
         <div>
           <p className="picker-title">How many boxes?</p>
           <p className="picker-sub">
-            {games.map((g) => `${freeCount(g)} of ${EDITION_SIZE}${pair ? " " + short[g] : ""}`).join(" · ")} left
+            {games.map((g) => `${freeCount(g)} of ${BOX_COUNTS[g]}${pair ? " " + short[g] : ""}`).join(" · ")} left
           </p>
         </div>
         <div className="qty" role="group" aria-label="Number of boxes">
@@ -205,8 +207,8 @@ export default function BoxPicker({ slug }: { slug: string }) {
                     if (isFree(g, n, copies, i)) { choose(i, g, n); return null; }
                     if (taken[g].has(n)) return `No. ${pad(n)} is unavailable.`;
                     if (inCart[g].includes(n)) return `No. ${pad(n)} is already in your cart.`;
-                    if (n >= 1 && n <= EDITION_SIZE) return `No. ${pad(n)} is on another box above.`;
-                    return `Pick a number from 1 to ${EDITION_SIZE}.`;
+                    if (n >= 1 && n <= BOX_COUNTS[g]) return `No. ${pad(n)} is on another box above.`;
+                    return `Pick a number from 1 to ${BOX_COUNTS[g]}.`;
                   }}
                 />
               ))}
@@ -228,7 +230,7 @@ export default function BoxPicker({ slug }: { slug: string }) {
             }}
             onPointerMove={(e) => { if (e.pointerType !== "mouse" && e.buttons) scrub(e, g); }}
           >
-            {all.map((n) => {
+            {numbersFor(g).map((n) => {
               const sold = taken[g].has(n);
               const mine = inCart[g].includes(n);
               const owner = chosenBy[g].get(n);
@@ -246,7 +248,7 @@ export default function BoxPicker({ slug }: { slug: string }) {
               );
             })}
           </div>
-          <div className="ruler-scale"><span>1</span><span>{Math.round(EDITION_SIZE / 2)}</span><span>{EDITION_SIZE}</span></div>
+          <div className="ruler-scale"><span>1</span><span>{Math.round(BOX_COUNTS[g] / 2)}</span><span>{BOX_COUNTS[g]}</span></div>
         </div>
       ))}
       <p className="ruler-key" aria-hidden="true">

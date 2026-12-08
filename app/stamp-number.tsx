@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useMotionOk } from "./fx/use-motion-ok";
-import { EDITION_SIZE } from "./stock";
+import { MAX_BOX } from "./stock";
 
 /** Fired by the box picker with the number currently chosen (or null). */
 export const PICK_EVENT = "nm:picked-number";
@@ -11,7 +11,7 @@ export const PICK_EVENT = "nm:picked-number";
  * A box number in a handwriting font that keeps changing: every box gets its own. Holds on "?" with reduced motion.
  * With `follow`, it stops rolling and shows the number picked in the box picker on the same page.
  */
-export default function StampNumber({ follow = false }: { follow?: boolean }) {
+export default function StampNumber({ follow = false, max = MAX_BOX }: { follow?: boolean; max?: number }) {
   const motionOk = useMotionOk();
   const [n, setN] = useState<number | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
@@ -27,13 +27,13 @@ export default function StampNumber({ follow = false }: { follow?: boolean }) {
     if (!motionOk || picked !== null) return;
     const roll = () => setN((prev) => {
       let next = prev;
-      while (next === prev) next = 1 + Math.floor(Math.random() * EDITION_SIZE);
+      while (next === prev) next = 1 + Math.floor(Math.random() * max);
       return next;
     });
     roll();
     const t = setInterval(roll, 1800);
     return () => clearInterval(t);
-  }, [motionOk, picked]);
+  }, [motionOk, picked, max]);
 
   const shown = picked ?? n;
   return (

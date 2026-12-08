@@ -43,7 +43,7 @@ export default async function ProductPage({ params }: Props) {
             {p.theme === "bundle" && <span className="saving">You save {rupees(bundleSaving())}</span>}
           </p>
           <div className="edition-row">
-            <EditionStamp follow />
+            <EditionStamp follow game={p.boxes.length === 1 ? p.boxes[0] : undefined} />
             <p>A small first run. Every box has its own number. Pick yours below, and I&apos;ll set that box aside and pack it myself.</p>
           </div>
           <BoxPicker slug={p.slug} />

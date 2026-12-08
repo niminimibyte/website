@@ -9,8 +9,8 @@ export type Game = GameId;
 export type BoxStatus = "available" | "held" | "sold_online" | "sold_in_person";
 export type Box = { game: Game; number: number; status: BoxStatus; held_until: string | null };
 
-import { BOX_COUNT } from "./edition";
-export { BOX_COUNT };
+import { BOX_COUNTS } from "./edition";
+export { BOX_COUNTS };
 
 export function isFree(box: Pick<Box, "status" | "held_until">): boolean {
   return box.status === "available" || (box.status === "held" && !!box.held_until && new Date(box.held_until) < new Date());
@@ -67,11 +67,11 @@ export function useTakenNumbers(games: Game[]): { taken: Record<Game, Set<number
   const taken: Record<Game, Set<number>> = { blurt: new Set(), blue: new Set() };
   boxes?.forEach((b) => { if (!isFree(b)) taken[b.game].add(b.number); });
   // A number with no row in the database can't be bought yet (for example before the
-  // 116-125 migration has run), so treat it as taken rather than offering it.
+  // edition migration has run), so treat it as taken rather than offering it.
   if (boxes) {
     for (const g of games) {
       const have = new Set(boxes.filter((b) => b.game === g).map((b) => b.number));
-      for (let n = 1; n <= BOX_COUNT; n++) if (!have.has(n)) taken[g].add(n);
+      for (let n = 1; n <= BOX_COUNTS[g]; n++) if (!have.has(n)) taken[g].add(n);
     }
   }
   return { taken, loading: boxes === null };
