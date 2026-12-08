@@ -5,7 +5,7 @@ import { billingLine2, isPickupOrder } from "@/lib/pickup";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { isBackendConfigured, supabase } from "@/lib/supabase";
-import { BOX_COUNT, isFree, useBoxes, type Box, type Game } from "@/lib/stock";
+import { BOX_COUNTS, isFree, useBoxes, type Box, type Game } from "@/lib/stock";
 import styles from "./admin.module.css";
 
 const GAMES: { id: Game; name: string }[] = [
@@ -24,7 +24,7 @@ type Claim = { game: Game; number: number; order_id: string | null; note: string
 type BoxEvent = { id: number; action: "sold_in_person" | "marked_unsold"; remark: string | null; number_not_printed: boolean; sold_via: string | null; buyer_email: string | null; created_at: string };
 
 /** Quick picks for where a box was sold in person. */
-const SOLD_VIA = ["Sold at TTOX", "WhatsApp community", "Friend or family", "Instagram", "Pop-up or event"];
+const SOLD_VIA = ["WhatsApp community", "Friend or family", "Instagram", "Pop-up or event"];
 
 const rupees = (p: number) => `₹${(p / 100).toLocaleString("en-IN")}`;
 
@@ -206,7 +206,7 @@ function GameGrid({ game, boxes, onPick, unprinted }: {
   return (
     <section className={styles.game}>
       <h2>
-        {game.name} <span>{counts.free} of {BOX_COUNT} left</span>
+        {game.name} <span>{counts.free} of {BOX_COUNTS[game.id]} left</span>
       </h2>
       <p className={styles.sub}>
         {counts.online} sold online · {counts.person} sold in person{counts.held > 0 && ` · ${counts.held} being paid for`}

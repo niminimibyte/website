@@ -6,11 +6,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import EmailCode from "@/components/email-code";
 import { signOut, useSession } from "@/lib/auth";
-import { business } from "@/lib/business";
-import { pickupLine2 } from "@/lib/pickup";
 import { checkout, type Customer } from "@/lib/checkout";
 import { useCart } from "../cart-context";
-import PickupCheck from "../pickup-check";
 import { gameNames, getProduct, rupees, type GameId } from "../products";
 
 const STATES = [
@@ -39,8 +36,7 @@ const boxText = (slug: string, numbers: Partial<Record<GameId, number>>) => {
  * review everything, then pay. The order summary stays on screen throughout.
  */
 export default function CheckoutView() {
-  const { lines, ready, subtotal, remove, clear, pickup } = useCart();
-  const P = business.pickup;
+  const { lines, ready, subtotal, remove, clear } = useCart();
   const router = useRouter();
   const session = useSession();
   const [step, setStep] = useState<Step>("account");
@@ -94,11 +90,12 @@ export default function CheckoutView() {
     setError(null);
     const result = await checkout(
       lines.map((l) => ({ product: l.slug, numbers: l.numbers })),
-      pickup
-        ? { ...addr, email, address_line2: pickupLine2(addr.address_line2) }
-        : { ...addr, email },
+      { ...addr, email },
       { onOpen: () => setBusy("paying"), onPaid: () => setBusy("confirming") },
-    ).catch(() => ({ ok: false as const, error: "Something went wrong. Please try again." }));
+    ).catch((e) => {
+      console.error("[checkout] unexpected error", e);
+      return { ok: false as const, error: `Something went wrong (${e instanceof Error ? e.message : String(e)}). Please try again.` };
+    });
 
     if (result.ok) {
       clear();
@@ -118,7 +115,7 @@ export default function CheckoutView() {
 
   const steps: { id: Step; title: string }[] = [
     { id: "account", title: "Sign in" },
-    { id: "delivery", title: pickup ? "Billing address" : "Delivery address" },
+    { id: "delivery", title: "Delivery address" },
     { id: "review", title: "Review and pay" },
   ];
   const order = steps.findIndex((s) => s.id === step);
@@ -150,7 +147,7 @@ export default function CheckoutView() {
                 {state === "done" && s.id === "account" && <p className="co-summary">{email} <span className="verified">Verified</span></p>}
                 {state === "done" && s.id === "delivery" && (
                   <p className="co-summary">
-                    {`${addr.name}, ${addr.address_line1}${addr.address_line2 ? `, ${addr.address_line2}` : ""}, ${addr.city}, ${addr.state} ${addr.pincode} · ${addr.phone}${pickup ? ` · ${P.label}` : ""}`}
+                    {`${addr.name}, ${addr.address_line1}${addr.address_line2 ? `, ${addr.address_line2}` : ""}, ${addr.city}, ${addr.state} ${addr.pincode} · ${addr.phone}`}
                   </p>
                 )}
 
@@ -163,13 +160,8 @@ export default function CheckoutView() {
                 {state === "open" && s.id === "delivery" && (
                   <form className="co-body checkout-form" onSubmit={saveDelivery}>
                     <label>Full name<input required autoComplete="name" {...field("name")} /></label>
-                    <label>Mobile number<input required type="tel" inputMode="numeric" autoComplete="tel" placeholder={pickup ? "10 digits" : "10 digits, for the courier"} {...field("phone")} /></label>
-                    {pickup && (
-                      <p className="co-pickup-note">
-                        You&apos;re picking up at {P.place}, so nothing is shipped: this address is only for your receipt. Your order will be ready to collect at <strong>{P.where}</strong>.
-                      </p>
-                    )}
-                    <label>{pickup ? "Billing address" : "Address"}<input required autoComplete="address-line1" placeholder="Flat, building, street" {...field("address_line1")} /></label>
+                    <label>Mobile number<input required type="tel" inputMode="numeric" autoComplete="tel" placeholder="10 digits, for the courier" {...field("phone")} /></label>
+                    <label>Address<input required autoComplete="address-line1" placeholder="Flat, building, street" {...field("address_line1")} /></label>
                     <label>Area or landmark (optional)<input autoComplete="address-line2" {...field("address_line2")} /></label>
                     <div className="checkout-row">
                       <label>City<input required autoComplete="address-level2" {...field("city")} /></label>
@@ -198,22 +190,16 @@ export default function CheckoutView() {
                       ))}
                     </ul>
                     <dl className="review-details">
-                      {pickup ? (<>
-                        <dt>Billing address</dt>
-                        <dd>{addr.name}<br />{addr.address_line1}{addr.address_line2 ? <>, {addr.address_line2}</> : null}<br />{addr.city}, {addr.state} {addr.pincode}</dd>
-                        <dt>Pickup</dt><dd><Image src={P.logo} alt={P.place} width={383} height={97} className="ttox-logo" /><br /><small>Ready to collect at {P.where}.</small></dd>
-                      </>) : (<>
-                        <dt>Deliver to</dt>
-                        <dd>{addr.name}<br />{addr.address_line1}{addr.address_line2 ? <>, {addr.address_line2}</> : null}<br />{addr.city}, {addr.state} {addr.pincode}</dd>
-                      </>)}
+                      <dt>Deliver to</dt>
+                      <dd>{addr.name}<br />{addr.address_line1}{addr.address_line2 ? <>, {addr.address_line2}</> : null}<br />{addr.city}, {addr.state} {addr.pincode}</dd>
                       <dt>Phone</dt><dd>{addr.phone}</dd>
                       <dt>Email</dt><dd>{email}</dd>
-                      {!pickup && <><dt>Delivery</dt><dd>Free. Ships in 2 working days, arrives in 3 to 7.</dd></>}
+                      <dt>Delivery</dt><dd>Free. Ships in 2 working days, arrives in 3 to 7.</dd>
                     </dl>
                     <label className="review-agree">
                       <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} disabled={!!busy} />
                       <span>
-                        My box numbers and {pickup ? "billing address" : "address"} are correct, and I agree to the <Link href="/terms">terms</Link> and{" "}
+                        My box numbers and address are correct, and I agree to the <Link href="/terms">terms</Link> and{" "}
                         <Link href="/refunds">refund policy</Link>.
                       </span>
                     </label>
@@ -248,11 +234,10 @@ export default function CheckoutView() {
           </ul>
           <dl className="co-totals">
             <dt>Subtotal</dt><dd>{rupees(subtotal)}</dd>
-            <dt>{pickup ? "Pickup" : "Delivery"}</dt><dd>{pickup ? <Image src={P.logo} alt={P.place} width={383} height={97} className="ttox-logo" /> : "Free"}</dd>
+            <dt>Delivery</dt><dd>Free</dd>
             <dt className="co-grand">Total</dt><dd className="co-grand">{rupees(subtotal)}</dd>
           </dl>
           <p className="cart-note">Prices include all taxes.</p>
-          <PickupCheck disabled={!!busy} />
         </aside>
       </div>
 

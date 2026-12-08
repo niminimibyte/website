@@ -15,7 +15,7 @@ export default function Terms() {
       <h2>Products and prices</h2>
       <ul>
         <li>Prices are in Indian rupees and include GST. Shipping within India is free.</li>
-        <li>Launch-edition boxes are numbered 1 to 100 for each game. Once a number is sold it won&apos;t be sold again, and the launch edition won&apos;t be restocked.</li>
+        <li>Launch-edition boxes are numbered 1 to 100 for BLURT! and 1 to 120 for Fifty Shades of Blue. Once a number is sold it won&apos;t be sold again, and the launch edition won&apos;t be restocked.</li>
         <li>The games are recommended for players aged 14 and over.</li>
         <li>Photos show the product as accurately as we can; small colour differences between screens and print are normal.</li>
       </ul>

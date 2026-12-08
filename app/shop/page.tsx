@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { bundleSaving, products, rupees } from "../products";
-import { EDITION_SIZE } from "../stock";
+import { BOX_COUNTS } from "../stock";
 import EditionStamp from "../edition-stamp";
 import NumbersLeft from "./numbers-left";
 import LiveLetters from "../fx/live-letters";
@@ -23,14 +23,14 @@ export default function Shop() {
       </header>
       <section className="edition-hero" aria-labelledby="edition-hero-title" data-reveal>
         <div className="edition-hero-copy">
-          <p className="eyebrow">Only {EDITION_SIZE} of each game</p>
+          <p className="eyebrow">Only {BOX_COUNTS.blurt} BLURT! and {BOX_COUNTS.blue} Fifty Shades boxes</p>
           <h2 id="edition-hero-title">The launch edition.</h2>
           <p>
             This is the first run, and it&apos;s small. Every box has its own number. When you order, I set aside the
             box with your number and pack it myself. No two boxes are the same, and once a number is gone, it&apos;s gone.
           </p>
           <ul className="edition-points">
-            <li><strong>{EDITION_SIZE}</strong> boxes per game</li>
+            <li><strong>{BOX_COUNTS.blurt} + {BOX_COUNTS.blue}</strong> boxes, BLURT! and Fifty Shades</li>
             <li><strong>1 of 1</strong> numbers, packed by me</li>
             <li><strong>You</strong> choose your number</li>
           </ul>
@@ -45,7 +45,7 @@ export default function Shop() {
             </Link>
             <div className="shop-info">
               <p className="eyebrow"><span className="dot" /> No. {p.no} &middot; {p.kind}</p>
-              <p className="le-pill">Launch edition &middot; {p.boxes.length > 1 ? "two numbered boxes" : `only ${EDITION_SIZE} boxes`}</p>
+              <p className="le-pill">Launch edition &middot; {p.boxes.length > 1 ? "two numbered boxes" : `only ${BOX_COUNTS[p.boxes[0]]} boxes`}</p>
               <h2><Link href={`/shop/${p.slug}`}>{p.name}</Link></h2>
               <p>{p.tagline}</p>
               <p className="shop-meta">{p.meta}</p>
@@ -65,7 +65,7 @@ export default function Shop() {
 
       <section data-reveal className="shop-block" aria-labelledby="left-title">
         <h2 id="left-title">Launch edition numbers left</h2>
-        <p>Every box is numbered 1 to {EDITION_SIZE}. Once a number is taken, it&apos;s someone else&apos;s.</p>
+        <p>BLURT! boxes are numbered 1 to {BOX_COUNTS.blurt} and Fifty Shades of Blue boxes 1 to {BOX_COUNTS.blue}. Once a number is taken, it&apos;s someone else&apos;s.</p>
         <NumbersLeft />
       </section>
 

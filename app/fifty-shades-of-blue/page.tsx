@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import ShadeMatch from "../play/shade-match";
 import { getProduct, rupees } from "../products";
-import { EDITION_SIZE } from "../stock";
+import { BOX_COUNTS } from "../stock";
 import ScrollScene from "../fx/scroll-scene";
 import Tilt from "../fx/tilt";
 import PairMark from "./pair-mark";
@@ -107,11 +107,11 @@ export default function BlueWorld() {
           <Image src="/products/fsb-box-photo.jpg" alt={p.cover.alt} width={1400} height={1400} sizes="(max-width: 860px) 100vw, 50vw" />
         </Tilt>
         <div data-reveal>
-          <p className="fw-label">Launch edition · only {EDITION_SIZE} boxes</p>
+          <p className="fw-label">Launch edition · only {BOX_COUNTS.blue} boxes</p>
           <h2 id="fw-buy-title">Keep one for yourself.</h2>
           <p>A small first edition. Every box has its own number. Pick yours, and I&apos;ll set that box aside and pack it myself.</p>
           <p className="fw-price">{rupees(p.price)}</p>
-          <EditionStamp className="stamp-cta" />
+          <EditionStamp className="stamp-cta" game="blue" />
           <Link className="fw-btn" href="/shop/fifty-shades-of-blue">Choose your number</Link>
         </div>
       </section>

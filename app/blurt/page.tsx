@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import BlurtMini from "../play/blurt-mini";
 import { getProduct, rupees } from "../products";
-import { EDITION_SIZE } from "../stock";
+import { BOX_COUNTS } from "../stock";
 import PointerField from "../fx/pointer-field";
 import ScrollScene from "../fx/scroll-scene";
 import Tilt from "../fx/tilt";
@@ -118,11 +118,11 @@ export default function BlurtWorld() {
           <Image src="/products/blurt-box-photo.jpg" alt={p.cover.alt} width={1400} height={1400} sizes="(max-width: 860px) 100vw, 50vw" />
         </Tilt>
         <div data-reveal>
-          <p className="bw-label">Launch edition · only {EDITION_SIZE} boxes</p>
+          <p className="bw-label">Launch edition · only {BOX_COUNTS.blurt} boxes</p>
           <h2 id="bw-buy-title">Get your box.</h2>
           <p>A small first edition. Every box has its own number. Pick yours, and I&apos;ll set that box aside and pack it myself.</p>
           <p className="bw-price">{rupees(p.price)}</p>
-          <EditionStamp className="stamp-cta" />
+          <EditionStamp className="stamp-cta" game="blurt" />
           <Link className="bw-btn" href="/shop/blurt">Choose your number</Link>
         </div>
       </section>

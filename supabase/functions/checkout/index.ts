@@ -57,9 +57,13 @@ Deno.serve(async (req) => {
 
   if (error) {
     const code = error.message.split(":")[0];
+    if (!friendly[code]) console.error("hold_boxes failed", error);
     const taken = code === "BOX_TAKEN" ? error.message.split(":").slice(1) : undefined;
     const soldOut = code === "SOLD_OUT" ? error.message.split(":")[1] : undefined;
-    return json(req, { error: friendly[code] ?? "Something went wrong. Please try again.", code, taken, soldOut }, 409);
+    return json(req, {
+      error: friendly[code] ?? `We couldn't hold your box numbers (${error.code ?? code}). Please try again, or email help@noisymoves.com.`,
+      code, taken, soldOut,
+    }, friendly[code] ? 409 : 500);
   }
 
   const order = data as {

@@ -35,16 +35,26 @@ function loadRazorpay(): Promise<void> {
 
 async function post(name: string, body: unknown) {
   const { data } = await supabase().auth.getSession();
-  const res = await fetch(functionsUrl(name), {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      apikey: anonKey,
-      ...(data.session ? { Authorization: `Bearer ${data.session.access_token}` } : {}),
-    },
-    body: JSON.stringify(body),
-  });
-  return { ok: res.ok, data: await res.json().catch(() => ({})) };
+  let res: Response;
+  try {
+    res = await fetch(functionsUrl(name), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: anonKey,
+        ...(data.session ? { Authorization: `Bearer ${data.session.access_token}` } : {}),
+      },
+      body: JSON.stringify(body),
+    });
+  } catch (e) {
+    // The request never got an answer the browser could read: offline, blocked, or the
+    // server answered without CORS headers (for example the function failed to start).
+    console.error(`[checkout] ${name} request failed`, e);
+    return { ok: false, status: 0, data: { error: "We couldn't reach our payment server. Please check your connection and try again." } };
+  }
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) console.error(`[checkout] ${name} answered ${res.status}`, json);
+  return { ok: res.ok, status: res.status, data: json };
 }
 
 /** Holds the numbers, opens Razorpay, and confirms the payment. */
@@ -52,34 +62,48 @@ export async function checkout(
   items: CartLine[], customer: Customer, hooks: { onOpen?: () => void; onPaid?: () => void } = {},
 ): Promise<CheckoutResult> {
   const start = await post("checkout", { items, customer });
-  if (!start.ok) return { ok: false, error: start.data.error ?? "Something went wrong.", taken: start.data.taken, soldOut: start.data.soldOut };
+  if (!start.ok) {
+    const error = start.data.error ?? start.data.message ?? `Checkout failed (error ${start.status}). Please try again.`;
+    return { ok: false, error, taken: start.data.taken, soldOut: start.data.soldOut };
+  }
 
-  await loadRazorpay();
+  try {
+    await loadRazorpay();
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Couldn't load the payment window." };
+  }
   const { orderNumber, amountPaise, gatewayOrderId, publicKey, assigned } = start.data;
 
   return new Promise<CheckoutResult>((resolve) => {
-    const rzp = new window.Razorpay!({
-      key: publicKey,
-      order_id: gatewayOrderId,
-      amount: amountPaise,
-      currency: "INR",
-      name: "Noisy Moves",
-      theme: { color: "#d9452b" },
-      description: `Order #${orderNumber}`,
-      prefill: { name: customer.name, email: customer.email, contact: customer.phone },
-      notes: { order_number: String(orderNumber) },
-      timeout: 9 * 60, // close before the 10-minute hold runs out
-      handler: async (r: RazorpayResponse) => {
-        hooks.onPaid?.();
-        const done = await post("confirm-payment", r);
-        resolve(done.ok
-          ? { ok: true, status: done.data.status, orderNumber, assigned }
-          : { ok: false, error: done.data.error ?? "We couldn't confirm the payment. If money left your account, we'll email you." });
-      },
-      modal: {
-        ondismiss: () => resolve({ ok: false, cancelled: true, error: "Payment cancelled. Your numbers are held for a few more minutes." }),
-      },
-    });
+    let rzp: RazorpayInstance;
+    try {
+      rzp = new window.Razorpay!({
+        key: publicKey,
+        order_id: gatewayOrderId,
+        amount: amountPaise,
+        currency: "INR",
+        name: "Noisy Moves",
+        theme: { color: "#d9452b" },
+        description: `Order #${orderNumber}`,
+        prefill: { name: customer.name, email: customer.email, contact: customer.phone },
+        notes: { order_number: String(orderNumber) },
+        timeout: 9 * 60, // close before the 10-minute hold runs out
+        handler: async (r: RazorpayResponse) => {
+          hooks.onPaid?.();
+          const done = await post("confirm-payment", r);
+          resolve(done.ok
+            ? { ok: true, status: done.data.status, orderNumber, assigned }
+            : { ok: false, error: done.data.error ?? "We couldn't confirm the payment. If money left your account, we'll email you." });
+        },
+        modal: {
+          ondismiss: () => resolve({ ok: false, cancelled: true, error: "Payment cancelled. Your numbers are held for a few more minutes." }),
+        },
+      });
+    } catch (e) {
+      console.error("[checkout] Razorpay failed to open", e);
+      resolve({ ok: false, error: "The payment window couldn't open. Please try again, or email help@noisymoves.com." });
+      return;
+    }
     rzp.on("payment.failed", () => { /* Razorpay shows its own retry screen */ });
     rzp.open();
     hooks.onOpen?.();

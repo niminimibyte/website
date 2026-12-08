@@ -4,14 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { isBackendConfigured } from "@/lib/supabase";
 import { useCart } from "../cart-context";
-import PickupCheck from "../pickup-check";
 import { gameNames, getProduct, rupees, type GameId } from "../products";
 
 const boxLabel = (numbers: Partial<Record<GameId, number>>) =>
   (Object.entries(numbers) as [GameId, number][]).map(([g, n]) => `${gameNames[g]} No. ${n}`).join(", ");
 
 export default function CartView() {
-  const { lines, ready, subtotal, remove, pickup } = useCart();
+  const { lines, ready, subtotal, remove } = useCart();
   if (!ready) return <p className="cart-empty">Loading your cart&hellip;</p>;
   if (lines.length === 0)
     return (
@@ -54,8 +53,7 @@ export default function CartView() {
         <p className="cart-subtotal">
           <span>Total ({lines.length} {lines.length === 1 ? "item" : "items"})</span> <strong>{rupees(subtotal)}</strong>
         </p>
-        <PickupCheck />
-        <p className="cart-note">{pickup ? "" : "Free delivery anywhere in India. "}Numbered launch-edition boxes can&apos;t be returned.</p>
+        <p className="cart-note">Free delivery anywhere in India. Numbered launch-edition boxes can&apos;t be returned.</p>
         {isBackendConfigured() ? (
           <>
             <Link className="btn btn-wide btn-pay" href="/checkout">Proceed to checkout</Link>
