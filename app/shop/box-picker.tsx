@@ -18,7 +18,7 @@ const numbersFor = (g: GameId) => Array.from({ length: BOX_COUNTS[g] }, (_, i) =
 /**
  * Choose how many launch-edition boxes to buy and the number on each one.
  * Every copy gets its own lid with a number you can roll, type or lucky-dip,
- * and a ruler underneath shows the whole run (1 to 100, or 1 to 120 for Fifty Shades) at a glance.
+ * and a ruler underneath shows the whole run of 1 to 120 at a glance.
  */
 export default function BoxPicker({ slug }: { slug: string }) {
   const product = getProduct(slug)!;
