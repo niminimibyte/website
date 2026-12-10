@@ -2,9 +2,9 @@ import posthog from "posthog-js";
 
 /**
  * PostHog project key (starts with "phc_"). It's a public, write-only key, made
- * to sit in front-end code. Leave it empty and nothing is tracked or loaded.
+ * to sit in front-end code. Set NEXT_PUBLIC_POSTHOG_KEY="" at build time to turn tracking off.
  */
-export const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY ?? "";
+export const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY ?? "phc_tNCEV3a4BzmJMmZRhTf2WCNQpdHmnv4CKju3hdVnQrTq";
 
 /** "us" or "eu": the region picked when the PostHog account was made. */
 export const POSTHOG_REGION: "us" | "eu" = process.env.NEXT_PUBLIC_POSTHOG_REGION === "eu" ? "eu" : "us";
