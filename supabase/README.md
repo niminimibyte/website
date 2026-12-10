@@ -14,6 +14,15 @@ lives in Supabase:
     marks the boxes sold.
   - `payment-webhook`: Razorpay's server-to-server notice that does the
     same thing, in case the buyer closes the tab before the confirm call runs.
+  - `report-issue`: the checkout page reports failures on our side here (server
+    unreachable, server error, Razorpay not loading). Emails the owner, at most
+    once an hour per kind of problem (`claim_alert` in `20261210000000_alerts.sql`).
+    The payment functions raise the same alerts for their own errors.
+  - `daily-digest`: run at 9:00 AM IST by pg_cron; emails a summary of checkouts
+    abandoned in the last day, and nothing on days with none.
+- **Deploying from the dashboard editor**: the editor takes one file per function,
+  so each deploy is `_shared/*.ts` it uses plus the function's `index.ts`, joined
+  with the relative imports removed. All five functions run with Verify JWT off.
 - **Admin page**: `/admin` on the website. Sign in with an email listed in
   the `admins` table. It shows live number grids and orders.
 
@@ -31,7 +40,9 @@ lives in Supabase:
    `PAYMENT_GATEWAY=razorpay`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`,
    `RAZORPAY_WEBHOOK_SECRET`, `ALLOWED_ORIGINS=https://noisymoves.com`,
    `ORDER_ALERT_URL` (order alert emails: the Google Apps Script web app in
-   `order-alert/Code.gs`, which emails the owner's own Gmail when an order is paid)
+   `order-alert/Code.gs`, which emails the owner's own Gmail when an order is paid,
+   and also sends the problem alerts below), `CRON_SECRET` (any long random string;
+   the same value goes in the `daily-digest` cron job)
 7. Razorpay dashboard > Webhooks: URL
    `https://<project>.supabase.co/functions/v1/payment-webhook`, events
    `order.paid` and `payment.captured`, same webhook secret as above.

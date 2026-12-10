@@ -8,3 +8,9 @@ verify_jwt = false
 
 [functions.payment-webhook]
 verify_jwt = false
+
+[functions.report-issue]
+verify_jwt = false
+
+[functions.daily-digest]
+verify_jwt = false

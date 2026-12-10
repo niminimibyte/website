@@ -3,6 +3,7 @@
 // and returns what the browser needs to open the payment window.
 import { adminClient, cors, json } from "../_shared/common.ts";
 import { getGateway } from "../_shared/gateway.ts";
+import { alertOnce } from "../_shared/alert.ts";
 
 const HOLD_MINUTES = 10;
 
@@ -57,7 +58,11 @@ Deno.serve(async (req) => {
 
   if (error) {
     const code = error.message.split(":")[0];
-    if (!friendly[code]) console.error("hold_boxes failed", error);
+    if (!friendly[code]) {
+      console.error("hold_boxes failed", error);
+      await alertOnce(db, "server:hold_boxes", "Checkout problem on noisymoves.com: box numbers couldn't be held",
+        `The database refused a checkout, so the buyer couldn't pay.\n\nError: ${error.code ?? ""} ${error.message}`.slice(0, 800));
+    }
     const taken = code === "BOX_TAKEN" ? error.message.split(":").slice(1) : undefined;
     const soldOut = code === "SOLD_OUT" ? error.message.split(":")[1] : undefined;
     return json(req, {
@@ -89,6 +94,8 @@ Deno.serve(async (req) => {
     });
   } catch (e) {
     console.error(e);
+    await alertOnce(db, "server:gateway", "Checkout problem on noisymoves.com: Razorpay order couldn't be created",
+      `Razorpay refused to start a payment, so the buyer couldn't pay. Check the Razorpay dashboard and the API keys.\n\nError: ${String(e)}`.slice(0, 800));
     // Let the numbers go straight away if we couldn't start the payment.
     await db.from("orders").update({ hold_expires_at: new Date(0).toISOString() }).eq("id", order.order_id);
     await db.rpc("release_expired_holds");
