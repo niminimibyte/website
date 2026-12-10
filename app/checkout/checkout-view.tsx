@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import EmailCode from "@/components/email-code";
 import { signOut, useSession } from "@/lib/auth";
+import { track } from "@/lib/analytics";
 import { checkout, type Customer } from "@/lib/checkout";
 import { useCart } from "../cart-context";
 import { gameNames, getProduct, rupees, type GameId } from "../products";
@@ -60,6 +61,11 @@ export default function CheckoutView() {
     setStep((s) => (session ? (s === "account" ? "delivery" : s) : "account"));
   }, [session]);
 
+  // Each checkout step reached, for the shop -> paid funnel.
+  useEffect(() => {
+    if (session !== undefined) track("checkout_step", { step });
+  }, [step, session]);
+
   const email = session?.user.email ?? "";
   const field = (k: keyof Address) => ({
     value: addr[k] ?? "",
@@ -82,22 +88,32 @@ export default function CheckoutView() {
     setError(null);
     localStorage.setItem(SAVED, JSON.stringify(addr));
     setAgreed(false);
+    track("delivery_saved", { state: addr.state });
     setStep("review");
   };
 
   const pay = async () => {
     setBusy("starting");
     setError(null);
+    const products = lines.map((l) => l.slug);
+    track("payment_started", { value: subtotal, currency: "INR", items: lines.length, products });
     const result = await checkout(
       lines.map((l) => ({ product: l.slug, numbers: l.numbers })),
       { ...addr, email },
-      { onOpen: () => setBusy("paying"), onPaid: () => setBusy("confirming") },
+      {
+        onOpen: () => { setBusy("paying"); track("payment_window_opened", { value: subtotal }); },
+        onPaid: () => setBusy("confirming"),
+      },
     ).catch((e) => {
       console.error("[checkout] unexpected error", e);
       return { ok: false as const, error: `Something went wrong (${e instanceof Error ? e.message : String(e)}). Please try again.` };
     });
 
     if (result.ok) {
+      track("order_paid", {
+        order_number: result.orderNumber, revenue: subtotal, value: subtotal, currency: "INR",
+        items: lines.length, products, needs_refund: result.status === "needs_refund",
+      });
       clear();
       router.push(`/order/?n=${result.orderNumber}&new=1${result.status === "needs_refund" ? "&refund=1" : ""}`);
       return;
@@ -107,9 +123,11 @@ export default function CheckoutView() {
       const [game, n] = result.taken as [GameId, string];
       const line = lines.find((l) => l.numbers[game] === Number(n));
       if (line) remove(line.id);
+      track("checkout_failed", { reason: "number_taken", game, value: subtotal });
       setError(`${gameNames[game]} No. ${n} was just taken by someone else, so it's been taken out of your order. Go back to the shop to pick another number, or pay for the rest.`);
       return;
     }
+    track("checkout_failed", { reason: result.error, value: subtotal });
     setError(result.error);
   };
 
@@ -144,9 +162,9 @@ export default function CheckoutView() {
                 </header>
 
                 {/* Summaries of finished steps */}
-                {state === "done" && s.id === "account" && <p className="co-summary">{email} <span className="verified">Verified</span></p>}
+                {state === "done" && s.id === "account" && <p className="co-summary ph-mask">{email} <span className="verified">Verified</span></p>}
                 {state === "done" && s.id === "delivery" && (
-                  <p className="co-summary">
+                  <p className="co-summary ph-mask">
                     {`${addr.name}, ${addr.address_line1}${addr.address_line2 ? `, ${addr.address_line2}` : ""}, ${addr.city}, ${addr.state} ${addr.pincode} · ${addr.phone}`}
                   </p>
                 )}
@@ -189,7 +207,7 @@ export default function CheckoutView() {
                         </li>
                       ))}
                     </ul>
-                    <dl className="review-details">
+                    <dl className="review-details ph-mask">
                       <dt>Deliver to</dt>
                       <dd>{addr.name}<br />{addr.address_line1}{addr.address_line2 ? <>, {addr.address_line2}</> : null}<br />{addr.city}, {addr.state} {addr.pincode}</dd>
                       <dt>Phone</dt><dd>{addr.phone}</dd>

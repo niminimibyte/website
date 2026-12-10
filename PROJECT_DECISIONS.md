@@ -87,3 +87,17 @@ Make the site less generic and less "AI-made", add the two games and a teaser fo
 - The home page presents a numbered collection (No. 01 BLURT!, No. 02 50 Shades of Blue, No. 03 coming next), a launch-edition ticket, one feature section per game, then videos, game three, about and contact.
 - Product photos now use the final designs: the BLURT! box and cards from the Figma file "Blurt" (pages "Cards — Final" and "Box — Final (A3)"), and the 50 Shades of Blue Halo box and cards from the Figma file "50 Shades of Blue" and the Kolorkode Halo print PDFs. Gold foil is rendered as a metallic sheen on the foil areas. `scripts/product-photos.py` builds them; the box renders are the Figma closed-box previews.
 - `EDITION_SIZE` now comes from `lib/edition.ts` so server pages can read it (importing it from the client-only `lib/stock.ts` printed a function into the page).
+
+## 2026-12-10: Website analytics (PostHog)
+
+### Request
+
+See everything about how the site is used: clicks, flows, funnels, heatmaps, time on page.
+
+### Decisions
+
+- PostHog covers all of it in one tool (web analytics, autocapture clicks, paths, funnels, heatmaps, session replay) with a free tier far above this site's traffic.
+- Events go through `noisymoves.com/ingest/*`, proxied by `worker/index.js`, for the same reason Supabase goes through `/sb/*`, and so blockers don't skew funnels.
+- The key comes from `NEXT_PUBLIC_POSTHOG_KEY` (and `NEXT_PUBLIC_POSTHOG_REGION`, `us` by default; keep `POSTHOG_REGION` in the worker in step). With no key, nothing loads.
+- Privacy: every input is masked in recordings, elements with the `ph-mask` class (checkout summaries, receipt address, signed-in email) are blanked, admin pages are never tracked, Do Not Track is respected, and no one is identified by name or email. The privacy page says so.
+- Custom funnel events: `added_to_cart`, `checkout_step`, `delivery_saved`, `payment_started`, `payment_window_opened`, `order_paid` (with revenue), `checkout_failed`, `waitlist_joined`.

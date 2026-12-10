@@ -98,7 +98,7 @@ function Receipt({ order }: { order: Order }) {
           </dl>
         </div>
       </header>
-      <section className="receipt-to">
+      <section className="receipt-to ph-mask">
         <h2>{isPickupOrder(order) ? "Billed to" : "Billed and shipped to"}</h2>
         <p>{order.customer_name}<br />{order.address_line1}{billingLine2(order) ? `, ${billingLine2(order)}` : ""}<br />{order.city}, {order.state} {order.pincode}<br />{order.customer_phone} · {order.customer_email}</p>
         {isPickupOrder(order) && <p className="receipt-pickup"><strong>{business.pickup.label}</strong><br />Ready to collect at {business.pickup.where}</p>}

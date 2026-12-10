@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Analytics from "./analytics";
 import { CartProvider } from "./cart-context";
 import SiteShell from "./site-shell";
 import "./globals.css";
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en-IN" data-scroll-behavior="smooth">
       <body>
+        <Analytics />
         <CartProvider>
           <SiteShell>{children}</SiteShell>
         </CartProvider>

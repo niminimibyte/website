@@ -19,6 +19,13 @@ export default function Privacy() {
         <li><strong>If you create an account:</strong> your email address, used to sign you in.</li>
         <li><strong>If you join the mailing list:</strong> your email address.</li>
         <li><strong>Payments:</strong> handled entirely by Razorpay. We receive a payment reference and status, never your card, UPI or bank details.</li>
+        <li>
+          <strong>How the site is used:</strong> we use PostHog analytics to see which pages are visited, what gets
+          clicked, how far people scroll, how long they stay, and where the checkout loses people. This includes
+          recordings of how the page is used (mouse movements, clicks and scrolling). Anything you type, and your name,
+          address, phone number and email on screen, are hidden from these recordings. We also see your rough location
+          (city level), browser and device type. It is never linked to your name or used for ads.
+        </li>
       </ul>
 
       <h2>Why we use it</h2>
@@ -26,6 +33,7 @@ export default function Privacy() {
         <li>To process, ship and support your order, and to send order and shipping emails.</li>
         <li>To keep the tax and accounting records the law requires.</li>
         <li>To send launch news, only if you signed up for it. You can unsubscribe any time.</li>
+        <li>To find what&apos;s confusing or broken on the site and make it easier to use.</li>
       </ul>
       <p>We don&apos;t sell your data or use it for advertising.</p>
 
@@ -34,13 +42,16 @@ export default function Privacy() {
         <li>Razorpay, to take payment.</li>
         <li>Our courier or shipping partner, to deliver your parcel (name, phone, address).</li>
         <li>Supabase, which stores our order database, and our email-sending service.</li>
+        <li>PostHog, which stores the site usage data described above.</li>
         <li>Authorities, only if the law requires it.</li>
       </ul>
 
       <h2>How long we keep it</h2>
       <p>
         Order records are kept for as long as tax law requires (currently up to 8 years). Account and mailing-list
-        details are deleted when you ask, or after a long period of inactivity.
+        details are deleted when you ask, or after a long period of inactivity. Site usage data is kept for up to a
+        year and recordings for up to a month. If your browser sends a &ldquo;Do Not Track&rdquo; signal, we don&apos;t
+        collect site usage data from you at all, and the shop works the same either way.
       </p>
 
       <h2>Your rights</h2>
