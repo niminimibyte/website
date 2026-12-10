@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { track } from "@/lib/analytics";
 import { getProduct, type GameId } from "./products";
 
 /** One line = one specific product with its chosen box number(s). Numbered boxes are unique, so there is no quantity. */
@@ -59,6 +60,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addCopies = useCallback((slug: string, copies: Partial<Record<GameId, number>>[]) => {
     copies.forEach((c) => add(slug, c));
+    track("added_to_cart", { product: slug, copies: copies.length, value: (getProduct(slug)?.price ?? 0) * copies.length });
     setLastAdded({ key: Date.now(), slug, copies });
   }, [add]);
 

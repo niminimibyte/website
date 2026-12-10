@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { track } from "@/lib/analytics";
 import { supabase } from "@/lib/supabase";
 
 /** A one-line waitlist for game No. 03. Emails go to the waitlist table through join_waitlist(). */
@@ -12,6 +13,7 @@ export default function Waitlist() {
     e.preventDefault();
     setState("sending");
     const { error } = await supabase().rpc("join_waitlist", { p_email: email.trim() });
+    if (!error) track("waitlist_joined");
     setState(error ? "error" : "done");
   };
 

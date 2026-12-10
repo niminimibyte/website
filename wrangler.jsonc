@@ -8,6 +8,6 @@
   "assets": {
     "directory": "./out",
     "binding": "ASSETS",
-    "run_worker_first": ["/sb/*"]
+    "run_worker_first": ["/sb/*", "/ingest/*"]
   }
 }

@@ -29,7 +29,7 @@ export default function AccountView() {
   return (
     <>
       <h1>My orders</h1>
-      <p className="signed-in-as">
+      <p className="signed-in-as ph-mask">
         Signed in as <strong>{session.user.email}</strong>{" "}
         <button type="button" className="btn-plain" onClick={() => signOut()}>Sign out</button>
       </p>
