@@ -75,6 +75,18 @@ Deno.serve(async (req) => {
     order_id: string; order_number: number; total_paise: number; hold_expires_at: string;
     assigned: { product: string; numbers: Record<string, number> }[];
   };
+
+  // How the buyer found the games. The page makes them answer; here a missing answer
+  // or a failed save must never stop a sale (someone may still have an older page open).
+  const heard = String(body.customer.heard_from ?? "").trim().slice(0, 60);
+  if (heard) {
+    const { error: heardError } = await db.from("orders").update({
+      heard_from: heard,
+      heard_from_detail: String(body.customer.heard_from_detail ?? "").trim().slice(0, 200) || null,
+    }).eq("id", order.order_id);
+    if (heardError) console.error("Couldn't save how the buyer found us", heardError);
+  }
+
   const gateway = getGateway();
   try {
     const g = await gateway.createOrder({

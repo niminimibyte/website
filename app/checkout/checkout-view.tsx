@@ -8,6 +8,7 @@ import EmailCode from "@/components/email-code";
 import { signOut, useSession } from "@/lib/auth";
 import { track } from "@/lib/analytics";
 import { checkout, type Customer } from "@/lib/checkout";
+import { HEARD_ELSEWHERE, HEARD_FROM } from "@/lib/heard-from";
 import { useCart } from "../cart-context";
 import { gameNames, getProduct, rupees, type GameId } from "../products";
 
@@ -20,7 +21,7 @@ const STATES = [
 ];
 
 type Address = Omit<Customer, "email">;
-const emptyAddress: Address = { name: "", phone: "", address_line1: "", address_line2: "", city: "", state: "", pincode: "" };
+const emptyAddress: Address = { name: "", phone: "", address_line1: "", address_line2: "", city: "", state: "", pincode: "", heard_from: "", heard_from_detail: "" };
 const SAVED = "noisy-moves-delivery-v1";
 const phoneOk = (p: string) => /^(\+91[\s-]?)?[6-9]\d{9}$/.test(p.replace(/\s/g, ""));
 
@@ -85,10 +86,12 @@ export default function CheckoutView() {
   const saveDelivery = (e: React.FormEvent) => {
     e.preventDefault();
     if (!phoneOk(addr.phone)) { setError("Please enter a 10-digit Indian mobile number."); return; }
+    const elsewhere = addr.heard_from === HEARD_ELSEWHERE;
+    if (elsewhere && !addr.heard_from_detail?.trim()) { setError("Please tell us where you came across our games."); return; }
     setError(null);
     localStorage.setItem(SAVED, JSON.stringify(addr));
     setAgreed(false);
-    track("delivery_saved", { state: addr.state });
+    track("delivery_saved", { state: addr.state, heard_from: addr.heard_from });
     setStep("review");
   };
 
@@ -99,7 +102,7 @@ export default function CheckoutView() {
     track("payment_started", { value: subtotal, currency: "INR", items: lines.length, products });
     const result = await checkout(
       lines.map((l) => ({ product: l.slug, numbers: l.numbers })),
-      { ...addr, email },
+      { ...addr, heard_from_detail: addr.heard_from === HEARD_ELSEWHERE ? addr.heard_from_detail?.trim() : "", email },
       {
         onOpen: () => { setBusy("paying"); track("payment_window_opened", { value: subtotal }); },
         onPaid: () => setBusy("confirming"),
@@ -112,7 +115,7 @@ export default function CheckoutView() {
     if (result.ok) {
       track("order_paid", {
         order_number: result.orderNumber, revenue: subtotal, value: subtotal, currency: "INR",
-        items: lines.length, products, needs_refund: result.status === "needs_refund",
+        items: lines.length, products, heard_from: addr.heard_from, needs_refund: result.status === "needs_refund",
       });
       clear();
       router.push(`/order/?n=${result.orderNumber}&new=1${result.status === "needs_refund" ? "&refund=1" : ""}`);
@@ -191,6 +194,21 @@ export default function CheckoutView() {
                         {STATES.map((st) => <option key={st}>{st}</option>)}
                       </select>
                     </label>
+                    <fieldset className="heard">
+                      <legend>How did you find our games?</legend>
+                      <div className="heard-options">
+                        {[...HEARD_FROM, HEARD_ELSEWHERE].map((h) => (
+                          <label key={h}>
+                            <input type="radio" name="heard_from" required value={h} checked={addr.heard_from === h}
+                              onChange={() => setAddr({ ...addr, heard_from: h })} />
+                            <span>{h}</span>
+                          </label>
+                        ))}
+                      </div>
+                      {addr.heard_from === HEARD_ELSEWHERE && (
+                        <label>Where was that?<input required maxLength={200} autoComplete="off" {...field("heard_from_detail")} /></label>
+                      )}
+                    </fieldset>
                     {error && <p className="checkout-error" role="alert">{error}</p>}
                     <button type="submit" className="btn btn-wide">Save and continue</button>
                   </form>
