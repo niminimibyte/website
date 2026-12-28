@@ -78,12 +78,9 @@ Deno.serve(async (req) => {
 
   // How the buyer found the games. The page makes them answer; here a missing answer
   // or a failed save must never stop a sale (someone may still have an older page open).
-  const heard = String(body.customer.heard_from ?? "").trim().slice(0, 60);
+  const heard = String(body.customer.heard_from ?? "").trim().slice(0, 500);
   if (heard) {
-    const { error: heardError } = await db.from("orders").update({
-      heard_from: heard,
-      heard_from_detail: String(body.customer.heard_from_detail ?? "").trim().slice(0, 200) || null,
-    }).eq("id", order.order_id);
+    const { error: heardError } = await db.from("orders").update({ heard_from: heard }).eq("id", order.order_id);
     if (heardError) console.error("Couldn't save how the buyer found us", heardError);
   }
 

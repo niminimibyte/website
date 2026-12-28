@@ -8,7 +8,6 @@ import EmailCode from "@/components/email-code";
 import { signOut, useSession } from "@/lib/auth";
 import { track } from "@/lib/analytics";
 import { checkout, type Customer } from "@/lib/checkout";
-import { HEARD_ELSEWHERE, HEARD_FROM } from "@/lib/heard-from";
 import { useCart } from "../cart-context";
 import { gameNames, getProduct, rupees, type GameId } from "../products";
 
@@ -21,8 +20,10 @@ const STATES = [
 ];
 
 type Address = Omit<Customer, "email">;
-const emptyAddress: Address = { name: "", phone: "", address_line1: "", address_line2: "", city: "", state: "", pincode: "", heard_from: "", heard_from_detail: "" };
+const emptyAddress: Address = { name: "", phone: "", address_line1: "", address_line2: "", city: "", state: "", pincode: "", heard_from: "" };
 const SAVED = "noisy-moves-delivery-v1";
+/** Long enough that "insta" or "friends" on its own isn't an answer. */
+const HEARD_MIN = 10;
 const phoneOk = (p: string) => /^(\+91[\s-]?)?[6-9]\d{9}$/.test(p.replace(/\s/g, ""));
 
 type Step = "account" | "delivery" | "review";
@@ -70,7 +71,7 @@ export default function CheckoutView() {
   const email = session?.user.email ?? "";
   const field = (k: keyof Address) => ({
     value: addr[k] ?? "",
-    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setAddr({ ...addr, [k]: e.target.value }),
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setAddr({ ...addr, [k]: e.target.value }),
   });
 
   if (!ready || session === undefined) return <p className="cart-empty">Loading checkout&hellip;</p>;
@@ -86,12 +87,11 @@ export default function CheckoutView() {
   const saveDelivery = (e: React.FormEvent) => {
     e.preventDefault();
     if (!phoneOk(addr.phone)) { setError("Please enter a 10-digit Indian mobile number."); return; }
-    const elsewhere = addr.heard_from === HEARD_ELSEWHERE;
-    if (elsewhere && !addr.heard_from_detail?.trim()) { setError("Please tell us where you came across our games."); return; }
+    if (addr.heard_from.trim().length < HEARD_MIN) { setError("Please tell us a little more about how you came across our games."); return; }
     setError(null);
     localStorage.setItem(SAVED, JSON.stringify(addr));
     setAgreed(false);
-    track("delivery_saved", { state: addr.state, heard_from: addr.heard_from });
+    track("delivery_saved", { state: addr.state });
     setStep("review");
   };
 
@@ -102,7 +102,7 @@ export default function CheckoutView() {
     track("payment_started", { value: subtotal, currency: "INR", items: lines.length, products });
     const result = await checkout(
       lines.map((l) => ({ product: l.slug, numbers: l.numbers })),
-      { ...addr, heard_from_detail: addr.heard_from === HEARD_ELSEWHERE ? addr.heard_from_detail?.trim() : "", email },
+      { ...addr, email },
       {
         onOpen: () => { setBusy("paying"); track("payment_window_opened", { value: subtotal }); },
         onPaid: () => setBusy("confirming"),
@@ -115,7 +115,7 @@ export default function CheckoutView() {
     if (result.ok) {
       track("order_paid", {
         order_number: result.orderNumber, revenue: subtotal, value: subtotal, currency: "INR",
-        items: lines.length, products, heard_from: addr.heard_from, needs_refund: result.status === "needs_refund",
+        items: lines.length, products, needs_refund: result.status === "needs_refund",
       });
       clear();
       router.push(`/order/?n=${result.orderNumber}&new=1${result.status === "needs_refund" ? "&refund=1" : ""}`);
@@ -194,21 +194,10 @@ export default function CheckoutView() {
                         {STATES.map((st) => <option key={st}>{st}</option>)}
                       </select>
                     </label>
-                    <fieldset className="heard">
-                      <legend>How did you find our games?</legend>
-                      <div className="heard-options">
-                        {[...HEARD_FROM, HEARD_ELSEWHERE].map((h) => (
-                          <label key={h}>
-                            <input type="radio" name="heard_from" required value={h} checked={addr.heard_from === h}
-                              onChange={() => setAddr({ ...addr, heard_from: h })} />
-                            <span>{h}</span>
-                          </label>
-                        ))}
-                      </div>
-                      {addr.heard_from === HEARD_ELSEWHERE && (
-                        <label>Where was that?<input required maxLength={200} autoComplete="off" {...field("heard_from_detail")} /></label>
-                      )}
-                    </fieldset>
+                    <label>How did you come across our games?
+                      <textarea required rows={3} maxLength={500} autoComplete="off" {...field("heard_from")}
+                        placeholder="Tell us the story: whose post you saw, who told you, or where you played it" />
+                    </label>
                     {error && <p className="checkout-error" role="alert">{error}</p>}
                     <button type="submit" className="btn btn-wide">Save and continue</button>
                   </form>

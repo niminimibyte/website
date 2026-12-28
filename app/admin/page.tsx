@@ -18,7 +18,7 @@ type Order = {
   customer_name: string; customer_email: string; customer_phone: string;
   address_line1: string; address_line2: string | null; city: string; state: string; pincode: string;
   total_paise: number; tracking_url: string | null; admin_note: string | null;
-  heard_from?: string | null; heard_from_detail?: string | null;
+  heard_from?: string | null;
   order_items: { product_id: string; box_numbers: Record<string, number> }[];
 };
 type Claim = { game: Game; number: number; order_id: string | null; note: string | null; number_not_printed: boolean; sold_via: string | null; buyer_email: string | null };
@@ -424,14 +424,8 @@ function Orders({ orders, onChange }: { orders: Order[]; onChange: () => void })
   const [filter, setFilter] = useState<"todo" | "all">("todo");
   const shown = orders.filter((o) => filter === "all" || ["paid", "packed", "needs_refund"].includes(o.status));
 
-  // How buyers found the games, most common first. Only orders that were paid for.
-  const heard = useMemo(() => {
-    const counts = new Map<string, number>();
-    orders.forEach((o) => {
-      if (o.heard_from && !["pending_payment", "cancelled"].includes(o.status)) counts.set(o.heard_from, (counts.get(o.heard_from) ?? 0) + 1);
-    });
-    return [...counts].sort((a, b) => b[1] - a[1]);
-  }, [orders]);
+  // What buyers wrote about how they found the games. Only orders that were paid for.
+  const heard = orders.filter((o) => o.heard_from && !["pending_payment", "cancelled"].includes(o.status));
 
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState<string | null>(null);
@@ -466,7 +460,10 @@ function Orders({ orders, onChange }: { orders: Order[]; onChange: () => void })
       </div>
       {msg && <p className={styles.sub} role="status">{msg}</p>}
       {heard.length > 0 && (
-        <p className={styles.sub}><strong>How buyers found you:</strong> {heard.map(([h, n]) => `${h} ${n}`).join(" · ")}</p>
+        <details className={styles.history}>
+          <summary>How buyers found you ({heard.length})</summary>
+          <ul>{heard.map((o) => <li key={o.id}>{o.heard_from} (#{o.order_number}, {o.customer_name})</li>)}</ul>
+        </details>
       )}
       {shown.length === 0 && <p className={styles.sub}>Nothing here yet.</p>}
       <ul className={styles.orders}>
@@ -488,9 +485,7 @@ function Orders({ orders, onChange }: { orders: Order[]; onChange: () => void })
               {isPickupOrder(o) ? "Billing: " : ""}{o.address_line1}{billingLine2(o) ? `, ${billingLine2(o)}` : ""}, {o.city}, {o.state} {o.pincode}<br />
               {new Date(o.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
             </p>
-            {o.heard_from && (
-              <p className={styles.sub}>Found us through: <strong>{o.heard_from}</strong>{o.heard_from_detail ? ` (${o.heard_from_detail})` : ""}</p>
-            )}
+            {o.heard_from && <p className={styles.sub}>How they found us: <strong>{o.heard_from}</strong></p>}
             {o.admin_note && <p className={styles.warn}>{o.admin_note}</p>}
             {o.tracking_url && <p><a href={o.tracking_url} target="_blank" rel="noreferrer">Tracking</a></p>}
             <div className={styles.statusRow}>
