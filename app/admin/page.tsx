@@ -18,6 +18,7 @@ type Order = {
   customer_name: string; customer_email: string; customer_phone: string;
   address_line1: string; address_line2: string | null; city: string; state: string; pincode: string;
   total_paise: number; tracking_url: string | null; admin_note: string | null;
+  heard_from?: string | null;
   order_items: { product_id: string; box_numbers: Record<string, number> }[];
 };
 type Claim = { game: Game; number: number; order_id: string | null; note: string | null; number_not_printed: boolean; sold_via: string | null; buyer_email: string | null };
@@ -423,6 +424,9 @@ function Orders({ orders, onChange }: { orders: Order[]; onChange: () => void })
   const [filter, setFilter] = useState<"todo" | "all">("todo");
   const shown = orders.filter((o) => filter === "all" || ["paid", "packed", "needs_refund"].includes(o.status));
 
+  // What buyers wrote about how they found the games. Only orders that were paid for.
+  const heard = orders.filter((o) => o.heard_from && !["pending_payment", "cancelled"].includes(o.status));
+
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -455,6 +459,12 @@ function Orders({ orders, onChange }: { orders: Order[]; onChange: () => void })
         <button aria-pressed={filter === "all"} onClick={() => setFilter("all")}>All orders</button>
       </div>
       {msg && <p className={styles.sub} role="status">{msg}</p>}
+      {heard.length > 0 && (
+        <details className={styles.history}>
+          <summary>How buyers found you ({heard.length})</summary>
+          <ul>{heard.map((o) => <li key={o.id}>{o.heard_from} (#{o.order_number}, {o.customer_name})</li>)}</ul>
+        </details>
+      )}
       {shown.length === 0 && <p className={styles.sub}>Nothing here yet.</p>}
       <ul className={styles.orders}>
         {shown.map((o) => (
@@ -475,6 +485,7 @@ function Orders({ orders, onChange }: { orders: Order[]; onChange: () => void })
               {isPickupOrder(o) ? "Billing: " : ""}{o.address_line1}{billingLine2(o) ? `, ${billingLine2(o)}` : ""}, {o.city}, {o.state} {o.pincode}<br />
               {new Date(o.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
             </p>
+            {o.heard_from && <p className={styles.sub}>How they found us: <strong>{o.heard_from}</strong></p>}
             {o.admin_note && <p className={styles.warn}>{o.admin_note}</p>}
             {o.tracking_url && <p><a href={o.tracking_url} target="_blank" rel="noreferrer">Tracking</a></p>}
             <div className={styles.statusRow}>

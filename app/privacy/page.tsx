@@ -16,6 +16,7 @@ export default function Privacy() {
       <h2>What we collect</h2>
       <ul>
         <li><strong>To deliver your order:</strong> name, email, mobile number and delivery address, plus what you bought and the box numbers.</li>
+        <li><strong>How you found us:</strong> what you tell us at checkout about how you came across our games, saved with your order so we know where our buyers come from.</li>
         <li><strong>If you create an account:</strong> your email address, used to sign you in.</li>
         <li><strong>If you join the mailing list:</strong> your email address.</li>
         <li><strong>Payments:</strong> handled entirely by Razorpay. We receive a payment reference and status, never your card, UPI or bank details.</li>

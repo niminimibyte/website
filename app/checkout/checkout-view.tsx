@@ -20,8 +20,10 @@ const STATES = [
 ];
 
 type Address = Omit<Customer, "email">;
-const emptyAddress: Address = { name: "", phone: "", address_line1: "", address_line2: "", city: "", state: "", pincode: "" };
+const emptyAddress: Address = { name: "", phone: "", address_line1: "", address_line2: "", city: "", state: "", pincode: "", heard_from: "" };
 const SAVED = "noisy-moves-delivery-v1";
+/** Long enough that "insta" or "friends" on its own isn't an answer. */
+const HEARD_MIN = 10;
 const phoneOk = (p: string) => /^(\+91[\s-]?)?[6-9]\d{9}$/.test(p.replace(/\s/g, ""));
 
 type Step = "account" | "delivery" | "review";
@@ -69,7 +71,7 @@ export default function CheckoutView() {
   const email = session?.user.email ?? "";
   const field = (k: keyof Address) => ({
     value: addr[k] ?? "",
-    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setAddr({ ...addr, [k]: e.target.value }),
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setAddr({ ...addr, [k]: e.target.value }),
   });
 
   if (!ready || session === undefined) return <p className="cart-empty">Loading checkout&hellip;</p>;
@@ -85,6 +87,7 @@ export default function CheckoutView() {
   const saveDelivery = (e: React.FormEvent) => {
     e.preventDefault();
     if (!phoneOk(addr.phone)) { setError("Please enter a 10-digit Indian mobile number."); return; }
+    if (addr.heard_from.trim().length < HEARD_MIN) { setError("Please tell us a little more about how you came across our games."); return; }
     setError(null);
     localStorage.setItem(SAVED, JSON.stringify(addr));
     setAgreed(false);
@@ -190,6 +193,10 @@ export default function CheckoutView() {
                         <option value="">Choose your state</option>
                         {STATES.map((st) => <option key={st}>{st}</option>)}
                       </select>
+                    </label>
+                    <label>How did you come across our games?
+                      <textarea required rows={3} maxLength={500} autoComplete="off" {...field("heard_from")}
+                        placeholder="Tell us the story: whose post you saw, who told you, or where you played it" />
                     </label>
                     {error && <p className="checkout-error" role="alert">{error}</p>}
                     <button type="submit" className="btn btn-wide">Save and continue</button>

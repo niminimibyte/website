@@ -10,6 +10,8 @@ lives in Supabase:
 - **Edge Functions** (`functions/`):
   - `checkout`: holds the chosen numbers for 10 minutes and creates the
     Razorpay order. Prices come from the database, never from the browser.
+    Also saves the buyer's "How did you come across our games?" answer on the order
+    (`heard_from`, from `20261228000000_heard_from.sql`).
   - `confirm-payment`: checks Razorpay's signature after a payment, then
     marks the boxes sold.
   - `payment-webhook`: Razorpay's server-to-server notice that does the

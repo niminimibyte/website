@@ -12,6 +12,7 @@ export type Assigned = { product: string; numbers: Partial<Record<Game, number>>
 export type Customer = {
   name: string; email: string; phone: string;
   address_line1: string; address_line2?: string; city: string; state: string; pincode: string;
+  heard_from: string;
 };
 
 export type CheckoutResult =
