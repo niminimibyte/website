@@ -65,7 +65,9 @@ export function useBoxes(games: Game[] = ["blurt", "blue"]) {
 export function useTakenNumbers(games: Game[]): { taken: Record<Game, Set<number>>; loading: boolean } {
   const { boxes } = useBoxes(games);
   const taken: Record<Game, Set<number>> = { blurt: new Set(), blue: new Set() };
-  boxes?.forEach((b) => { if (!isFree(b)) taken[b.game].add(b.number); });
+  // Rows above the edition size are reserved ahead of a later release (like No. 123); they
+  // aren't on sale yet, so leave them out or the shop's "left" count comes up short.
+  boxes?.forEach((b) => { if (b.number <= BOX_COUNTS[b.game] && !isFree(b)) taken[b.game].add(b.number); });
   // A number with no row in the database can't be bought yet (for example before the
   // edition migration has run), so treat it as taken rather than offering it.
   if (boxes) {
